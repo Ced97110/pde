@@ -1,7 +1,8 @@
 # Placer le texte « Résidence Les Eaux Bleues »
 
 Date : 2026-12-30. Statut : proposition, rien n'est construit dans le site.
-Maquettes : `maquettes/journee-ordinateur.jpg`, `maquettes/journee-telephone.jpg` (injectées dans le vrai site, photos du dépôt).
+Mise à jour le même jour avec les huit photos reçues (`photos-2026-12-29/`, section 7) : elles créent la section 4 bis et l'ouverture de la section 6.
+Maquettes : `maquettes/aube-ordinateur.jpg`, `maquettes/aube-telephone.jpg`, `maquettes/journee-ordinateur.jpg`, `maquettes/journee-telephone.jpg` (injectées dans le vrai site, photos du dépôt).
 Les règles de `direction.md` section 0 restent valables. Les exceptions sont en section 6.
 
 ## 1. L'idée
@@ -23,8 +24,9 @@ Cette phrase est une consigne interne : ne jamais l'afficher. Pas d'horloge ni d
 | 2 | La promesse | « Votre appartement se situe sur la plage de Sainte-Anne, ce qui vous permet de vous baigner à toute heure. » | Coquillage et étoile, inchangés | Blanc |
 | 3 | Réveil | Aucun | `chambre-balcon.webp`, inchangée | Photo |
 | 4 | Où l'on dort | « Trois gîtes, une plage », puis sous chaque nom : « T2 vue mer », « T2 vue mer », « T1 sur jardin » | Inchangées | Blanc |
+| 4 bis | Premier bain | « Nager au lever du soleil en toute tranquillité » | `aube-paysage`, `aube-portrait` sur téléphone | Photo sans voile |
 | 5 | La plage | « Vous baigner à toute heure », deux photos, une légende chacune (section 3) | `10-31-9` et `10-31-8` | Blanc |
-| 6 | Explorer | « Depuis votre porte », six lignes (section 4) | Aucune nécessaire | Blanc |
+| 6 | Explorer | « Depuis votre porte », six lignes (section 4) | `aube-chaussures-basse-terre` en ouverture | Blanc |
 | 7 | Rentrer | « Chez Marie-Claude », services. Ajouter : « Idéal en couple, en famille, entre amis ou en privatisation (jusqu'à 10 personnes) » | Fleur, puis portrait | Blanc |
 | 8 | Ils l'ont vécu | Avis, inchangés | Aucune | Blanc |
 | 9 | Soir | « Après une journée de farniente ou d'exploration de l'île, rentrez admirer les couchers de soleil sur les crêtes de la Basse-Terre, Marie-Galante et l'archipel des Saintes » | **Coucher de soleil, à fournir** | Photo |
@@ -44,11 +46,13 @@ Bord à bord, format 4:5, sans voile. Points de cadrage : `60% 50%` et `62% 50%`
 
 ## 4. Section 6, l'échelle des minutes
 
+La section s'ouvre sur `aube-chaussures-basse-terre`, bord à bord, sans texte posé dessus. Les chaussures laissées au bord de l'eau et la Basse-Terre à l'horizon : la première et la dernière ligne de l'échelle dans une seule image. Format 2:1 cadré en bas ; 4:5 sur téléphone, point `42% 100%`. Les chaussures et les crêtes restent toujours visibles.
+
 Une minute = 1 % de retrait à gauche. La distance se voit avant de se lire. Sur téléphone, aucun retrait.
 
 | Temps | Lieu | Texte |
 |---|---|---|
-| 0 min | La plage | Nager au lever du soleil en toute tranquillité. Base nautique et restaurants sur la plage. |
+| 0 min | La plage | Baignade, base nautique et restaurants sur la plage. |
 | 5 min à pied | Le bourg | Stands de fruits et légumes tropicaux, boulangerie, marché, supermarchés, artisanat. |
 | 20 min | L'îlet du Gosier | Embarquez en bateau ou en kayak. |
 | 40 min | Pointe des Châteaux | Rejoignez la marina de Saint-François et laissez-vous subjuguer. |
@@ -83,21 +87,35 @@ Les lignes de 20 à 50 min portent « en voiture ». Les temps deviennent l'ossa
 2. **Menu « La plage »** : mène à la section 5 au lieu d'un site externe, qui fait partir le visiteur sur l'argument principal.
 3. **Jardin** : le nouveau texte dit « T1 sur jardin », ce qui confirme « Vue jardin » pour Carambole. Toujours pas de section Jardin.
 
-## 7. Photos à fournir
+## 7. Photos reçues le 2026-12-30
+
+Prises en quatre minutes le 2026-12-29. **C'est l'aube, pas le coucher du soleil.** Preuve : la Basse-Terre est à l'ouest de Sainte-Anne, là où le soleil se couche ; sur les vues vers la Basse-Terre, il n'y a pas de soleil, il est du côté opposé. Ne jamais les légender « coucher de soleil ».
+
+| Fichier | Place |
+|---|---|
+| `aube-paysage` | 4 bis, ordinateur. Titre à l'encre dans le ciel, moitié droite : 4,66:1 au pire |
+| `aube-portrait` | 4 bis, téléphone, 75 % de la hauteur d’écran. Titre **sous** la photo : posé dessus, il se perd dans les palmes (essayé) |
+| `aube-chaussures-basse-terre` | Ouverture de la section 6 |
+| `aube-cocotier-basse-terre` | Page Situation, en tête. Solution de repli pour la première image si les droits de `plage.jpg` manquent |
+| `aube-cinq-cocotiers`, `aube-palme-basse-terre`, `aube-cocoteraie` | Galerie |
+| `aube-restaurants` | Pas sur l'accueil : restaurants fermés, l'inverse de ce que dit le texte |
+
+Fichiers reçus en 1600 px : suffisant pour une maquette, trop juste en plein écran. Demander les originaux.
+
+## 7 bis. Photos à fournir
 
 | Priorité | Sujet | Cadre | Place |
 |---|---|---|---|
 | 1 | Coucher de soleil depuis la plage, crêtes de la Basse-Terre visibles | Paysage, horizon au tiers bas, ciel dégagé pour le titre | 9 |
 | 1 | Vue mer depuis Sapotille : la photo actuelle montre une palissade alors que le texte promet la mer | Paysage, terrasse au premier plan | 4 |
 | 2 | Marie-Claude | Portrait, lumière du jour, sur place | 7 |
-| 3 | Bain au lever du soleil, plage vide | Paysage | Page Situation |
 | 3 | Gosier, Châteaux, Grande Vigie, Basse-Terre : une photo chacun | Paysage | Page Situation |
 
 Fichiers originaux, 2560 px de large au moins : ceux de la galerie sont compressés sous 100 Ko. Confirmer les droits de `hero/plage.jpg`, ainsi que l'accord des personnes et enseignes reconnaissables. Pas d'image de banque pour un lieu présenté comme le nôtre.
 
 ## 8. Pour l'ingénieur front
 
-- **Ordre :** hero, manifeste, section 5, section 6, nuit, puis gîtes et Marie-Claude. Livrer la section 9 avec sa photo.
+- **Ordre :** hero, manifeste, section 5, section 6, aube, nuit, puis gîtes et Marie-Claude. Livrer la section 9 avec sa photo.
 - **Composants :** `BeachProof` et `DistanceScale`, rendus serveur, sans script. Données dans `content/distances.ts` (`minutes`, `mode`, textes fr et en). Le retrait se calcule depuis `minutes`, jamais saisi à la main.
 - **Balises :** `<ol>` pour l'échelle, `<figure>` et `<figcaption>` pour la plage. Un seul `h1`.
 - **Mouvement :** réutiliser `revealWords` pour le manifeste et la nuit. Rien de neuf, aucune parallaxe ajoutée. Pas de son automatique.
