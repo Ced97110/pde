@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 
-const SENTENCE = "Trois gîtes posés sur la plage de Sainte-Anne, à deux pas du marché. Pas besoin de voiture.";
+const SENTENCE = "Votre appartement se situe sur la plage de Sainte-Anne, ce qui vous permet de vous baigner à toute heure.";
 
 const opacities = (page: Page) =>
   page.locator(".manifesto-word").evaluateAll((words) => words.map((word) => Number(getComputedStyle(word).opacity)));
@@ -36,7 +36,7 @@ test("uses the full width of a phone, between the page margins", async ({ page }
 test("is translated", async ({ page }) => {
   await page.goto("/en");
   await expect(page.locator(".manifesto p")).toHaveText(
-    "Three gîtes right on the beach in Sainte-Anne, steps from the market. No car needed.",
+    "Your apartment is right on the beach in Sainte-Anne, so you can swim at any hour.",
   );
 });
 

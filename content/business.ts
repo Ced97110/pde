@@ -3,7 +3,6 @@ export type Locale = "fr" | "en";
 export const business = {
   name: "Les Pieds dans l'eau",
   alternateName: "Résidence Les Eaux Bleues",
-  beachGuideUrl: "https://www.lesilesdeguadeloupe.com/patrimoine-naturel/plage-de-sainte-anne/",
   tagline: {
     fr: "Gîtes touristiques en bord de mer à Sainte-Anne, Guadeloupe",
     en: "Seaside holiday rentals in Sainte-Anne, Guadeloupe",

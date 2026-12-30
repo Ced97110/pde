@@ -14,23 +14,44 @@ export const fr = {
     close: "Fermer",
   },
   hero: {
+    title: "Directement sur la plus belle plage de l'île",
+    place: "Sainte-Anne, Guadeloupe",
     subtitle:
       "Gîtes touristiques en bord de mer, sur la plage du bourg de Sainte-Anne, Guadeloupe",
   },
   home: {
     manifesto:
-      "Trois gîtes posés sur la plage de Sainte-Anne, à deux pas du marché. Pas besoin de voiture.",
+      "Votre appartement se situe sur la plage de Sainte-Anne, ce qui vous permet de vous baigner à toute heure.",
     beachPhotoAlt: "Chambre ouverte sur le balcon, les palmiers et la mer",
     hostTitle: "Chez Marie-Claude",
     hostPhotoAlt: "Fleur rouge tropicale",
     hostText:
       "Ici, vous êtes reçus par la famille, pas par une réception. Vous avez une question avant de réserver ? C'est Marie-Claude qui vous répond.",
+    hostUnits:
+      "3 appartements, un T1 sur jardin et deux T2 vue mer, avec la possibilité de prendre vos repas sur votre terrasse privative. Idéal en couple, en famille, entre amis ou en privatisation (jusqu'à 10 personnes).",
+    sunriseTitle: "Nager au lever du soleil en toute tranquillité",
+    sunrisePhotoAlt: "Lever du soleil sur le lagon, les cocotiers au bord de l'eau",
+    lagoonTitle: "Au bord du lagon",
+    lagoonBeach:
+      "Sable blanc fin, eau turquoise protégée par la barrière de corail, cocotiers penchés, petites criques.",
+    lagoonBeachAlt: "La plage de Sainte-Anne sous les cocotiers",
+    lagoonFood: "Langoustes, accras, colombo, bokits, sorbet coco.",
+    lagoonFoodAlt: "Vue depuis le sable : un restaurant de langoustes et la maison au bout de l'allée",
+    nightIntro:
+      "Après une journée de farniente ou d'exploration de l'île, rentrez admirer les couchers de soleil exceptionnels sur les crêtes de la Basse-Terre, Marie-Galante et l'archipel des Saintes.",
+    nightTitle: "Puis laissez-vous bercer par le chant des grenouilles une fois la nuit tombée",
     reviewsCta: "Lire tous les avis",
     introText:
-      "Trois hébergements tout confort posés sur la plage de Sainte-Anne, à deux pas des commerces, restaurants, du marché et du centre-ville. Pas besoin de voiture.",
+      "Trois hébergements tout confort posés sur la plage de Sainte-Anne, à deux pas des commerces, restaurants, du marché et du centre-ville.",
     unitsTitle: "Trois gîtes, une plage",
     creoleFlourish: "Tout moun byenvini — tout le monde est bienvenu.",
     reviewsTitle: "Ce qu'en disent nos hôtes",
+  },
+  distances: {
+    title: "Depuis votre porte",
+    photoAlt: "Des chaussures laissées au bord de l'eau, deux baigneurs et la Basse-Terre à l'horizon",
+    walk: "à pied",
+    drive: "en voiture",
   },
   units: {
     capacity: "personnes",
@@ -71,6 +92,11 @@ export const fr = {
   },
   location: {
     title: "Situation géographique",
+    photoAlt: "Un cocotier au bord du lagon, la Basse-Terre à l'horizon",
+    haven:
+      "Un havre de paix où le rythme des vagues, la douceur des alizés et la magie des couchers de soleil sur la Basse-Terre font de chaque journée un souvenir inoubliable.",
+    families:
+      "Idéale pour les familles et les enfants, cette plage est un véritable paradis pour la baignade, les sports nautiques et la détente.",
     text1:
       "La résidence est posée sur la plage du bourg de Sainte-Anne, une plage de sable blanc à quelques pas de votre terrasse.",
     text2:

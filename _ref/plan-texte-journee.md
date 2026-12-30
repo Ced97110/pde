@@ -1,8 +1,10 @@
 # Placer le texte « Résidence Les Eaux Bleues »
 
-Date : 2026-12-30. Statut : proposition, rien n'est construit dans le site.
+Date : 2026-12-30. Statut : construit sur la branche `claude/busy-fermat-w2yfpj` le 2026-12-30, sauf la section 9 (photo manquante).
+Écarts : les photos des gîtes gardent leur nom seul (demande antérieure), donc T1/T2 passe dans « Chez Marie-Claude » ; la section 5 s'intitule « Au bord du lagon » pour ne pas répéter le manifeste ; la phrase du coucher de soleil ouvre la section 10.
+Photos : `public/images/aube/` (`paysage`, `portrait`, `chaussures`, `cocotier`), `public/images/gallery/2026-12-29-*`.
 Mise à jour le même jour avec les huit photos reçues (`photos-2026-12-29/`, section 7) : elles créent la section 4 bis et l'ouverture de la section 6.
-Maquettes : `maquettes/aube-ordinateur.jpg`, `maquettes/aube-telephone.jpg`, `maquettes/journee-ordinateur.jpg`, `maquettes/journee-telephone.jpg` (injectées dans le vrai site, photos du dépôt).
+Captures du site construit : `maquettes/page-ordinateur.jpg`, `maquettes/page-telephone.jpg`.
 Les règles de `direction.md` section 0 restent valables. Les exceptions sont en section 6.
 
 ## 1. L'idée

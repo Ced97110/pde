@@ -5,14 +5,15 @@ import { getDictionary, isLocale } from "@/content/dictionaries";
 import { units, type UnitSlug } from "@/content/units";
 import { reviews } from "@/content/reviews";
 import { policies } from "@/content/pricing";
-import { business } from "@/content/business";
 import { HeroIntro } from "@/components/HeroIntro";
 import { BeachParallax } from "@/components/BeachParallax";
+import { DistanceScale } from "@/components/DistanceScale";
 import { Manifesto } from "@/components/Manifesto";
 import { ReviewCard } from "@/components/ReviewCard";
 import { RollingLabel } from "@/components/RollingLabel";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { ScrollWords } from "@/components/ScrollWords";
+import { Sunrise } from "@/components/Sunrise";
 import { UnitCard } from "@/components/UnitCard";
 import { HERO_INTRO_BOOTSTRAP } from "@/lib/hero-intro";
 import { typographic } from "@/lib/typography";
@@ -24,22 +25,17 @@ const UNIT_CARD_PHOTOS: Record<UnitSlug, { focus: string; hoverIndex: number; ho
   maracudja: { focus: "62% 50%", hoverIndex: 2, hoverFocus: "45% 50%" },
   carambole: { focus: "72% 50%", hoverIndex: 1, hoverFocus: "60% 50%" },
 };
-const HERO_SLIDES = [
-  { src: "/images/hero/plage.jpg", focus: "object-[50%_60%]" },
-  { src: "/images/hero/allee.jpg", focus: "object-[50%_50%]" },
-];
 const BALCONY_PHOTO = "/images/chambre-balcon.webp";
 const HOST_PHOTO = "/images/gallery/2026-10-31-24.jpg";
-const PRESENTATION_PHOTOS = [
-  "/images/gallery/2026-10-31-14.jpg",
-  "/images/gallery/2026-10-31-2.jpg",
-  "/images/gallery/2026-10-14-38.jpg",
-];
-
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const dict = getDictionary(locale);
+  // Two views from the same sand: towards the sea, then back to the house, visible at the end of its path.
+  const lagoonPhotos = [
+    { src: "/images/gallery/2026-10-31-9.jpg", alt: dict.home.lagoonBeachAlt, caption: dict.home.lagoonBeach, focus: "60% 50%" },
+    { src: "/images/gallery/2026-10-31-8.jpg", alt: dict.home.lagoonFoodAlt, caption: dict.home.lagoonFood, focus: "62% 50%" },
+  ];
 
   return (
     <>
@@ -47,26 +43,22 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <HeroIntro />
       <ScrollReveal />
 
-      <section className="hero relative flex min-h-svh items-center justify-center overflow-hidden text-white">
+      <section className="hero relative flex items-end justify-center overflow-hidden">
         <div className="hero-media absolute inset-0">
-          {HERO_SLIDES.map(({ src, focus }, index) => (
-            <div key={src} className="hero-slide absolute inset-0">
-              <Image
-                src={src}
-                alt=""
-                fill
-                sizes="100vw"
-                className={`object-cover ${focus}`}
-                {...(index === 0 ? { preload: true } : { loading: "eager" as const })}
-              />
-            </div>
-          ))}
-          <div className="absolute inset-0 bg-black/[0.53]" />
+          <Image
+            src="/images/hero/plage.jpg"
+            alt=""
+            fill
+            preload
+            sizes="max(100vw, 150vh)"
+            className="object-cover object-[50%_60%]"
+          />
         </div>
 
-        <div className="hero-copy relative flex w-full flex-col items-center gap-8 px-[var(--page-margin)]">
-          <h1 className="hero-title">{dict.hero.subtitle}</h1>
-          <Link href={`/${locale}/contact`} className="hero-book btn">
+        <div className="hero-copy relative flex w-full flex-col items-center gap-6 px-[var(--page-margin)] pb-12 sm:pb-16">
+          <p className="label">{dict.hero.place}</p>
+          <h1 className="hero-title">{typographic(dict.hero.title)}</h1>
+          <Link href={`/${locale}/contact`} className="hero-book btn btn-primary">
             <RollingLabel text={dict.nav.book} />
           </Link>
         </div>
@@ -94,11 +86,56 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
+      <Sunrise title={typographic(dict.home.sunriseTitle)} alt={typographic(dict.home.sunrisePhotoAlt)} />
+
+      <section className="lagoon pt-20 sm:pt-28">
+        <h2 data-reveal className="section-title px-[var(--page-margin)] text-persienne">
+          {dict.home.lagoonTitle}
+        </h2>
+        <div className="mt-12 grid gap-y-10 md:grid-cols-2">
+          {lagoonPhotos.map(({ src, alt, caption, focus }) => (
+            <figure key={src}>
+              <div className="relative aspect-[4/5]">
+                <Image
+                  src={src}
+                  alt={typographic(alt)}
+                  fill
+                  sizes="(min-width: 768px) 95vw, 190vw"
+                  style={{ objectPosition: focus }}
+                  className="object-cover"
+                />
+              </div>
+              <figcaption className="px-[var(--page-margin)] pt-5">{caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="distances pt-20 sm:pt-28">
+        <Image
+          src="/images/aube/chaussures.jpg"
+          alt={typographic(dict.distances.photoAlt)}
+          width={1600}
+          height={1200}
+          sizes="(min-width: 768px) 100vw, 170vw"
+          className="distance-photo w-full"
+        />
+        <div className="px-[var(--page-margin)] pt-16">
+          <h2 data-reveal className="section-title text-persienne">
+            {dict.distances.title}
+          </h2>
+          <div className="mt-12">
+            <DistanceScale locale={locale} dict={dict} />
+          </div>
+        </div>
+      </section>
+
       <section className="host grid min-h-svh gap-10 px-[var(--page-margin)] py-20 sm:py-28 lg:grid-cols-2 lg:gap-x-3">
         <div data-reveal className="host-text flex flex-col justify-between gap-10 lg:pr-12">
           <div className="max-w-xl">
             <h2 className="section-title text-persienne">{dict.home.hostTitle}</h2>
             <p className="mt-5">{dict.home.hostText}</p>
+            <p className="mt-5">{typographic(dict.home.hostUnits)}</p>
             <p className="mt-5">{dict.home.creoleFlourish}</p>
           </div>
           <ul>
@@ -136,12 +173,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </Link>
       </section>
 
-      <section className="grid sm:grid-cols-3">
-        {PRESENTATION_PHOTOS.map((src) => (
-          <div data-reveal="photo" key={src} className="relative aspect-[3/2]">
-            <Image src={src} alt={`${business.name}, Sainte-Anne`} fill sizes="(min-width: 640px) 33vw, 100vw" className="object-cover" />
-          </div>
-        ))}
+      <section className="night flex min-h-svh flex-col items-center justify-center gap-12 bg-persienne px-[var(--page-margin)] py-20 text-center text-white sm:py-28">
+        <p className="max-w-xl">{typographic(dict.home.nightIntro)}</p>
+        <ScrollWords text={typographic(dict.home.nightTitle)} className="section-title max-w-[48rem]" />
       </section>
     </>
   );

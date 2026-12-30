@@ -1,18 +1,10 @@
 import { test, expect, type Page } from "@playwright/test";
 
-const BEACH_URL = "https://www.lesilesdeguadeloupe.com/patrimoine-naturel/plage-de-sainte-anne/";
-
 const banner = (page: Page) => page.getByRole("banner");
 const nav = (page: Page) => page.locator("body > header nav");
 const languageMenu = (page: Page) => banner(page).locator("summary[aria-label^='Langue']");
 const unitsMenu = (page: Page) => nav(page).locator("summary");
 const menuButton = (page: Page) => banner(page).locator("summary.menu-toggle");
-
-// The home page shows only the logo over the hero: the menus appear once past it.
-const pastHero = async (page: Page) => {
-  await page.evaluate(() => window.scrollTo(0, window.innerHeight + 200));
-  await expect(page.locator("body")).toHaveAttribute("data-header", "solid");
-};
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -42,23 +34,21 @@ test.describe("desktop", () => {
 
   test("offers exactly La plage, Nos gîtes and Contact", async ({ page }) => {
     await page.goto("/fr");
-    await pastHero(page);
     await expect(nav(page).locator(".roll .sr-only")).toHaveText(["La plage", "Nos gîtes", "Contact"]);
     await expect(nav(page).getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/fr/contact");
   });
 
-  test("opens the beach guide in a new tab", async ({ page }) => {
-    await page.goto("/fr");
-    await pastHero(page);
-    const beach = nav(page).getByRole("link", { name: "La plage" });
-    await expect(beach).toHaveAttribute("href", BEACH_URL);
-    await expect(beach).toHaveAttribute("target", "_blank");
-    await expect(beach).toHaveAttribute("rel", /noopener/);
+  test("leads to our own beach section, from any page", async ({ page }) => {
+    for (const route of ["/fr", "/fr/tarifs"]) {
+      await page.goto(route);
+      await nav(page).getByRole("link", { name: "La plage" }).click();
+      await expect(page).toHaveURL(/\/fr#plage$/);
+      await expect.poll(async () => Math.abs((await page.locator("#plage").boundingBox())!.y - 80)).toBeLessThanOrEqual(2);
+    }
   });
 
   test("lists the three gîtes in a dropdown leading to their pages", async ({ page }) => {
     await page.goto("/fr");
-    await pastHero(page);
     const links = nav(page).locator("details a");
     await expect(links.first()).toBeHidden();
     await unitsMenu(page).click();
@@ -206,7 +196,6 @@ test.describe("phone", () => {
   for (const route of ["/fr", "/fr/tarifs"]) {
     test(`draws the menu button as two thin lines, without a frame, on ${route}`, async ({ page }) => {
       await page.goto(route);
-      if (route === "/fr") await pastHero(page);
       const button = menuButton(page);
       await expect(button).toHaveAccessibleName("Menu");
       await expect(button).toHaveCSS("border-top-width", "0px");
@@ -228,7 +217,6 @@ test.describe("phone", () => {
 
   test("turns the two lines into a cross when the menu opens", async ({ page }) => {
     await page.goto("/fr");
-    await pastHero(page);
     await menuButton(page).click();
     await expect(menuButton(page)).toHaveAccessibleName("Fermer");
     const lines = menuButton(page).locator(".menu-bars > span");
@@ -239,20 +227,16 @@ test.describe("phone", () => {
     await expect(menuButton(page)).toHaveCSS("color", "rgb(6, 42, 44)");
   });
 
-  test("opens the menu from the top of the hero, white lines over the photo", async ({ page }) => {
+  test("closes the menu when it leads to the beach section of the same page", async ({ page }) => {
     await page.goto("/fr");
-    await expect(page.locator("body")).toHaveAttribute("data-header", "hero");
-    await expect(menuButton(page)).toBeVisible();
-    await expect(menuButton(page)).toHaveCSS("color", "rgb(255, 255, 255)");
     await menuButton(page).click();
-    await expect(banner(page).locator(".menu-sheet")).toBeVisible();
-    await expect(menuButton(page)).toHaveAccessibleName("Fermer");
-    await expect(menuButton(page)).toHaveCSS("color", "rgb(6, 42, 44)");
+    await banner(page).locator(".menu-sheet").getByRole("link", { name: "La plage" }).click();
+    await expect(banner(page).locator(".menu-sheet")).toBeHidden();
+    await expect.poll(async () => Math.abs((await page.locator("#plage").boundingBox())!.y - 80)).toBeLessThanOrEqual(2);
   });
 
   test("offers the same entries in the menu", async ({ page }) => {
     await page.goto("/fr");
-    await pastHero(page);
     await menuButton(page).click();
     for (const name of ["La plage", "Sapotille", "Maracudja", "Carambole", "Contact"]) {
       await expect(banner(page).getByRole("link", { name, exact: true }).locator("visible=true")).toHaveCount(1);
@@ -263,7 +247,6 @@ test.describe("phone", () => {
   for (const route of ["/fr", "/fr/tarifs"]) {
     test(`covers the whole screen with the menu on ${route}`, async ({ page }) => {
       await page.goto(route);
-      if (route === "/fr") await pastHero(page);
       await menuButton(page).click();
       const sheet = banner(page).locator(".menu-sheet");
       await expect(sheet).toBeVisible();
@@ -280,7 +263,6 @@ test.describe("phone", () => {
 
   test("shows the gîtes as a gallery of photos in the menu", async ({ page }) => {
     await page.goto("/fr");
-    await pastHero(page);
     await menuButton(page).click();
     const cards = banner(page).locator(".menu-sheet .menu-card");
     await expect(cards.locator(".menu-card-name")).toHaveText(["Sapotille", "Maracudja", "Carambole"]);
@@ -303,7 +285,6 @@ test.describe("phone", () => {
 
   test("keeps the menu over the whole screen in English", async ({ page }) => {
     await page.goto("/en");
-    await pastHero(page);
     await expect(menuButton(page)).toHaveAccessibleName("Menu");
     await menuButton(page).click();
     await expect(menuButton(page)).toHaveAccessibleName("Close");

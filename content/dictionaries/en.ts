@@ -16,22 +16,44 @@ export const en: Dictionary = {
     close: "Close",
   },
   hero: {
+    title: "Right on the island's most beautiful beach",
+    place: "Sainte-Anne, Guadeloupe",
     subtitle:
       "Seaside holiday rentals right on the town beach of Sainte-Anne, Guadeloupe",
   },
   home: {
-    manifesto: "Three gîtes right on the beach in Sainte-Anne, steps from the market. No car needed.",
+    manifesto: 
+      "Your apartment is right on the beach in Sainte-Anne, so you can swim at any hour.",
     beachPhotoAlt: "Bedroom opening onto the balcony, the palm trees and the sea",
     hostTitle: "Staying with Marie-Claude",
     hostPhotoAlt: "Red tropical flower",
     hostText:
       "You are welcomed here by the family, not a front desk. Got a question before you book? Marie-Claude answers it herself.",
+    hostUnits:
+      "3 apartments, a garden studio and two one-bedroom flats with a sea view, where you can have your meals on your private terrace. Ideal for couples, families and friends, or book the whole place (up to 10 guests).",
+    sunriseTitle: "Swim at sunrise, in perfect peace",
+    sunrisePhotoAlt: "Sunrise over the lagoon, palm trees at the water's edge",
+    lagoonTitle: "By the lagoon",
+    lagoonBeach:
+      "Fine white sand, turquoise water sheltered by the coral reef, leaning palm trees, small coves.",
+    lagoonBeachAlt: "The beach of Sainte-Anne under the palm trees",
+    lagoonFood: "Spiny lobster, accras, colombo, bokits, coconut sorbet.",
+    lagoonFoodAlt: "Seen from the sand: a lobster restaurant and the house at the end of the path",
+    nightIntro:
+      "After a lazy day or a day exploring the island, come home to exceptional sunsets over the ridges of Basse-Terre, Marie-Galante and the Saintes islands.",
+    nightTitle: "Then let the tree frogs sing you to sleep once night has fallen",
     reviewsCta: "Read all the reviews",
     introText:
-      "Three fully-equipped apartments right on the beach in Sainte-Anne, steps from shops, restaurants, the market and the town centre. No car needed.",
+      "Three fully-equipped apartments right on the beach in Sainte-Anne, steps from shops, restaurants, the market and the town centre.",
     unitsTitle: "Three gîtes, one beach",
     creoleFlourish: "Tout moun byenvini — everyone is welcome.",
     reviewsTitle: "What our guests say",
+  },
+  distances: {
+    title: "From your door",
+    photoAlt: "Shoes left at the water's edge, two swimmers and Basse-Terre on the horizon",
+    walk: "on foot",
+    drive: "by car",
   },
   units: {
     capacity: "guests",
@@ -72,6 +94,11 @@ export const en: Dictionary = {
   },
   location: {
     title: "Location",
+    photoAlt: "A palm tree by the lagoon, Basse-Terre on the horizon",
+    haven:
+      "A haven of peace where the rhythm of the waves, the gentle trade winds and the magic of the sunsets over Basse-Terre make every day unforgettable.",
+    families:
+      "Ideal for families and children, this beach is a true paradise for swimming, water sports and relaxing.",
     text1:
       "The residence sits right on the town beach of Sainte-Anne — white sand, a few steps from your terrace.",
     text2:

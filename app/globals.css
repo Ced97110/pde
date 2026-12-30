@@ -96,6 +96,10 @@ h1,
   font-size: var(--type-h1);
 }
 
+.section-title {
+  text-wrap: balance;
+}
+
 h2 {
   font-size: var(--type-h3);
 }
@@ -220,8 +224,11 @@ h3,
   background: var(--persienne);
 }
 
+/* Fills the screen under the 80px header. The text sits low, in ink on the plain water:
+   no veil, so the sea keeps its colour. */
 .hero {
-  background: var(--persienne);
+  min-height: calc(100svh - 5rem);
+  background: var(--highlight);
 }
 
 .hero-title {
@@ -231,75 +238,10 @@ h3,
   text-wrap: balance;
 }
 
-/* Twice the size on the hero only, by scale so the size eases both ways.
-   Scaled from its top edge, the logo grows down past the 80px header without moving the columns. */
-.header-logo {
-  transform-origin: 50% 0;
-  transition: transform 600ms ease;
-}
-
-body:has(.hero):not([data-header="solid"]) .header-logo {
-  transform: scale(2);
-  /* No single name colour reads on both photos, the white header and the dark footer. */
-  content: url("/brand/logo-pieds-light.svg");
-}
-
-/* On the hero the language stays hidden and fades in with the white header; the menu always shows. */
-.header-side {
-  transition:
-    opacity 300ms ease,
-    visibility 300ms;
-}
-
-body:has(.hero):not([data-header="solid"]) .header-side {
-  visibility: hidden;
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .header-logo,
-  .header-side {
-    transition: none;
-  }
-}
-
-/* White, as the primary button's dark fill would sink into the veiled photos. */
-.hero-book {
-  background: #fff;
-  color: var(--ink);
-}
-
-.hero-book:hover {
-  background: var(--highlight);
-}
-
-/* The second photo fades over the first. Reduced motion stays on the first. */
-.hero-slide + .hero-slide {
-  opacity: 0;
-  animation: hero-crossfade 14s ease-in-out infinite;
-}
-
-@keyframes hero-crossfade {
-  0%,
-  43% {
-    opacity: 0;
-  }
-
-  50%,
-  93% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-  }
-}
-
 /* The inline bootstrap hides these before paint; the delayed reveal covers a failed intro. */
 html[data-hero-intro="pending"] .hero-media,
 html[data-hero-intro="pending"] .hero-title,
-html[data-hero-intro="pending"] .hero-book,
-html[data-hero-intro="pending"] body > header {
+html[data-hero-intro="pending"] .hero-book {
   visibility: hidden;
   animation: hero-failsafe 0s 3s forwards;
 }
@@ -338,26 +280,6 @@ html[data-hero-intro="pending"] body > header {
 .manifesto-shell {
   top: 1.5rem;
   right: var(--page-margin);
-}
-
-body:has(.hero) > header {
-  position: absolute;
-  inset: 0 0 auto;
-  border-color: transparent;
-  background: transparent;
-  color: #fff;
-  transition:
-    background-color 200ms ease-out,
-    border-color 200ms ease-out,
-    color 200ms ease-out;
-}
-
-body[data-header] > header {
-  position: fixed;
-}
-
-body:has(.hero):not([data-header="solid"]) > header summary {
-  border-color: currentColor;
 }
 
 /* As wide as its label: otherwise the empty space beside it opens the menu. */
@@ -641,12 +563,6 @@ summary::-webkit-details-marker {
   overflow: hidden;
 }
 
-body[data-header="solid"] > header {
-  border-color: var(--line);
-  background: var(--ground);
-  color: var(--ink);
-}
-
 .roll {
   position: relative;
   display: inline-block;
@@ -731,10 +647,6 @@ body:has(.mobile-booking-bar) footer {
   html {
     scroll-behavior: auto;
   }
-
-  .hero-slide + .hero-slide {
-    animation: none;
-  }
 }
 
 /* CSS-only lightbox: targeted via #photo-N anchors, no JS needed. */
@@ -759,4 +671,75 @@ body:has(.mobile-booking-bar) footer {
   font-size: var(--type-h4);
   line-height: 1;
   text-decoration: none;
+}
+
+.sunrise-photo {
+  width: 100%;
+  height: 75svh;
+  object-fit: cover;
+}
+
+.sunrise-title {
+  padding: 2rem var(--page-margin) 0;
+}
+
+@media (min-width: 1024px) and (orientation: landscape) {
+  .sunrise-photo {
+    height: calc(100svh - 5rem);
+    object-position: 50% 78%;
+  }
+
+  .sunrise-title {
+    position: absolute;
+    top: 26%;
+    right: var(--page-margin);
+    left: 50%;
+    padding: 0;
+  }
+}
+
+/* The shoes at the water's edge and the ridges on the horizon stay in frame at every width. */
+.distance-photo {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 42% 100%;
+}
+
+@media (min-width: 768px) {
+  .distance-photo {
+    aspect-ratio: 2 / 1;
+    object-position: 50% 100%;
+  }
+}
+
+.distance-row {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.distance-time {
+  display: block;
+  line-height: 1.2;
+}
+
+.distance-place {
+  font-family: var(--font-text), Arial, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+@media (min-width: 768px) {
+  .distance-row {
+    grid-template-columns: 9rem 1fr;
+    gap: 0.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .distance-row {
+    margin-left: calc(var(--minutes) * 1%);
+  }
 }

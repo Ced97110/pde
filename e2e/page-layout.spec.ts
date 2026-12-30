@@ -79,11 +79,6 @@ test("spaces the gîte page blocks by 64px", async ({ page }) => {
   expect(Math.round(gap)).toBe(64);
 });
 
-test("runs the photo strip edge to edge, without gaps", async ({ page }) => {
-  await open(page, "/fr", 1440, 900);
-  await expect(page.locator(".reviews + section")).toHaveCSS("column-gap", "normal");
-});
-
 test("sets running text in the main ink colour", async ({ page }) => {
   await open(page, "/fr/tarifs", 1440, 900);
   await expect(page.locator("main section li").first()).toHaveCSS("color", INK);

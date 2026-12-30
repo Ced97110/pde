@@ -150,3 +150,9 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - On request, composition taken from hoteldutassosorrento.com (Awwwards nominee, slug hotel-du-tasso), own assets only: pale frame, white panel, small photo top left, tall video right, title bottom left, panel opening at the intro. Phone: full-screen video, centred title. No logo, copy, photo or font taken from it. No scroll-down button: the hero stays title-only.
 - Header logo doubled to 128px on the hero only, back to 64px in the solid header and on the other pages.
 - Section 3 photo replaced by chambre-balcon.webp (original 2026-10-14 53, Michel R. Photography) because the old beach photo had no licence. The old file remains in the git history.
+
+## One day on the home page (2026-12-30)
+- On request: the owner's new text and dawn photos, see plan-texte-journee.md. New sections: sunrise, lagoon, distances, night. The photo strip is gone.
+- Replaces earlier decisions, agreed by the user: one hero photo without veil, ink title on the water, white header from the top, no doubled logo. "La plage" now leads to #plage.
+- To confirm by the owner: drive times in content/distances.ts, rights of hero/plage.jpg, sea view photo for Sapotille, sunset photo.
+- e2e/journey.spec.ts added. Under heavy load, two contact page tests fail about 1 run in 4, before and after this change.
