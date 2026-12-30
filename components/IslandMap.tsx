@@ -122,6 +122,11 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
                 <h3 className="island-name title-type">{typographic(current.name)}</h3>
                 <p>{typographic(placeCards[current.id].summary[locale])}</p>
                 <p className="island-facts">{[current.time, current.road].filter(Boolean).join(" · ")}</p>
+                {placeCards[current.id].page && (
+                  <a className="island-page" href={placeCards[current.id].page![locale] ?? placeCards[current.id].page!.en} target="_blank" rel="noopener noreferrer">
+                    {typographic(placeCards[current.id].page![locale] ? text.page : text.pageInEnglish)}
+                  </a>
+                )}
                 <button type="button" className="island-back" onClick={() => choose(null)}>
                   {typographic(text.back)}
                 </button>

@@ -148,7 +148,8 @@ test("shows a card with the photograph and a summary of the chosen place", async
   const photo = card.getByRole("img", { name: "Le dôme de la Soufrière vu du ciel" });
   await expect(photo).toBeVisible();
   expect(await photo.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth)).toBe(960);
+  await expect(card.getByRole("link", { name: "Voir la page des Îles de Guadeloupe" })).toHaveAttribute("href", /lesilesdeguadeloupe\.com\/decouvrir\/espaces-naturels\/le-volcan-la-soufriere\/$/);
   // The card stays small: the map keeps most of the screen.
   const [box, view] = [(await card.boundingBox())!, (await island.locator(".island-view").boundingBox())!];
-  expect(box.width * box.height).toBeLessThan(view.width * view.height * 0.2);
+  expect(box.width * box.height).toBeLessThan(view.width * view.height * 0.22);
 });

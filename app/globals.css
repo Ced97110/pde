@@ -866,6 +866,15 @@ body:has(.mobile-booking-bar) footer {
   font-weight: 500;
 }
 
+.island-page {
+  display: block;
+  width: fit-content;
+  margin-top: 0.5rem;
+  color: var(--highlight);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .island-back {
   margin-top: 0.5rem;
   text-decoration: underline;

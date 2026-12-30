@@ -59,6 +59,8 @@ export const fr = {
     atTheDoor: "à votre porte",
     byRoad: "{km} km par la route",
     back: "Revenir à l'île entière",
+    page: "Voir la page des Îles de Guadeloupe",
+    pageInEnglish: "Voir la page des Îles de Guadeloupe (en anglais)",
     stillAlt: "La Guadeloupe vue du ciel, en relief, avec les routes qui partent de Sainte-Anne",
     credit: "Photographies aériennes : IGN. Routes : © les contributeurs d’OpenStreetMap. Relief : Terrain Tiles.",
     places: {
