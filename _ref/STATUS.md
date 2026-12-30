@@ -154,5 +154,6 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 ## One day on the home page (2026-12-30)
 - On request: the owner's new text and dawn photos, see plan-texte-journee.md. New sections: sunrise, lagoon, distances, night. The photo strip is gone.
 - Replaces earlier decisions, agreed by the user: one hero photo without veil, ink title on the water, white header from the top, no doubled logo. "La plage" now leads to #plage.
-- To confirm by the owner: drive times in content/distances.ts, rights of hero/plage.jpg, sea view photo for Sapotille, sunset photo.
+- Confirmed by the owner (2026-12-30): all the photos belong to them, hero/plage.jpg included, and the drive times are right.
+- Still to supply: sea view photo for Sapotille, sunset photo.
 - e2e/journey.spec.ts added. Under heavy load, two contact page tests fail about 1 run in 4, before and after this change.

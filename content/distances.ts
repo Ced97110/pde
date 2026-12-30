@@ -7,8 +7,7 @@ export interface Distance {
   text: LocalizedText;
 }
 
-// TODO (owner to confirm): the drive times are the owner's. Route planners give about 63 min
-// to Malendure and 32 to 54 min to the Grande Vigie. The indent on the page follows `minutes`.
+// Drive times given and confirmed by the owner. The indent on the page follows `minutes`.
 export const distances: Distance[] = [
   {
     minutes: 0,

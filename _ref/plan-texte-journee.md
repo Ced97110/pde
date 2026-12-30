@@ -61,14 +61,7 @@ Une minute = 1 % de retrait à gauche. La distance se voit avant de se lire. Sur
 | 40 min | Pointe de la Grande Vigie | Admirez les falaises, redécouvrez la Guadeloupe d'antan et les moulins à canne. |
 | 50 min | Basse-Terre | Les tortues de Malendure, un pique-nique à la cascade aux Écrevisses, le volcan de la Soufrière, les bains chauds vers Saint-Claude. |
 
-Les lignes de 20 à 50 min portent « en voiture ». Les temps deviennent l'ossature de l'écran, ils doivent donc être exacts :
-
-| Trajet | Texte fourni | Trouvé en ligne | À faire |
-|---|---|---|---|
-| Saint-François | 40 min | moins de 15 min | Confirmer que 40 min vise la Pointe des Châteaux (11 km plus loin) |
-| Grande Vigie | 40 min | 32 à 54 min selon la source | Vérifier |
-| Malendure | 50 min | environ 1 h 03 | Probablement à corriger |
-| Soufrière, Saint-Claude | 50 min | rien trouvé | Vérifier, séparer la ligne si le temps diffère |
+Les lignes de 20 à 50 min portent « en voiture ». Temps confirmés par le propriétaire le 2026-12-30.
 
 ## 5. Ce qui ne va pas sur l'accueil
 
@@ -98,7 +91,7 @@ Prises en quatre minutes le 2026-12-29. **C'est l'aube, pas le coucher du soleil
 | `aube-paysage` | 4 bis, ordinateur. Titre à l'encre dans le ciel, moitié droite : 4,66:1 au pire |
 | `aube-portrait` | 4 bis, téléphone, 75 % de la hauteur d’écran. Titre **sous** la photo : posé dessus, il se perd dans les palmes (essayé) |
 | `aube-chaussures-basse-terre` | Ouverture de la section 6 |
-| `aube-cocotier-basse-terre` | Page Situation, en tête. Solution de repli pour la première image si les droits de `plage.jpg` manquent |
+| `aube-cocotier-basse-terre` | Page Situation, en tête. |
 | `aube-cinq-cocotiers`, `aube-palme-basse-terre`, `aube-cocoteraie` | Galerie |
 | `aube-restaurants` | Pas sur l'accueil : restaurants fermés, l'inverse de ce que dit le texte |
 
@@ -113,7 +106,7 @@ Ces fichiers (1600 × 1200 et 1200 × 1600) sont les originaux, confirmé par le
 | 2 | Marie-Claude | Portrait, lumière du jour, sur place | 7 |
 | 3 | Gosier, Châteaux, Grande Vigie, Basse-Terre : une photo chacun | Paysage | Page Situation |
 
-Fichiers originaux, 2560 px de large au moins : ceux de la galerie sont compressés sous 100 Ko. Confirmer les droits de `hero/plage.jpg`, ainsi que l'accord des personnes et enseignes reconnaissables. Pas d'image de banque pour un lieu présenté comme le nôtre.
+Fichiers originaux, 2560 px de large au moins : ceux de la galerie sont compressés sous 100 Ko. Toutes les photos appartiennent au propriétaire (confirmé le 2026-12-30). Pas d'image de banque pour un lieu présenté comme le nôtre.
 
 ## 8. Pour l'ingénieur front
 
