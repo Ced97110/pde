@@ -25,28 +25,28 @@ export const placeCards: Record<string, PlaceCard> = {
       fr: "Un îlot de sable et d’arbres posé sur le lagon, face au Gosier, avec son phare rouge et blanc. On le rejoint en quelques minutes en bateau ou en kayak.",
       en: "An islet of sand and trees set on the lagoon, facing Le Gosier, with its red and white lighthouse. A few minutes away by boat or kayak.",
     },
-    alt: { fr: "L’îlet du Gosier vu du ciel", en: "The Gosier islet seen from the air" },
+    alt: { fr: "L’îlet du Gosier et son phare sur le lagon, vus depuis la côte", en: "The Gosier islet and its lighthouse on the lagoon, seen from the shore" },
   },
   pointe_chateaux: {
     summary: {
       fr: "L’extrémité est de la Grande-Terre : des rochers battus par l’Atlantique, une croix au sommet du morne et, par temps clair, La Désirade en face. On y passe par la marina de Saint-François.",
       en: "The eastern tip of Grande-Terre: rocks pounded by the Atlantic, a cross on top of the hill and, on a clear day, La Désirade across the water. The road goes through the Saint-François marina.",
     },
-    alt: { fr: "La Pointe des Châteaux vue du ciel", en: "Pointe des Châteaux seen from the air" },
+    alt: { fr: "Les rochers de la Pointe des Châteaux et le morne de la croix", en: "The rocks of Pointe des Châteaux and the hill of the cross" },
   },
   grande_vigie: {
     summary: {
       fr: "Le point le plus au nord de la Grande-Terre : de hautes falaises calcaires au-dessus de l’océan. Sur la route, les moulins à canne rappellent la Guadeloupe d’antan.",
       en: "The northernmost point of Grande-Terre: high limestone cliffs above the ocean. On the way, the old cane mills recall the Guadeloupe of the past.",
     },
-    alt: { fr: "Les falaises de la Pointe de la Grande Vigie vues du ciel", en: "The cliffs of Pointe de la Grande Vigie seen from the air" },
+    alt: { fr: "Les falaises de la Pointe de la Grande Vigie au-dessus de l’océan", en: "The cliffs of Pointe de la Grande Vigie above the ocean" },
   },
   malendure: {
     summary: {
       fr: "Une plage de sable noir face aux îlets Pigeon, sur la côte sous le vent. Des tortues vertes viennent se nourrir dans les herbiers : un masque et un tuba suffisent souvent pour les voir.",
       en: "A black sand beach facing the Pigeon islets, on the leeward coast. Green turtles come to feed on the seagrass: a mask and snorkel are often enough to see them.",
     },
-    alt: { fr: "La plage de Malendure vue du ciel", en: "Malendure beach seen from the air" },
+    alt: { fr: "Le sable noir de Malendure et l’îlet Pigeon au large", en: "The black sand of Malendure and the Pigeon islet offshore" },
   },
   ecrevisses: {
     summary: {
