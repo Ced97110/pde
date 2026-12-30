@@ -1,0 +1,5 @@
+# Photographs of the place cards (public/map/photos)
+
+- plage.jpg: "Plage Sainte Anne.JPG", by KoS, Wikimedia Commons, CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Plage_Sainte_Anne.JPG (960 px thumbnail, cropped to 3:2). Attribution is required by the licence and is not shown on the site yet.
+- the eight others: temporary. Each is a crop of the IGN aerial photograph (BD ORTHO, Licence Ouverte) about 1.1 km wide around the place, waiting for a ground photograph. Wikimedia refused automated downloads from this session (robot policy: a contact address is required).
+- Candidates found on Wikimedia Commons, not downloaded: Market_in_Saint-Anne.JPG; Îlet_du_Gosier_2.JPG; Pointe_des_chateaux_Guadeloupe.JPG (KoS, CC BY-SA 3.0); Pointe_de_la_Grande_Vigie_(Anse-Bertrand).jpg (CC BY-SA 4.0); Malendure_et_ilets_pigeon_-_Guadeloupe_-_2006.JPG (CC BY-SA 2.5); Cascade_aux_ecrevisses.JPG (KoS); La_Soufrière.JPG (Anthony Simonet, CC BY-SA 3.0); Bains_jaunes_-_Basse_Terre_-_Guadeloupe_-_Aout_2006.JPG.

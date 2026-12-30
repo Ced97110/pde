@@ -35,8 +35,6 @@ interface Options {
   canvas: HTMLCanvasElement;
   onFrame(positions: Record<string, MarkerPosition>): void;
   onReady(): void;
-  // Told once per choice, when the camera reaches the end of the road.
-  onArrive?(id: string): void;
 }
 
 const worldX = (longitude: number) => ((longitude - MAP_BOUNDS.west) / (MAP_BOUNDS.east - MAP_BOUNDS.west) - 0.5) * WIDTH;
@@ -181,7 +179,7 @@ const FRAGMENT = /* glsl */ `
   }
 `;
 
-export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Options): Promise<MapScene> {
+export async function createMapScene({ canvas, onFrame, onReady }: Options): Promise<MapScene> {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const isSmall = window.innerWidth < 768;
@@ -445,7 +443,6 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
 
   let selected: string | null = null;
   let flightStart = 0;
-  let arrived: string | null = null;
   let flightSeconds = 0;
   let yaw = 0;
   let frame = 0;
@@ -521,10 +518,6 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
       wantedTarget.copy(head);
       wantedPosition.copy(head).addScaledVector(heading, -reach * (1.3 - 0.2 * eased)).setY(head.y + reach * (0.7 - 0.1 * eased));
       isMoving = progress < 1;
-      if (!isMoving && arrived !== selected) {
-        arrived = selected;
-        onArrive?.(selected);
-      }
     } else if (yaw) {
       overview();
       wantedPosition.sub(wantedTarget).applyAxisAngle(THREE.Object3D.DEFAULT_UP, yaw).add(wantedTarget);
@@ -591,7 +584,6 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
       if (id) sharpen(id);
       selected = id && routes.has(id) ? id : null;
       yaw = 0;
-      arrived = null;
       for (const [routeId, { line, path }] of routes) {
         const isSelected = routeId === selected;
         line.material.linewidth = isSelected ? 3.5 : 1.5;

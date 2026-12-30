@@ -138,21 +138,17 @@ test("lets the map fill the screen on phones, with the places in one strip at it
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
-test("dives into the chosen place and tells a characteristic of a named feature", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("shows a card with the photograph and a summary of the chosen place", async ({ page }) => {
   await open(page, 1440, 900);
   const island = page.locator(".island");
-  await island.locator(".island-view").scrollIntoViewIfNeeded();
-  await expect(island).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
-  await island.locator(".island-list").getByRole("button", { name: /La Pointe des Châteaux/ }).click();
-  await expect(island.locator(".island-close")).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
-  await expect(island.locator(".island-feature")).toHaveCount(7);
-  // The altitude of a summit is read on the relief: 43 m at the cross.
-  const cross = island.getByRole("button", { name: /Croix du Morne Pavillon · 43 m/ });
-  await cross.focus();
-  await page.keyboard.press("Enter");
-  await expect(cross).toHaveAttribute("aria-expanded", "true");
-  await expect(island.locator(".island-fact")).toHaveText(/Depuis 1951, une croix domine la pointe/);
-  await island.getByRole("button", { name: "Revenir à l’île entière" }).click();
-  await expect(island.locator(".island-close")).toHaveCount(0);
+  await island.locator(".island-list").getByRole("button", { name: /La Soufrière/ }).click();
+  const card = island.locator(".island-card");
+  await expect(card.locator("h3")).toHaveText("La Soufrière");
+  await expect(card).toContainText("Le volcan actif de la Guadeloupe");
+  const photo = card.getByRole("img", { name: "Le dôme de la Soufrière vu du ciel" });
+  await expect(photo).toBeVisible();
+  expect(await photo.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth)).toBe(960);
+  // The card stays small: the map keeps most of the screen.
+  const [box, view] = [(await card.boundingBox())!, (await island.locator(".island-view").boundingBox())!];
+  expect(box.width * box.height).toBeLessThan(view.width * view.height * 0.2);
 });
