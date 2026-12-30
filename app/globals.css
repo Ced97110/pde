@@ -809,6 +809,97 @@ body:has(.mobile-booking-bar) footer {
   z-index: 1;
 }
 
+/* The close view of the chosen place comes over the island once it is drawn. */
+.island-close {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.island-close[data-ready] {
+  opacity: 1;
+}
+
+.island-close-canvas {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.island-names {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.island-feature {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--ink);
+  background: #ffffff;
+}
+
+.island-feature .island-tag {
+  display: block;
+  top: -8px;
+  left: 12px;
+}
+
+button.island-feature {
+  padding: 0;
+  background: var(--highlight);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+button.island-feature::before {
+  position: absolute;
+  inset: -14px;
+  content: "";
+}
+
+.island-feature[data-left] .island-tag {
+  right: 12px;
+  left: auto;
+}
+
+button.island-feature .island-tag {
+  text-align: left;
+}
+
+.island-feature-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+button.island-feature[aria-expanded="true"] {
+  z-index: 1;
+}
+
+.island-fact {
+  display: block;
+  width: min(17rem, 44vw);
+  padding-top: 2px;
+  font-weight: 300;
+  white-space: normal;
+}
+
+.island .island-close[data-ready] ~ .island-markers {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .island-close {
+    transition: none;
+  }
+}
+
 .island-panel {
   position: absolute;
   right: 0;

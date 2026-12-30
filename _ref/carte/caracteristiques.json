@@ -1,0 +1,1025 @@
+{
+ "date": "2026-12-30",
+ "quote_caveat": "Aucune page n'a pu être ouverte (réseau de la session : WebFetch refusé). Toutes les citations viennent du texte renvoyé par la recherche web, qui mélange extraits et reformulations ; les mentions (résumé), (traduction) ou 'non identifiée' signalent les cas non littéraux ou d'attribution incertaine. 'confirmed' = deux sites distincts concordants d'après la recherche, à revérifier en ouvrant les pages.",
+ "places": {
+  "plage": [
+   {
+    "name_fr": "Lagon de la plage du Bourg",
+    "name_en": "Town beach lagoon",
+    "kind": "water",
+    "latitude": 16.22257,
+    "longitude": -61.38097,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Un lagon abrité par la barrière de corail, aux eaux calmes et plutôt peu profondes.",
+    "fact_en": "A lagoon sheltered by the coral reef, with calm and fairly shallow water.",
+    "status": "confirmed",
+    "sources": [
+     {
+      "url": "https://airinfo.org/2026/12/17/plages-guadeloupe-famille/",
+      "quote": "Son lagon est abrité par une barrière de corail. Mais le corail ne supprime pas tous les risques : baignez-vous dans la zone surveillée."
+     },
+     {
+      "url": "https://www.tropicalement-votre.com/destinations/plage-de-sainte-anne-guadeloupe.php",
+      "quote": "les enfants peuvent se baigner ici en toute sécurité grâce à l'absence de courant et grâce à une faible profondeur"
+     }
+    ]
+   },
+   {
+    "name_fr": "Zone de baignade surveillée",
+    "name_en": "Lifeguarded swimming area",
+    "kind": "swimming_zone",
+    "latitude": null,
+    "longitude": null,
+    "coord_source": null,
+    "outside_box": false,
+    "fact_fr": "Zone surveillée d'environ 300 m entre l'aire nautique et les premiers enrochements, à certaines heures.",
+    "fact_en": "Lifeguarded area of about 300 m between the watersports area and the first rock armour, at set hours.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://airinfo.org/2026/12/17/plages-guadeloupe-famille/",
+      "quote": "zone de baignade surveillée d'environ 300 m entre l'aire nautique et les premiers enrochements"
+     }
+    ]
+   },
+   {
+    "name_fr": "Base nautique ANASA",
+    "name_en": "ANASA watersports base",
+    "kind": "watersports",
+    "latitude": 16.22343,
+    "longitude": -61.38425,
+    "coord_source": "lieux.json (Overture/OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "La base nautique ANASA propose la location de paddles et de kayaks sur la plage.",
+    "fact_en": "The ANASA watersports base rents paddleboards and kayaks on the beach.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://www.tropicalement-votre.com/destinations/plage-de-sainte-anne-guadeloupe.php",
+      "quote": "la plage offre une multitude d'activités nautiques avec la base nautique ANASA (résumé ; page d'origine non identifiée avec certitude)"
+     }
+    ]
+   },
+   {
+    "name_fr": "État de la baignade",
+    "name_en": "Bathing status",
+    "kind": "access",
+    "latitude": 16.22257,
+    "longitude": -61.38097,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Baignade interdite en janvier 2025 (eaux usées), rétablie par la mairie le 16 janvier 2025.",
+    "fact_en": "Bathing was banned in January 2025 (sewage) and restored by the town on 16 January 2025.",
+    "status": "disputed",
+    "sources": [
+     {
+      "url": "https://www.ville-sainteanne.fr/actualites/article/maj-baignade-et-activites-nautiques-de-nouveau-autorisees-sur-la-plage-du-bourg",
+      "quote": "Compte tenu des résultats satisfaisants des prélèvements de l'ARS qui ont été transmis ce jeudi 16 janvier 2025, la baignade et les activités nautiques sont de nouveaux autorisées"
+     },
+     {
+      "url": "https://vacances-aux-antilles.com/guadeloupe/sainte-anne/plages/plage-gros-sable/",
+      "quote": "À Sainte-Anne, l'arrêté municipal du 7 janvier 2025 vise la plage du Bourg. Nous n'avons trouvé aucun arrêté de levée."
+     }
+    ]
+   }
+  ],
+  "bourg": [
+   {
+    "name_fr": "Marché de la plage",
+    "name_en": "Beach market",
+    "kind": "market",
+    "latitude": null,
+    "longitude": null,
+    "coord_source": null,
+    "outside_box": false,
+    "fact_fr": "Le marché longe la plage du bourg : artisanat, paréos, bijoux en coquillages et spécialités locales.",
+    "fact_en": "The market runs along the town beach: crafts, sarongs, shell jewellery and local food.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://www.lesilesdeguadeloupe.com/en/explore/the-markets-of-guadeloupe/",
+      "quote": "Located along the beach, the Sainte-Anne market stands out for its idyllic setting."
+     },
+     {
+      "url": "https://airinfo.org/2026/12/17/plages-guadeloupe-famille/",
+      "quote": "Juste derrière la plage, se trouve l'un des nombreux intérêts de Sainte-Anne : le marché. (résumé ; page d'origine non identifiée avec certitude)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Village artisanal",
+    "name_en": "Craft village",
+    "kind": "craft_village",
+    "latitude": 16.22409,
+    "longitude": -61.39053,
+    "coord_source": "lieux.json (Overture/OpenStreetMap) ; source unique Meta",
+    "outside_box": false,
+    "fact_fr": "Galerie semi-ouverte de boutiques d'artisanat, à moins de 5 minutes à pied de la plage.",
+    "fact_en": "A semi-open arcade of craft shops, under 5 minutes' walk from the beach.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://www.afar.com/places/village-artisanal-sainte-anne",
+      "quote": "galerie commerçante semi-ouverte, située à moins de cinq minutes à pied de la plage (traduction du résumé) ; ouverte tous les jours de 9h à 19h"
+     },
+     {
+      "url": "https://www.bouger-voyager.com/sainte-anne-guadeloupe-faire-voir/",
+      "quote": "Idéalement situé à moins de cinq minutes à pied de la plage du bourg de Sainte-Anne, le Village Artisanal est un centre commercial partiellement en plein air bordé de boutiques d'art et d'artisanat."
+     }
+    ]
+   },
+   {
+    "name_fr": "Église de Sainte-Anne",
+    "name_en": "Sainte-Anne church",
+    "kind": "church",
+    "latitude": null,
+    "longitude": null,
+    "coord_source": null,
+    "outside_box": false,
+    "fact_fr": "Église reconstruite en béton après le cyclone de 1928, sur les plans de l'architecte Ali Tur.",
+    "fact_en": "Church rebuilt in concrete after the 1928 hurricane, designed by architect Ali Tur.",
+    "status": "confirmed",
+    "sources": [
+     {
+      "url": "https://www.waymarking.com/waymarks/WM11QTP_glise_Sainte_Anne_Sainte_Anne_Guadeloupe",
+      "quote": "reconstruite en béton armé entre 1930 et 1935 après le terrible cyclone de 1928"
+     },
+     {
+      "url": "https://www.ville-sainteanne.fr/IMG/pdf/28082019_cp_travaux_de_renovation_eglise_du_bourg_de_sainte-anne.pdf",
+      "quote": "Le communiqué décrit l'église comme un bâtiment de l'architecte Ali Tur (résumé, non littéral)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Place Schœlcher",
+    "name_en": "Schoelcher square",
+    "kind": "square",
+    "latitude": null,
+    "longitude": null,
+    "coord_source": null,
+    "outside_box": false,
+    "fact_fr": "La mairie et le service du tourisme sont sur la place Schœlcher.",
+    "fact_en": "The town hall and tourism office are on Place Schoelcher.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://en.wikivoyage.org/wiki/Sainte-Anne_(Guadeloupe)",
+      "quote": "Les documents municipaux et Wikivoyage placent la mairie et le service du tourisme sur la place Schoelcher (résumé, non littéral)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Marché nocturne de Valette",
+    "name_en": "Valette night market",
+    "kind": "night_market",
+    "latitude": null,
+    "longitude": null,
+    "coord_source": null,
+    "outside_box": false,
+    "fact_fr": "Marché nocturne le jeudi soir à Valette ; lieu et horaires à vérifier auprès de la mairie.",
+    "fact_en": "Thursday evening night market at Valette; check venue and hours with the town hall.",
+    "status": "disputed",
+    "sources": [
+     {
+      "url": "https://www.aircaraibes.com/destinations/guadeloupe/explorer-marches",
+      "quote": "chaque jeudi à partir de 18h, place Hermann Songeons, plus de 80 exposants (résumé, non littéral)"
+     },
+     {
+      "url": "https://www.ville-sainteanne.fr/vivre-a-sainte-anne/vie-economique/les-marches-de-sainte-anne/marche-de-valette/article/decouvrez-le-marche-nocturne-de-valette",
+      "quote": "chaque jeudi de 17h à 22h ; marché de Valette déplacé au marché La Flo le jeudi 23/11/2023 (résumé, non littéral)"
+     }
+    ]
+   }
+  ],
+  "gosier": [
+   {
+    "name_fr": "Phare de l'îlet",
+    "name_en": "Islet lighthouse",
+    "kind": "lighthouse",
+    "latitude": 16.19833,
+    "longitude": -61.49056,
+    "coord_source": "Wikipédia fr (16°11′54″N 61°29′26″O, via recherche)",
+    "outside_box": false,
+    "fact_fr": "Phare rouge et blanc de 21 m, le troisième du site ; le premier date de 1852.",
+    "fact_en": "A 21 m red-and-white lighthouse, the third on the site; the first dates from 1852.",
+    "status": "confirmed",
+    "sources": [
+     {
+      "url": "https://www.pss-archi.eu/immeubles/FR-97113-45018.html",
+      "quote": "réalisation en 1928, hauteur totale de 21 m ; troisième phare après ceux de 1852 et 1882 (résumé, non littéral)"
+     },
+     {
+      "url": "https://fr.wikipedia.org/wiki/Phare_de_l'%C3%AElet_du_Gosier",
+      "quote": "Le phare actuel a été construit en 1928 selon le Service des Phares et Balises ; hauteur 21 m (résumé, non littéral)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Date du phare actuel",
+    "name_en": "Date of current tower",
+    "kind": "lighthouse",
+    "latitude": 16.19833,
+    "longitude": -61.49056,
+    "coord_source": "Wikipédia fr",
+    "outside_box": false,
+    "fact_fr": "La tour actuelle date des années 1928-1932 selon les sources.",
+    "fact_en": "The current tower dates from 1928-1932 depending on the source.",
+    "status": "disputed",
+    "sources": [
+     {
+      "url": "https://fr.wikipedia.org/wiki/Phare_de_l'%C3%AElet_du_Gosier",
+      "quote": "1928 (Service des Phares et Balises)"
+     },
+     {
+      "url": "https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/23221/visite-ilet-du-gosier.pdf",
+      "quote": "présent depuis 1932, le phare actuel est le 3º (extrait tel que rapporté)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Îlet corallien",
+    "name_en": "Coral islet",
+    "kind": "island",
+    "latitude": 16.19912,
+    "longitude": -61.49147,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Îlet corallien d'environ 1 km de long, bordé de récif, protégé depuis 2003.",
+    "fact_en": "A coral islet about 1 km long, fringed by reef, protected since 2003.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://www.conservatoire-du-littoral.fr/siteLittoral/714/28-ilet-gosier-971_guadeloupe.htm",
+      "quote": "Large d'1 kilomètre, cet îlet corallien bordé de récif longe le bourg de Gosier."
+     }
+    ]
+   },
+   {
+    "name_fr": "Embarcadère rue Félix-Éboué",
+    "name_en": "Félix-Éboué landing stage",
+    "kind": "pier",
+    "latitude": 16.20473,
+    "longitude": -61.49289,
+    "coord_source": "lieux.json (extrémité sud de la rue Félix-Éboué)",
+    "outside_box": false,
+    "fact_fr": "Des canots partent du petit embarcadère au bout de la rue Félix-Éboué ; tarif et horaires à vérifier.",
+    "fact_en": "Small boats leave from the jetty at the end of Rue Félix-Éboué; check fare and times.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://www.lonelyplanet.fr/poi/ilet-du-gosier",
+      "quote": "Des canots partent du petit embarcadère au bout de la rue Félix-Éboué (résumé) ; just 600m off Gosier"
+     }
+    ]
+   },
+   {
+    "name_fr": "Plage de la Datcha",
+    "name_en": "Datcha beach",
+    "kind": "beach",
+    "latitude": 16.20473,
+    "longitude": -61.49467,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Départ en kayak, en paddle ou à la nage pour les sportifs ; l'îlet est à environ 500 m.",
+    "fact_en": "Leave by kayak, paddleboard or, for strong swimmers, swimming; the islet is about 500 m out.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://lesdeuxpiedsdehors.com/ilet-du-gosier-guadeloupe/",
+      "quote": "la traversée se fait depuis la plage de la Datcha ; l'îlet se trouve à 500 mètres de la plage (résumé, non littéral)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Mancenilliers",
+    "name_en": "Manchineel trees",
+    "kind": "hazard",
+    "latitude": null,
+    "longitude": null,
+    "coord_source": null,
+    "outside_box": false,
+    "fact_fr": "Attention aux mancenilliers, toxiques : ne pas s'abriter dessous par temps de pluie.",
+    "fact_en": "Beware of toxic manchineel trees: never shelter under them in the rain.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://lesdeuxpiedsdehors.com/ilet-du-gosier-guadeloupe/",
+      "quote": "attention aux mancenilliers, dont la sève rend l'arbre toxique (résumé ; page d'origine non identifiée avec certitude)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Travaux de mouillage en baie",
+    "name_en": "Mooring works in the bay",
+    "kind": "access",
+    "latitude": null,
+    "longitude": null,
+    "coord_source": null,
+    "outside_box": false,
+    "fact_fr": "Depuis le 23 janvier 2026, baignade interdite dans la zone de travaux entre Tabarin et l'îlet.",
+    "fact_en": "Since 23 January 2026, swimming is banned in the works area between Anse Tabarin and the islet.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://www.villedugosier.fr/vivre-au-gosier/securite/arretes-municipaux-autorisation-securite-travaux-information-reglementaire/article/arrete-no2026-15-daj-interdisant-temporairement-la-baignade-la-circulation-des",
+      "quote": "Arrêté n°2026-15 DAJ interdisant temporairement la baignade [...] à l'Anse Tabarin - l'ïlet du Gosier [...] du vendredi 23 janvier 2026 jusqu'à nouvel ordre"
+     }
+    ]
+   }
+  ],
+  "pointe_chateaux": [
+   {
+    "name_fr": "Croix du Morne Pavillon",
+    "name_en": "Cross on Morne Pavillon",
+    "kind": "cross",
+    "latitude": 16.24499,
+    "longitude": -61.17395,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Depuis 1951, une croix domine la pointe au sommet du Morne Pavillon et sert de repère aux marins.",
+    "fact_en": "Since 1951 a cross has crowned Morne Pavillon, a landmark for sailors.",
+    "status": "confirmed",
+    "sources": [
+     {
+      "url": "https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/9097/sentier-de-la-pointe-des-chateaux.pdf",
+      "quote": "une croix surplombe le paysage depuis 1951 en haut du Morne Pavillon (résumé)"
+     },
+     {
+      "url": "https://rci.fm/guadeloupe/infos/Societe/TRANCHES-DHISTOIRES-une-croix-la-pointe-des-chateaux",
+      "quote": "first erected in 1951 to commemorate the centenary of the Diocese of Guadeloupe (traduction du moteur)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Dimensions de la croix",
+    "name_en": "Size of the cross",
+    "kind": "cross",
+    "latitude": 16.24499,
+    "longitude": -61.17395,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "La croix actuelle, plus récente que celle de 1951, mesure 10 m et pèse 9 tonnes.",
+    "fact_en": "The present cross, later than the 1951 one, is 10 m tall and weighs 9 tonnes.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://rci.fm/guadeloupe/infos/Societe/TRANCHES-DHISTOIRES-une-croix-la-pointe-des-chateaux",
+      "quote": "remplacée récemment par une croix monumentale de 9 tonnes pour 10m de haut (page d'origine probable, non identifiée avec certitude)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Sentier de la Pointe",
+    "name_en": "Point trail",
+    "kind": "trail",
+    "latitude": null,
+    "longitude": null,
+    "coord_source": null,
+    "outside_box": false,
+    "fact_fr": "Sentier facile de 10,9 km aller-retour (environ 3 h) depuis l'Anse à la Gourde, 129 m de dénivelé.",
+    "fact_en": "Easy 10.9 km return trail (about 3 h) from Anse à la Gourde, 129 m of climb.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://www.randoguadeloupe.gp/fr/trek/9097-Sentier-de-la-Pointe-des-Chateaux",
+      "quote": "duration 3 h; length 10.9 km; positive elevation 129 m; difficulty easy (résumé)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Grande Saline",
+    "name_en": "Grande Saline salt pond",
+    "kind": "lagoon",
+    "latitude": 16.25231,
+    "longitude": -61.18764,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Étang salé où nichent l'échasse d'Amérique et le gravelot de Wilson.",
+    "fact_en": "A salt pond where black-necked stilts and Wilson's plovers nest.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://www.conservatoire-du-littoral.fr/siteLittoral/552/28-pointe-des-chateaux-971_guadeloupe.htm",
+      "quote": "Le site accueille des oiseaux migrateurs, limicoles et parulines, sternes, pailles en queue. Deux espèces y nichent: le gravelot de Wilson et l'échasse d'Amérique."
+     }
+    ]
+   },
+   {
+    "name_fr": "Règles du site",
+    "name_en": "Site rules",
+    "kind": "access",
+    "latitude": 16.25231,
+    "longitude": -61.18764,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Berges de la Saline interdites du 1er avril au 15 août ; chiens interdits, même en laisse.",
+    "fact_en": "Pond banks closed 1 April to 15 August; no dogs, even on a lead.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/9097/sentier-de-la-pointe-des-chateaux.pdf",
+      "quote": "accès interdit aux berges de la Saline du 1er avril au 15 août (période de nidification) ; Accès interdit aux chiens, même tenus en laisse."
+     }
+    ]
+   },
+   {
+    "name_fr": "Baignade et parking non surveillés",
+    "name_en": "Unsupervised swimming and parking",
+    "kind": "hazard",
+    "latitude": 16.24699,
+    "longitude": -61.17451,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Parking gratuit au bout de la D118 ; ni le parking ni la baignade ne sont surveillés.",
+    "fact_en": "Free car park at the end of the D118; neither it nor swimming is supervised.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/9097/sentier-de-la-pointe-des-chateaux.pdf",
+      "quote": "Attention : parking et baignade non surveillés."
+     }
+    ]
+   },
+   {
+    "name_fr": "Vue sur La Désirade",
+    "name_en": "View of La Désirade",
+    "kind": "viewpoint",
+    "latitude": null,
+    "longitude": null,
+    "coord_source": null,
+    "outside_box": false,
+    "fact_fr": "Les falaises près de la Pointe Tarare offrent un point de vue sur La Désirade.",
+    "fact_en": "The cliffs near Pointe Tarare give a view of La Désirade.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://www.randoguadeloupe.gp/fr/trek/9097-Sentier-de-la-Pointe-des-Chateaux",
+      "quote": "continue downhill to Pointe Tarare, then enter the copse on the right to reach the cliffs (résumé)"
+     }
+    ]
+   }
+  ],
+  "grande_vigie": [
+   {
+    "name_fr": "Falaises calcaires",
+    "name_en": "Limestone cliffs",
+    "kind": "cliff",
+    "latitude": 16.51421,
+    "longitude": -61.46453,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Falaises calcaires verticales d'environ 80 m ; certaines sources disent 84 m, voire plus de 100 m.",
+    "fact_en": "Vertical limestone cliffs about 80 m high; some sources say 84 m or over 100 m.",
+    "status": "disputed",
+    "sources": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Pointe_de_la_Grande_Vigie",
+      "quote": "vertical limestone cliffs reaching up to 80 metres (260 ft) high (texte relevé sur un miroir de Wikipédia)"
+     },
+     {
+      "url": "https://www.geocaching.com/geocache/GC9FRDG",
+      "quote": "surplombent la mer à plus de 100 mètres (résumé)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Point le plus au nord",
+    "name_en": "Northernmost point",
+    "kind": "viewpoint",
+    "latitude": 16.51421,
+    "longitude": -61.46453,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "C'est le point le plus au nord de la Grande-Terre, sur la commune d'Anse-Bertrand.",
+    "fact_en": "The northernmost point of Grande-Terre, in Anse-Bertrand.",
+    "status": "confirmed",
+    "sources": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Pointe_de_la_Grande_Vigie",
+      "quote": "northernmost point of the island of Grande-Terre (résumé)"
+     },
+     {
+      "url": "https://www.lesilesdeguadeloupe.com/en/explore/natural-wonders/la-pointe-de-la-grande-vigie/",
+      "quote": "point le plus septentrional de la Guadeloupe (résumé ; page d'origine probable)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Vue sur les îles",
+    "name_en": "Island views",
+    "kind": "viewpoint",
+    "latitude": 16.51421,
+    "longitude": -61.46453,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Par temps clair, on aperçoit Antigua, Montserrat et La Désirade.",
+    "fact_en": "On a clear day you can see Antigua, Montserrat and La Désirade.",
+    "status": "confirmed",
+    "sources": [
+     {
+      "url": "https://en.wikipedia.org/wiki/Pointe_de_la_Grande_Vigie",
+      "quote": "Montserrat, 80 kilometres to the northwest; Antigua, 70 kilometres to the north; and La Désirade, 50 kilometres to the southeast"
+     },
+     {
+      "url": "https://www.lonelyplanet.com/guadeloupe/northern-grande-terre/attractions/pointe-de-la-grande-vigie/a/poi-sig/1489189/1331183",
+      "quote": "about 75 km for both Antigua and Montserrat (résumé)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Parking et sentier côtier",
+    "name_en": "Car park and coastal path",
+    "kind": "trail",
+    "latitude": null,
+    "longitude": null,
+    "coord_source": null,
+    "outside_box": false,
+    "fact_fr": "Parking gratuit à l'arrivée, puis boucle facile de 30 à 45 min sur des rochers coupants.",
+    "fact_en": "Free car park, then an easy 30-45 min loop over sharp rocks.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://www.routard.com/fr/guide/ameriques/guadeloupe/grande-terre/pointe-de-la-grande-vigie",
+      "quote": "un parking est aménagé à l'arrivée ; boucle facile d'environ 30 à 45 minutes (résumé ; page d'origine non identifiée avec certitude)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Sentier d'interprétation géologique",
+    "name_en": "Geology interpretation trail",
+    "kind": "trail",
+    "latitude": 16.51421,
+    "longitude": -61.46453,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Depuis octobre 2024, l'ONF et le BRGM proposent un sentier d'interprétation autour de la pointe.",
+    "fact_en": "Since October 2024 the ONF and BRGM have run an interpretation trail around the point.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://www.lesilesdeguadeloupe.com/en/explore/natural-wonders/la-pointe-de-la-grande-vigie/",
+      "quote": "Depuis octobre 2024, l'ONF et le BRGM proposent un sentier d'interprétation autour de la Pointe de la Grande Vigie. (résumé ; page d'origine non identifiée avec certitude)"
+     }
+    ]
+   }
+  ],
+  "malendure": [
+   {
+    "name_fr": "Plage de sable noir",
+    "name_en": "Black sand beach",
+    "kind": "beach",
+    "latitude": 16.17196,
+    "longitude": -61.77643,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Plage de sable noir de Bouillante, face aux îlets Pigeon.",
+    "fact_en": "A black sand beach in Bouillante, facing the Pigeon islets.",
+    "status": "confirmed",
+    "sources": [
+     {
+      "url": "https://fr.wikipedia.org/wiki/Plage_de_Malendure",
+      "quote": "plage de sable noir située au nord du centre-ville de Bouillante [...] fait face aux Îlets Pigeon (résumé)"
+     },
+     {
+      "url": "https://www.bouger-voyager.com/plage-malendure-en-guadeloupe/",
+      "quote": "Plage de Malendure en Guadeloupe : une plage de sable noir !"
+     }
+    ]
+   },
+   {
+    "name_fr": "Tortues et herbiers",
+    "name_en": "Turtles and seagrass",
+    "kind": "snorkelling",
+    "latitude": 16.17196,
+    "longitude": -61.77643,
+    "coord_source": "close.ts (nom OpenStreetMap) (point de la plage, pas la zone exacte)",
+    "outside_box": false,
+    "fact_fr": "Des tortues vertes viennent se nourrir dans les herbiers ; on les voit souvent, sans garantie.",
+    "fact_en": "Green turtles feed on the seagrass; often seen, never guaranteed.",
+    "status": "confirmed",
+    "sources": [
+     {
+      "url": "https://fr.wikipedia.org/wiki/Plage_de_Malendure",
+      "quote": "le petit Malendure étant connu pour ses nombreuses tortues"
+     },
+     {
+      "url": "https://lesdeuxpiedsdehors.com/en/reserve-cousteau-guadeloupe/",
+      "quote": "des herbiers marins où les tortues vertes viennent se nourrir (résumé ; page d'origine non identifiée avec certitude)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Îlets Pigeon",
+    "name_en": "Pigeon islets",
+    "kind": "island",
+    "latitude": null,
+    "longitude": null,
+    "coord_source": null,
+    "outside_box": false,
+    "fact_fr": "Deux îlets à environ 1,1 km du littoral (1,5 km de la plage selon l'office du tourisme).",
+    "fact_en": "Two islets about 1.1 km offshore (1.5 km from the beach according to the tourist board).",
+    "status": "disputed",
+    "sources": [
+     {
+      "url": "https://www.guadeloupe-parcnational.fr/fr/le-parc-national-de-la-guadeloupe/reglementation/reglementation-dans-le-coeur-marin-de-pigeon",
+      "quote": "Situés à 1 100 mètres du littoral, les Îlets Pigeon (page d'origine probable)"
+     },
+     {
+      "url": "https://www.lesilesdeguadeloupe.com/en/natural-heritage/plage-de-malendure/",
+      "quote": "around 1.5 km off Malendure beach"
+     }
+    ]
+   },
+   {
+    "name_fr": "Kayak et paddle",
+    "name_en": "Kayak and paddle hire",
+    "kind": "watersports",
+    "latitude": 16.17196,
+    "longitude": -61.77643,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Location de kayaks et paddles sur la plage ; comptez environ 30 min de pagaie jusqu'aux îlets.",
+    "fact_en": "Kayaks and paddleboards for hire on the beach; about 30 min to paddle to the islets.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://lesdeuxpiedsdehors.com/plage-de-malendure-bouillante/",
+      "quote": "La location d'embarcations sur la plage de Malendure permet de rejoindre les îlets de manière autonome ; the roughly 30-minute paddle"
+     }
+    ]
+   },
+   {
+    "name_fr": "Cœur marin protégé",
+    "name_en": "Protected marine core",
+    "kind": "regulation",
+    "latitude": null,
+    "longitude": null,
+    "coord_source": null,
+    "outside_box": false,
+    "fact_fr": "Aux îlets : ancrage et pêche interdits, on ne touche ni la faune ni les coraux.",
+    "fact_en": "At the islets: no anchoring or fishing, and do not touch wildlife or coral.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://www.guadeloupe-parcnational.fr/fr/le-parc-national-de-la-guadeloupe/reglementation/reglementation-dans-le-coeur-marin-de-pigeon",
+      "quote": "Dans le cœur marin de Pigeon, tout ancrage est interdit. L'amarrage est autorisé uniquement sur les bouées prévues à cet effet. [...] Il est interdit de toucher ou de déranger la faune et la flore, y compris les coraux"
+     }
+    ]
+   }
+  ],
+  "ecrevisses": [
+   {
+    "name_fr": "La cascade",
+    "name_en": "The waterfall",
+    "kind": "waterfall",
+    "latitude": 16.1782,
+    "longitude": -61.6815,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Une cascade d'environ 8 à 10 m qui tombe dans un bassin, en pleine forêt.",
+    "fact_en": "A waterfall about 8 to 10 m high dropping into a pool in the rainforest.",
+    "status": "disputed",
+    "sources": [
+     {
+      "url": "https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/2752/cascade-aux-ecrevisses.pdf",
+      "quote": "belle cascade de 8 mètres de haut, qui se jette dans la Rivière Corossol (résumé)"
+     },
+     {
+      "url": "https://fr.wikipedia.org/wiki/Cascade_aux_%C3%A9crevisses",
+      "quote": "hauteur totale de 10 m (résumé)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Sentier pavé",
+    "name_en": "Paved path",
+    "kind": "trail",
+    "latitude": null,
+    "longitude": null,
+    "coord_source": null,
+    "outside_box": false,
+    "fact_fr": "Sentier pavé d'environ 400 m le long de la rivière, praticable en poussette.",
+    "fact_en": "A paved path of about 400 m along the river, pushchair-friendly.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/2752/cascade-aux-ecrevisses.pdf",
+      "quote": "longueur de 415m, durée d'environ 30 minutes, en aller-retour ; il ondule le long de la Rivière Corossol (résumé)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Parking du pont sur le Corossol",
+    "name_en": "Car park by the Corossol bridge",
+    "kind": "car_park",
+    "latitude": null,
+    "longitude": null,
+    "coord_source": null,
+    "outside_box": false,
+    "fact_fr": "Parking gratuit près du pont sur la rivière Corossol, route de la Traversée (D23).",
+    "fact_en": "Free car park by the Corossol river bridge on the Route de la Traversée (D23).",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://helloguadeloupe.fr/que-faire/cascades/cascade-aux-ecrevisses/",
+      "quote": "Le parking se trouve aux abords du pont sur la Rivière Corossol [...] gratuit (résumé ; page d'origine non identifiée avec certitude)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Baignade",
+    "name_en": "Swimming",
+    "kind": "access",
+    "latitude": 16.1782,
+    "longitude": -61.6815,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Baignade non surveillée, parfois interdite par arrêté : lisez le panneau sur place.",
+    "fact_en": "Unsupervised swimming, sometimes banned by order: read the sign on site.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/2752/cascade-aux-ecrevisses.pdf",
+      "quote": "être très prudent toutefois, car la baignade n'est pas surveillée (résumé)"
+     },
+     {
+      "url": "https://helloguadeloupe.fr/petit-bourg/",
+      "quote": "arrêté temporaire d'interdiction de baignade pris le 12 juillet 2026 (résumé ; année non confirmée par une autre source)"
+     }
+    ]
+   }
+  ],
+  "soufriere": [
+   {
+    "name_fr": "La Découverte, sommet",
+    "name_en": "La Découverte summit",
+    "kind": "summit",
+    "latitude": 16.04494,
+    "longitude": -61.66379,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Sommet du volcan à 1 467 m, point culminant des Petites Antilles.",
+    "fact_en": "The volcano's summit at 1,467 m, highest point of the Lesser Antilles.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/2506/la-soufriere.pdf",
+      "quote": "Le point culminant, La Découverte, est à 1 467 m, soit le point culminant des Petites Antilles (résumé)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Gouffre Tarissan",
+    "name_en": "Tarissan chasm",
+    "kind": "crater",
+    "latitude": 16.04372,
+    "longitude": -61.66356,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Gouffre de plus de 130 m abritant un lac acide en ébullition ; accès interdit sans autorisation.",
+    "fact_en": "A chasm over 130 m deep holding a boiling acid lake; no unauthorised access.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://www.ipgp.fr/wp-content/uploads/2023/02/OVSG_2022-08_fra.pdf",
+      "quote": "Le gouffre Tarissan, profond de plus de 130 m, héberge un lac acide en ébullition (bulletin OVSG exact non identifié avec certitude)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Randonnée du sommet",
+    "name_en": "Summit hike",
+    "kind": "trail",
+    "latitude": 16.03481,
+    "longitude": -61.6698,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Depuis les Bains Jaunes : 6 km aller-retour, 510 m de montée, environ 4 h 30.",
+    "fact_en": "From Les Bains Jaunes: 6 km return, 510 m of climb, about 4.5 hours.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/2506/la-soufriere.pdf",
+      "quote": "6 km, 510 m de dénivelé positif, durée de 4 h 30, aller-retour (résumé)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Savane à Mulets",
+    "name_en": "Savane à Mulets",
+    "kind": "trailhead",
+    "latitude": 16.03854,
+    "longitude": -61.66517,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Plateau au pied du dôme, à pied seulement : la route est fermée depuis le séisme de 2004.",
+    "fact_en": "Plateau at the foot of the dome, on foot only: the road has been closed since the 2004 quake.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://helloguadeloupe.fr/que-faire/lieux-incontournables/la-soufriere/",
+      "quote": "la route qui y accède étant fermée à la circulation depuis le séisme de 2004 (résumé ; page d'origine non identifiée avec certitude)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Accès aux cratères",
+    "name_en": "Access to the craters",
+    "kind": "access",
+    "latitude": 16.04372,
+    "longitude": -61.66356,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Accès au sommet réglementé (arrêté du 22 juillet 2026) ; cratères uniquement avec un guide agréé.",
+    "fact_en": "Summit access is regulated (order of 22 July 2026); craters only with an accredited guide.",
+    "status": "confirmed",
+    "sources": [
+     {
+      "url": "https://www.randoguadeloupe.gp/fr/trek/2506-La-Soufriere",
+      "quote": "arrêté n°2026-0013/CAB/SIDPC du 22 juillet 2026 instituant un accès réglementé au sommet du volcan de la Soufrière (résumé)"
+     },
+     {
+      "url": "https://helloguadeloupe.fr/que-faire/randonnees/randonnee-de-la-soufriere/",
+      "quote": "arrêté préfectoral du 22 juillet 2026 ; guide obligatoire pour les zones actives (résumé)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Travaux Chemin des Dames et Col de l'Échelle",
+    "name_en": "Works on Chemin des Dames and Col de l'Échelle",
+    "kind": "access",
+    "latitude": 16.0425,
+    "longitude": -61.6595,
+    "coord_source": "close.ts (nom OpenStreetMap) (Col de l'Échelle)",
+    "outside_box": false,
+    "fact_fr": "Travaux depuis le 9 octobre 2026 sur les escaliers et platelages : suivez la signalisation.",
+    "fact_en": "Works on stairs and boardwalks since 9 October 2026: follow the signs.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://www.randoguadeloupe.gp/fr/information/8---Etat-des-sentiers",
+      "quote": "début des travaux de rénovation des équipements en bois sur les sentiers de randonnée, Chemin des Dames et Col de l'Echelle (résumé, avis du 9 octobre 2026)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Éruption de 1976",
+    "name_en": "1976 eruption",
+    "kind": "history",
+    "latitude": null,
+    "longitude": null,
+    "coord_source": null,
+    "outside_box": false,
+    "fact_fr": "En 1976, l'éruption a fait évacuer environ 73 600 personnes pendant trois mois et demi.",
+    "fact_en": "The 1976 eruption forced about 73,600 people to evacuate for three and a half months.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://www.ipgp.fr/~beaudu/soufriere/forum76.html",
+      "quote": "environ 73 600 personnes évacuées pendant trois mois et demi (résumé ; page d'origine non identifiée avec certitude)"
+     }
+    ]
+   }
+  ],
+  "bains_jaunes": [
+   {
+    "name_fr": "Bassin d'eau chaude",
+    "name_en": "Warm spring pool",
+    "kind": "hot_spring",
+    "latitude": 16.03481,
+    "longitude": -61.6698,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Bassin d'eau soufrée à environ 950 m d'altitude, au départ du sentier de la Soufrière.",
+    "fact_en": "A sulphurous spring pool at about 950 m, where the Soufrière trail starts.",
+    "status": "confirmed",
+    "sources": [
+     {
+      "url": "https://fr.wikipedia.org/wiki/Source_thermale_de_Guadeloupe",
+      "quote": "Altitude 950 m (résumé)"
+     },
+     {
+      "url": "https://www.lesilesdeguadeloupe.com/en/natural-heritage/bains-jaunes/",
+      "quote": "altitude 950 m (résumé)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Température de l'eau",
+    "name_en": "Water temperature",
+    "kind": "hot_spring",
+    "latitude": 16.03481,
+    "longitude": -61.6698,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Eau tiède : 26 à 31 °C selon les sources et les mesures.",
+    "fact_en": "Lukewarm water: 26 to 31 °C depending on source and measurement.",
+    "status": "disputed",
+    "sources": [
+     {
+      "url": "https://fr.wikipedia.org/wiki/Source_thermale_de_Guadeloupe",
+      "quote": "26 °C (résumé)"
+     },
+     {
+      "url": "https://helloguadeloupe.fr/que-faire/sources-chaudes/bains-jaunes/",
+      "quote": "31,5 °C en mars, 31,2 °C en août et 30,9 °C en novembre"
+     }
+    ]
+   },
+   {
+    "name_fr": "Amibes",
+    "name_en": "Amoebae",
+    "kind": "hazard",
+    "latitude": 16.03481,
+    "longitude": -61.6698,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Ne mettez pas la tête sous l'eau : des amibes peuvent vivre dans cette eau chaude.",
+    "fact_en": "Do not put your head under water: amoebae can live in this warm water.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://helloguadeloupe.fr/que-faire/sources-chaudes/bains-jaunes/",
+      "quote": "Au-dessus de 25 °C, des amibes peuvent s'y développer."
+     }
+    ]
+   },
+   {
+    "name_fr": "Pas du Roy",
+    "name_en": "Pas du Roy path",
+    "kind": "trailhead",
+    "latitude": 16.03481,
+    "longitude": -61.6698,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Le sentier pavé du Pas du Roy part du parking, passe devant le bassin et monte vers la Soufrière.",
+    "fact_en": "The paved Pas du Roy path leaves the car park, passes the pool and climbs towards the Soufrière.",
+    "status": "confirmed",
+    "sources": [
+     {
+      "url": "https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/2506/la-soufriere.pdf",
+      "quote": "départ du parking des Bains Jaunes par le sentier pavé \"Le Pas du Roy\" (résumé)"
+     },
+     {
+      "url": "https://helloguadeloupe.fr/que-faire/sources-chaudes/bains-jaunes/",
+      "quote": "Depuis le parking des Bains Jaunes, passer devant le bassin des bains chauds puis suivre la signalétique jaune et emprunter le sentier pavé du \"Pas du Roy\""
+     }
+    ]
+   },
+   {
+    "name_fr": "Petit parking",
+    "name_en": "Small car park",
+    "kind": "car_park",
+    "latitude": null,
+    "longitude": null,
+    "coord_source": null,
+    "outside_box": false,
+    "fact_fr": "Une quinzaine de places seulement : arrivez tôt le week-end et pendant les vacances.",
+    "fact_en": "Only about fifteen spaces: arrive early at weekends and in holidays.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://vacances-aux-antilles.com/guadeloupe/que-faire/source-eaux-chaudes/bains-jaunes/",
+      "quote": "parking d'environ quinze places selon le Parc national (résumé ; page d'origine non identifiée avec certitude)"
+     }
+    ]
+   },
+   {
+    "name_fr": "Travaux 2026",
+    "name_en": "2026 works",
+    "kind": "access",
+    "latitude": 16.03481,
+    "longitude": -61.6698,
+    "coord_source": "close.ts (nom OpenStreetMap)",
+    "outside_box": false,
+    "fact_fr": "Bassin rénové à partir du 14 septembre 2026, remise en eau prévue dès le 13 novembre : à vérifier.",
+    "fact_en": "Pool renovated from 14 September 2026, refilling due from 13 November: please check.",
+    "status": "single_source",
+    "sources": [
+     {
+      "url": "https://www.randoguadeloupe.gp/fr/information/8---Etat-des-sentiers",
+      "quote": "travaux de rénovation sur le bassin des Bains Jaunes à Saint-Claude, à partir de lundi 14 septembre 2026 (durée prévisionnelle : 1 mois)"
+     },
+     {
+      "url": "https://vacances-aux-antilles.com/guadeloupe/que-faire/source-eaux-chaudes/bains-jaunes/",
+      "quote": "fin des travaux annoncée le 4 novembre, bassins remis en eau à partir du 13 novembre 2026 (résumé)"
+     }
+    ]
+   }
+  ]
+ },
+ "not_found": [
+  "Coordonnées : église, place Schœlcher, marché de la plage, marché de Valette, zone de baignade surveillée, parking de la Grande Vigie, îlets Pigeon, parking de la cascade aux Écrevisses, parking des Bains Jaunes, Chemin des Dames",
+  "Dangers de baignade propres à l'Anse des Châteaux",
+  "Hauteur des falaises de la Pointe des Châteaux",
+  "Superficie fiable de l'îlet du Gosier",
+  "Feu du phare du Gosier (deux éclats rouges) : non retrouvé",
+  "Poste de secours et horaires de surveillance, plage du Bourg",
+  "État officiel des Bains Jaunes après le 13 novembre 2026",
+  "Levée de l'interdiction de juillet 2026 à la cascade aux Écrevisses (ni année confirmée)",
+  "Fin des travaux Chemin des Dames / Col de l'Échelle",
+  "Levée de l'arrêté ZMEL du Gosier (23 janvier 2026)",
+  "Arrêté n°2026-0013 : texte officiel non lu"
+ ]
+}

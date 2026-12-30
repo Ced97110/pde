@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { Dictionary, Locale } from "@/content/dictionaries";
 import { distances } from "@/content/distances";
+import { closePlaces } from "@/content/close";
 import { mapPlaces } from "@/content/map";
+import type { PlaceView } from "@/lib/map3d/place";
 import type { MapScene } from "@/lib/map3d/scene";
 import { typographic } from "@/lib/typography";
 
@@ -19,6 +21,13 @@ const HOME_ID = "home";
 export function IslandMap({ locale, text, labels }: IslandMapProps) {
   const [selected, setSelected] = useState<string | null>(null);
   const [isReady, setIsReady] = useState(false);
+  // The place whose close view is asked for (the camera has arrived), and whether that view is drawn.
+  const [close, setClose] = useState<string | null>(null);
+  const [isClose, setIsClose] = useState(false);
+  // The named feature whose characteristic is told.
+  const [told, setTold] = useState<string | null>(null);
+  const closeCanvas = useRef<HTMLCanvasElement>(null);
+  const names = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<MapScene | null>(null);
   const view = useRef<HTMLDivElement>(null);
@@ -37,6 +46,7 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
           createMapScene({
             canvas: element,
             onReady: () => !isCancelled && setIsReady(true),
+            onArrive: (id) => !isCancelled && chosen.current === id && setClose(id),
             onFrame(positions) {
               for (const marker of view.current?.querySelectorAll<HTMLElement>("[data-marker]") ?? []) {
                 const position = positions[marker.dataset.marker!];
@@ -70,8 +80,51 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
     };
   }, []);
 
+  // Once the camera has followed the road, the view dives into the place: fine relief, sharp photograph, named features.
+  useEffect(() => {
+    const element = closeCanvas.current;
+    const place = mapPlaces.find((entry) => entry.id === close);
+    if (!element || !place) return;
+    let isCancelled = false;
+    let created: PlaceView | null = null;
+    import("@/lib/map3d/place")
+      .then(({ createPlaceView }) =>
+        createPlaceView({
+          canvas: element,
+          id: place.id,
+          latitude: place.latitude,
+          longitude: place.longitude,
+          isStill: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+          onReady: () => !isCancelled && setIsClose(true),
+          onFrame(positions, altitudes) {
+            names.current?.querySelectorAll<HTMLElement>("[data-feature]").forEach((name, index) => {
+              name.style.transform = `translate(${positions[index].x}px, ${positions[index].y}px)`;
+              name.style.visibility = positions[index].isVisible ? "visible" : "hidden";
+              // The name opens toward the middle of the picture, so that it never leaves it.
+              name.toggleAttribute("data-left", positions[index].x > (names.current?.clientWidth ?? 0) / 2);
+              const altitude = name.querySelector("[data-altitude]");
+              if (altitude && !altitude.textContent) altitude.textContent = ` · ${altitudes[index].toLocaleString(locale)} m`;
+            });
+          },
+        }),
+      )
+      .then((view) => {
+        if (isCancelled) view.dispose();
+        else created = view;
+      })
+      // The island map stays if the close view cannot be drawn.
+      .catch(() => undefined);
+    return () => {
+      isCancelled = true;
+      created?.dispose();
+    };
+  }, [close, locale]);
+
   const choose = (id: string | null) => {
     setSelected(id);
+    setClose(null);
+    setTold(null);
+    setIsClose(false);
     chosen.current = id;
     const isInstant = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     scene.current?.select(id, isInstant);
@@ -100,6 +153,33 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
         {/* eslint-disable-next-line @next/next/no-img-element -- a plain still under the canvas, shown until WebGL draws and when it cannot */}
         <img className="island-still" src="/map/overview.jpg" alt={typographic(text.stillAlt)} width={1600} height={1000} loading="lazy" />
         <canvas ref={canvas} className="island-canvas" aria-hidden="true" />
+        {close && (
+          <div className="island-close" data-ready={isClose || undefined}>
+            <canvas key={close} ref={closeCanvas} className="island-close-canvas" aria-hidden="true" />
+            <div ref={names} className="island-names">
+              {closePlaces[close].features.map(({ name, isSummit, fact }) =>
+                fact ? (
+                  <button key={name} type="button" data-feature className="island-feature" aria-expanded={told === name} onClick={() => setTold(told === name ? null : name)}>
+                    <span className="island-tag">
+                      <span className="island-feature-name">
+                        {typographic(name)}
+                        {isSummit && <span data-altitude />}
+                      </span>
+                      {told === name && <span className="island-fact">{typographic(fact[locale])}</span>}
+                    </span>
+                  </button>
+                ) : (
+                  <span key={name} data-feature className="island-feature">
+                    <span className="island-tag">
+                      {typographic(name)}
+                      {isSummit && <span data-altitude />}
+                    </span>
+                  </span>
+                ),
+              )}
+            </div>
+          </div>
+        )}
         <div className="island-markers" aria-hidden="true">
           <span data-marker={HOME_ID} className="island-marker island-home">
             <span className="island-tag">{typographic(text.home)}</span>
