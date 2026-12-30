@@ -75,7 +75,7 @@ export const placeCards: Record<string, PlaceCard> = {
       fr: "Un bassin d’eau chaude soufrée en pleine forêt, au-dessus de Saint-Claude. C’est aussi le départ du sentier qui monte à la Soufrière.",
       en: "A pool of warm sulphur water deep in the forest, above Saint-Claude. It is also where the path up to La Soufrière starts.",
     },
-    alt: { fr: "La forêt autour des Bains Jaunes, vue du ciel", en: "The forest around Les Bains Jaunes, seen from the air" },
+    alt: { fr: "Des baigneurs dans le bassin des Bains Jaunes, sous les arbres", en: "Bathers in the pool of Les Bains Jaunes, under the trees" },
     page: { en: "https://www.lesilesdeguadeloupe.com/en/explore/natural-wonders/la-soufriere-volcano/les-bains-jaunes-in-guadeloupe-access-parking-and-hot-springs/" },
   },
 };
