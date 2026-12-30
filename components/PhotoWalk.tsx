@@ -27,16 +27,19 @@ uniform sampler2D uFrom;
 uniform sampler2D uTo;
 uniform vec2 uRes;
 uniform vec4 uFromFit; // aspect, focus x, focus y, zoom
+uniform vec2 uShift; // how far each photo has travelled inside the screen, as a share of its height
 uniform vec4 uToFit;
 uniform float uProgress;
 uniform float uTime;
 
 const float SWELL = 0.035;
 
-vec2 cover(vec2 uv, vec4 fit) {
+vec2 cover(vec2 uv, vec4 fit, float shift) {
   float screen = uRes.x / uRes.y;
   vec2 shown = vec2(min(screen / fit.x, 1.0), min(fit.x / screen, 1.0)) / fit.w;
-  return (1.0 - shown) * fit.yz + shown * uv;
+  vec2 corner = (1.0 - shown) * fit.yz;
+  corner.y = clamp(corner.y + shift, 0.0, 1.0 - shown.y);
+  return corner + shown * uv;
 }
 
 void main() {
@@ -46,16 +49,18 @@ void main() {
   float moving = step(0.0005, uProgress) * step(uProgress, 0.9995);
   float bend = exp(-abs(depth) * 22.0) * 0.006 * moving;
   vec2 uv = vUv + vec2(0.0, bend * sign(depth));
-  vec3 above = texture(uFrom, cover(uv, uFromFit)).rgb;
-  vec3 below = texture(uTo, cover(uv, uToFit)).rgb;
+  vec3 above = texture(uFrom, cover(uv, uFromFit, uShift.x)).rgb;
+  vec3 below = texture(uTo, cover(uv, uToFit, uShift.y)).rgb;
   vec3 color = mix(below, above, smoothstep(-0.0015, 0.0015, depth));
   color += vec3(0.2) * smoothstep(0.002, 0.0, abs(depth)) * moving;
   outColor = vec4(color, 1.0);
 }`;
 
 const MAX_PIXEL_RATIO = 2;
-// How much the photo in view grows while its step scrolls by.
-const DRIFT = 0.06;
+// Parallax: each photo is drawn a little larger than the screen and travels inside it more slowly than the page,
+// by PARALLAX of its height for each screen scrolled.
+const ZOOM = 1.14;
+const PARALLAX = 0.045;
 
 function compile(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader | null {
   const shader = gl.createShader(type);
@@ -107,6 +112,7 @@ export function PhotoWalk({ photos }: { photos: WalkPhoto[] }) {
     const uFromFit = uniform("uFromFit");
     const uToFit = uniform("uToFit");
     const uProgress = uniform("uProgress");
+    const uShift = uniform("uShift");
     const uTime = uniform("uTime");
     gl.uniform1i(uniform("uFrom"), 0);
     gl.uniform1i(uniform("uTo"), 1);
@@ -137,17 +143,20 @@ export function PhotoWalk({ photos }: { photos: WalkPhoto[] }) {
       const next = Math.min(current + 1, steps.length - 1);
       const nextTop = steps[next].getBoundingClientRect().top - view.top;
       const progress = next === current ? 0 : Math.min(1, Math.max(0, 1 - nextTop / view.height));
-      const travelled = Math.min(1, Math.max(0, (view.top - steps[current].getBoundingClientRect().top) / view.height));
-      const fit = (index: number, zoom: number) =>
-        [aspects[index], photos[index].focusX, 1 - photos[index].focusY, zoom] as const;
+      // Screens scrolled since the step's photo filled the view: negative while it is still rising.
+      const travelled = (index: number) => (view.top - steps[index].getBoundingClientRect().top) / view.height;
+      const shift = (index: number) => (still ? 0 : -PARALLAX * Math.min(1.5, Math.max(-1, travelled(index))));
+      const fit = (index: number) =>
+        [aspects[index], photos[index].focusX, 1 - photos[index].focusY, still ? 1 : ZOOM] as const;
 
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, textures[current]);
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, textures[next]);
       gl.uniform2f(uRes, width, height);
-      gl.uniform4f(uFromFit, ...fit(current, still ? 1 : 1 + DRIFT * travelled));
-      gl.uniform4f(uToFit, ...fit(next, 1));
+      gl.uniform4f(uFromFit, ...fit(current));
+      gl.uniform4f(uToFit, ...fit(next));
+      gl.uniform2f(uShift, shift(current), shift(next));
       gl.uniform1f(uProgress, progress);
       gl.uniform1f(uTime, still ? 0 : performance.now() / 1000);
       gl.drawArrays(gl.TRIANGLES, 0, 3);

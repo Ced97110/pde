@@ -167,3 +167,5 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - The home page now opens on six of the owner's photos, one screen each, uncovered: no veil, text on a white label in the bottom corner (components/PhotoWalk.tsx, `.walk` in globals.css). The three other photos are in the beach section and at the end of the page.
 - WebGL does one thing: between two photos, the next one rises like the tide. Without WebGL each step shows its own photo.
 - The header is white on every page again.
+- Parallax (asked by the designers): in the walk each photo is drawn 14% larger than the screen and travels inside it (measured: 22 px for 328 px of scroll at 1440x900). Framed photos travel 7% inside their frame (components/ScrollReveal.tsx). None of it under reduced motion.
+- Mosaic (asked by the designers): the nine beach photos in three columns in the beach section; the columns travel at different speeds from 768px. The closing photo and the two photos beside the beach text are removed, since the mosaic shows them.

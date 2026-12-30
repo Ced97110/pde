@@ -33,16 +33,48 @@ const WALK: WalkPhoto[] = [
   { src: "/images/plage/cinq-cocotiers.jpg", focusX: 0.5, focusY: 0.7 },
   { src: "/images/plage/pieds-hors-de-l-eau.jpg", focusX: 0.5, focusY: 0.75 },
 ];
-const SHORE_PHOTO = "/images/plage/aube-deux-cocotiers.jpg";
-const VILLAGE_PHOTO = "/images/plage/cocoteraie.jpg";
+// The nine photos as a mosaic of three columns. `drift` is how far a column travels, in pixels, while it crosses
+// the screen: columns moving at different speeds give the mosaic its depth. `ratio` is the frame, width / height.
+const MOSAIC = [
+  {
+    drift: 40,
+    tiles: [
+      { src: "/images/plage/rivage-au-soleil.jpg", ratio: "4 / 3" },
+      { src: "/images/plage/aube-deux-cocotiers.jpg", ratio: "3 / 4" },
+      { src: "/images/plage/cocoteraie.jpg", ratio: "4 / 3" },
+    ],
+  },
+  {
+    drift: -70,
+    tiles: [
+      { src: "/images/plage/cocotier-penche.jpg", ratio: "4 / 3" },
+      { src: "/images/plage/pieds-hors-de-l-eau.jpg", ratio: "4 / 3" },
+      { src: "/images/plage/place-de-sable.jpg", ratio: "4 / 3" },
+    ],
+  },
+  {
+    drift: 90,
+    tiles: [
+      { src: "/images/plage/palme-et-lagon.jpg", ratio: "4 / 3" },
+      { src: "/images/plage/cinq-cocotiers.jpg", ratio: "3 / 4" },
+      { src: "/images/plage/lagon-et-cocotiers.jpg", ratio: "4 / 3" },
+    ],
+  },
+] as const;
 const HOST_PHOTO = "/images/hero/allee.jpg";
-const CLOSING_PHOTO = "/images/plage/place-de-sable.jpg";
 const LONGEST_TRIP = 50;
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const dict = getDictionary(locale);
+  const alts: Record<string, string> = {
+    [WALK[0].src]: dict.home.heroPhotoAlt,
+    ...Object.fromEntries(dict.home.walk.map((caption, index) => [WALK[index + 1].src, caption.alt])),
+    "/images/plage/aube-deux-cocotiers.jpg": dict.home.shorePhotoAlt,
+    "/images/plage/cocoteraie.jpg": dict.home.villagePhotoAlt,
+    "/images/plage/place-de-sable.jpg": dict.home.closingPhotoAlt,
+  };
 
   return (
     <>
@@ -143,22 +175,26 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
       <section className="shore px-[var(--page-margin)] py-20 sm:py-28">
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-x-3">
-          <div className="flex flex-col gap-10 lg:pr-12">
-            <h2 data-reveal className="section-title max-w-xl text-persienne">{typographic(dict.home.beachTitle)}</h2>
-            <div data-reveal className="max-w-xl">
-              {dict.home.beachText.map((paragraph) => (
-                <p key={paragraph} className="mb-5">
-                  {paragraph}
-                </p>
+          <h2 data-reveal className="section-title max-w-xl text-persienne lg:pr-12">{typographic(dict.home.beachTitle)}</h2>
+          <div data-reveal className="max-w-xl">
+            {dict.home.beachText.map((paragraph) => (
+              <p key={paragraph} className="mb-5">
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        </div>
+
+        <div className="mosaic mt-12">
+          {MOSAIC.map((column, index) => (
+            <div key={column.drift} className={`mosaic-column mosaic-column-${index + 1}`} data-drift={column.drift}>
+              {column.tiles.map((tile) => (
+                <div key={tile.src} data-reveal="photo" className="mosaic-tile" style={{ "--ratio": tile.ratio } as CSSProperties}>
+                  <Image src={tile.src} alt={alts[tile.src]} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+                </div>
               ))}
             </div>
-            <div data-reveal="photo" className="relative mt-auto aspect-[4/3] overflow-hidden">
-              <Image src={VILLAGE_PHOTO} alt={dict.home.villagePhotoAlt} fill sizes="(min-width: 1024px) 80vw, 170vw" className="object-cover" />
-            </div>
-          </div>
-          <div data-reveal="photo" className="relative aspect-[3/4] overflow-hidden">
-            <Image src={SHORE_PHOTO} alt={dict.home.shorePhotoAlt} fill sizes="(min-width: 1024px) 80vw, 170vw" className="object-cover" />
-          </div>
+          ))}
         </div>
 
         <h3 data-reveal className="mt-16 text-persienne">
@@ -226,15 +262,12 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </Link>
       </section>
 
-      <section className="closing flex flex-col items-center px-[var(--page-margin)] pt-20 sm:pt-28">
+      <section className="closing flex flex-col items-center px-[var(--page-margin)] py-20 sm:py-28">
         <p data-reveal className="section-title max-w-3xl text-center text-persienne">{typographic(dict.home.closingLine)}</p>
         <Link href={`/${locale}/contact`} className="btn btn-primary mt-8">
           <RollingLabel text={dict.nav.book} />
         </Link>
       </section>
-      <div data-reveal="photo" className="relative mt-20 aspect-[4/3] sm:aspect-[16/9]">
-        <Image src={CLOSING_PHOTO} alt={dict.home.closingPhotoAlt} fill sizes="(min-width: 768px) 100vw, 220vw" className="object-cover" />
-      </div>
     </>
   );
 }
