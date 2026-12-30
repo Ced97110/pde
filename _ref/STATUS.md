@@ -201,4 +201,4 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Problem met: see-through lines showed a dot at every joint and added up on shared roads. Cause: each segment of a wide line is blended on its own. Fix: stencil, each pixel of a line drawn once (`once` in scene.ts; the renderer now asks for a stencil buffer).
 - Problem met: with the traffic moving the map redraws all the time; under software rendering a second page starved and a capture script timed out. Fix: 30 pictures a second when only the traffic moves, nothing when the map is off screen or under reduced motion. Still to measure on a real phone: battery and heat.
 - Design rules: no CSS gradient and no pill-shaped button are allowed (e2e/design-system.spec.ts), so the pin's volume is an SVG gradient inside the button and the glass tags are spans.
-
+- Decision of the owner (2026-12-30): the dusk version is kept.
