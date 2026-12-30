@@ -100,7 +100,7 @@ Prises en quatre minutes le 2026-12-29. **C'est l'aube, pas le coucher du soleil
 | `aube-cinq-cocotiers`, `aube-palme-basse-terre`, `aube-cocoteraie` | Galerie |
 | `aube-restaurants` | Pas sur l'accueil : restaurants fermés, l'inverse de ce que dit le texte |
 
-Fichiers reçus en 1600 px : suffisant pour une maquette, trop juste en plein écran. Demander les originaux.
+Ces fichiers (1600 × 1200 et 1200 × 1600) sont les originaux, confirmé par le client : ne pas en redemander. Garder le plein écran. Net sur téléphone (390 px à densité 3 = 1170 px) et sur ordinateur jusqu'à 1600 px de large à densité 1 ; un peu plus doux au-delà et sur écran Retina. Partir de ces fichiers, `quality` 85 au moins, sans accentuation ni agrandissement artificiel.
 
 ## 7 bis. Photos à fournir
 
