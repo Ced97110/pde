@@ -2,8 +2,8 @@ import { test, expect, type Page } from "@playwright/test";
 
 const ROUTES = ["/fr", "/fr/tarifs", "/fr/gites/sapotille", "/fr/contact", "/fr/avis", "/fr/situation"];
 const SITE_BACKGROUND = "rgb(255, 255, 255)";
-// Measured on kubehotel-saint-tropez.com at 1440px, plus 128 for the clock of the first screen.
-const TYPE_SCALE = [128, 43, 36.67, 30.33, 23.17, 14, 12];
+// Measured on kubehotel-saint-tropez.com at 1440px.
+const TYPE_SCALE = [43, 36.67, 30.33, 23.17, 14, 12];
 const WEIGHTS = ["300", "500"];
 // Dark ink, or white on the hero photos.
 const BUTTON_FILLS = ["rgb(6, 42, 44)", "rgb(255, 255, 255)"];

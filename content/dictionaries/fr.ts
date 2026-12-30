@@ -16,33 +16,23 @@ export const fr = {
   hero: {
     subtitle:
       "Gîtes touristiques en bord de mer, sur la plage du bourg de Sainte-Anne, Guadeloupe",
-    photoAlt: "Cocotiers et lagon de la plage de Sainte-Anne, le soleil sur l'horizon",
-    clock: {
-      place: "Sainte-Anne, Guadeloupe",
-      localTime: "heure locale",
-      chosenTime: "heure choisie",
-      scrub: "Heure de la journée",
-      hint: "Faites glisser le soleil",
-      now: "Revenir à maintenant",
-      sunrise: "Lever du soleil",
-      sunset: "Coucher du soleil",
-      phrases: {
-        night: "Les grenouilles chantent. Le jour se lève à {sunrise}.",
-        dawn: "Le jour se lève dans {minutes} min. C'est l'heure de nager.",
-        day: "Il fait jour sur la plage jusqu'à {sunset}.",
-        dusk: "Le soleil se couche sur la Basse-Terre dans {minutes} min.",
-        evening: "La nuit est tombée à {sunset}. Les grenouilles chantent jusqu'à {sunrise}.",
-      },
-    },
   },
   home: {
+    walk: [
+      { line: "Sable blanc fin, eau turquoise, cocotiers penchés.", alt: "Un cocotier penché sur le lagon de Sainte-Anne" },
+      { line: "Un lagon protégé par la barrière de corail.", alt: "Le lagon calme de Sainte-Anne, bordé de cocotiers" },
+      { line: "Au loin, les crêtes de la Basse-Terre.", alt: "Le lagon vu sous une palme, les crêtes de la Basse-Terre au loin" },
+      { line: "Se baigner à toute heure.", alt: "Cinq cocotiers sur le sable de Sainte-Anne, le soleil sur l'horizon" },
+      { line: "Les pieds dans l'eau. Ou presque.", alt: "Trois baigneurs, la tête sous l'eau du lagon et les pieds en l'air" },
+    ],
+    heroPhotoAlt: "Le rivage de Sainte-Anne sous les cocotiers, le soleil sur l'horizon",
+    shorePhotoAlt: "Deux cocotiers devant le lagon de Sainte-Anne, le soleil sur l'horizon",
+    villagePhotoAlt: "La cocoteraie de la plage du bourg et ses restaurants",
+    closingPhotoAlt: "La plage de Sainte-Anne et ses cocotiers, au petit matin",
     manifesto:
       "Trois gîtes posés sur la plage de Sainte-Anne, à deux pas du marché. Pas besoin de voiture.",
-    beachPhotoAlt: "Trois baigneurs, la tête sous l'eau du lagon et les pieds en l'air, devant la plage de Sainte-Anne",
-    feetLine: "Les pieds dans l'eau. Ou presque.",
     scaleNote: "Chaque photo est à l'échelle de son gîte.",
     closingLine: "Nager au lever du soleil, en toute tranquillité.",
-    closingPhotoAlt: "Cinq cocotiers sur le sable de Sainte-Anne, le soleil sur l'horizon",
     hostTitle: "Chez Marie-Claude",
     hostPhotoAlt: "Allée de sable bordée de verdure et de cocotiers",
     hostText:
@@ -56,7 +46,6 @@ export const fr = {
       "Sable blanc fin, eau turquoise protégée par la barrière de corail, cocotiers penchés, petites criques. Votre appartement se situe sur la plage du bourg : vous vous baignez à toute heure, vous profitez de la base nautique et vous goûtez les spécialités créoles au bord du lagon, langoustes, accras, colombo, bokits, sorbet coco.",
       "Le soir, rentrez admirer le coucher du soleil sur les crêtes de la Basse-Terre, Marie-Galante et l'archipel des Saintes, puis laissez-vous bercer par le chant des grenouilles une fois la nuit tombée.",
     ],
-    beachPhotoWideAlt: "Le lagon de Sainte-Anne sous une palme, les crêtes de la Basse-Terre au loin",
     aroundTitle: "Et l'île, à portée de route",
     aroundUnit: "min",
     aroundOnFoot: "à pied",

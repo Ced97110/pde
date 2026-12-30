@@ -6,9 +6,7 @@ import { getDictionary, isLocale } from "@/content/dictionaries";
 import { units, type UnitSlug } from "@/content/units";
 import { reviews } from "@/content/reviews";
 import { lowestWeeklyRate, policies } from "@/content/pricing";
-import { Lagoon } from "@/components/Lagoon";
-import { BeachParallax } from "@/components/BeachParallax";
-import { Manifesto } from "@/components/Manifesto";
+import { PhotoWalk, type WalkPhoto } from "@/components/PhotoWalk";
 import { ReviewCard } from "@/components/ReviewCard";
 import { RollingLabel } from "@/components/RollingLabel";
 import { ScrollReveal } from "@/components/ScrollReveal";
@@ -26,34 +24,20 @@ const LARGEST_AREA = Math.max(...units.map((unit) => unit.surfaceAreaM2));
 // A photo's side grows as the square root of the floor area, so its surface on screen is in proportion.
 const unitScale = (areaM2: number): number => Math.sqrt(areaM2 / LARGEST_AREA);
 
-// Share of the pane height where every photo's horizon must fall; the same value as --horizon in globals.css.
-const HORIZON = 0.64;
-// `horizon` is measured on each file, as a share of its height. `zoom` is the photo's height in pane heights:
-// at least (1 - HORIZON) / (1 - horizon), or the photo would stop short of the bottom of the pane.
-const HERO_PANES = [
-  { src: "/images/plage/aube-deux-cocotiers.jpg", horizon: 0.724, zoom: 1.45, focusX: "50%", size: "wide" },
-  { src: "/images/plage/cocotier-penche.jpg", horizon: 0.694, zoom: 1.2, focusX: "46%", size: "narrow" },
-  { src: "/images/plage/lagon-et-cocotiers.jpg", horizon: 0.698, zoom: 1.2, focusX: "80%", size: "narrow" },
-  { src: "/images/plage/rivage-au-soleil.jpg", horizon: 0.682, zoom: 1.2, focusX: "42%", size: "wide" },
-] as const;
-const STILL_PHOTO = "/images/plage/rivage-au-soleil.jpg";
-const FEET_PHOTO = "/images/plage/pieds-hors-de-l-eau.jpg";
+// The owner's photos of the town beach, in the order of the walk. The first carries the title.
+const WALK: WalkPhoto[] = [
+  { src: "/images/plage/rivage-au-soleil.jpg", focusX: 0.6, focusY: 0.62 },
+  { src: "/images/plage/cocotier-penche.jpg", focusX: 0.47, focusY: 0.6 },
+  { src: "/images/plage/lagon-et-cocotiers.jpg", focusX: 0.78, focusY: 0.6 },
+  { src: "/images/plage/palme-et-lagon.jpg", focusX: 0.5, focusY: 0.6 },
+  { src: "/images/plage/cinq-cocotiers.jpg", focusX: 0.5, focusY: 0.7 },
+  { src: "/images/plage/pieds-hors-de-l-eau.jpg", focusX: 0.5, focusY: 0.75 },
+];
+const SHORE_PHOTO = "/images/plage/aube-deux-cocotiers.jpg";
+const VILLAGE_PHOTO = "/images/plage/cocoteraie.jpg";
 const HOST_PHOTO = "/images/hero/allee.jpg";
-const CLOSING_PHOTO = "/images/plage/cinq-cocotiers.jpg";
+const CLOSING_PHOTO = "/images/plage/place-de-sable.jpg";
 const LONGEST_TRIP = 50;
-
-function HeroPane({ pane }: { pane: (typeof HERO_PANES)[number] }) {
-  return (
-    <div data-reveal="photo" className={`hero-pane hero-pane-${pane.size}`}>
-      <div
-        className="hero-photo"
-        style={{ top: `${((HORIZON - pane.horizon * pane.zoom) * 100).toFixed(2)}%`, height: `${pane.zoom * 100}%` }}
-      >
-        <Image src={pane.src} alt="" fill sizes="(min-width: 768px) 60vw, 150vw" style={{ objectPosition: `${pane.focusX} 50%` }} className="object-cover" />
-      </div>
-    </div>
-  );
-}
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
@@ -64,24 +48,45 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     <>
       <ScrollReveal />
 
-      <Lagoon
-        labels={dict.hero.clock}
-        still={<Image src={STILL_PHOTO} alt="" fill sizes="(min-width: 768px) 100vw, 180vw" preload className="object-cover" />}
-        foot={
-          <>
-            <h1 className="hero-title">{dict.hero.subtitle}</h1>
-            <Link href={`/${locale}/contact`} className="hero-book btn">
-              <RollingLabel text={dict.nav.book} />
-            </Link>
-          </>
-        }
-      >
-        <Manifesto text={dict.home.manifesto} />
-      </Lagoon>
+      <div className="walk" data-live="false">
+        <PhotoWalk photos={WALK} />
+        {WALK.map((photo, index) => {
+          const caption = index === 0 ? null : dict.home.walk[index - 1];
+          return (
+            <section key={photo.src} className={index === 0 ? "walk-step hero" : "walk-step"}>
+              <div className="walk-photo">
+                <Image
+                  src={photo.src}
+                  alt={caption ? caption.alt : dict.home.heroPhotoAlt}
+                  fill
+                  sizes="(min-width: 768px) 100vw, 250vw"
+                  preload={index === 0}
+                  style={{ objectPosition: `${photo.focusX * 100}% ${photo.focusY * 100}%` }}
+                  className="object-cover"
+                />
+              </div>
+              <div className="walk-label">
+                <p className="label walk-count">
+                  {index + 1} / {WALK.length}
+                </p>
+                {caption ? (
+                  <p className="walk-line">{typographic(caption.line)}</p>
+                ) : (
+                  <>
+                    <h1 className="hero-title">{dict.hero.subtitle}</h1>
+                    <p className="mt-4 hidden max-w-md sm:block">{dict.home.manifesto}</p>
+                    <Link href={`/${locale}/contact`} className="hero-book btn btn-primary mt-6">
+                      <RollingLabel text={dict.nav.book} />
+                    </Link>
+                  </>
+                )}
+              </div>
+            </section>
+          );
+        })}
+      </div>
 
-      <BeachParallax src={FEET_PHOTO} alt={dict.home.beachPhotoAlt} caption={typographic(dict.home.feetLine)} />
-
-      <section id="gites" className="beach-cover relative bg-background px-[var(--page-margin)] py-20 sm:py-28">
+      <section id="gites" className="relative bg-background px-[var(--page-margin)] py-20 sm:py-28">
         <ScrollWords text={dict.home.unitsTitle} className="section-title text-center text-persienne" />
         <p className="label mt-5 text-center text-muted">{dict.home.scaleNote}</p>
         <div
@@ -136,21 +141,23 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      <div className="frieze" role="img" aria-label={dict.hero.photoAlt}>
-        {HERO_PANES.map((pane) => (
-          <HeroPane key={pane.src} pane={pane} />
-        ))}
-      </div>
-
       <section className="shore px-[var(--page-margin)] py-20 sm:py-28">
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-x-3">
-          <h2 data-reveal className="section-title max-w-xl text-persienne lg:pr-12">{typographic(dict.home.beachTitle)}</h2>
-          <div data-reveal className="max-w-xl">
-            {dict.home.beachText.map((paragraph) => (
-              <p key={paragraph} className="mb-5">
-                {paragraph}
-              </p>
-            ))}
+          <div className="flex flex-col gap-10 lg:pr-12">
+            <h2 data-reveal className="section-title max-w-xl text-persienne">{typographic(dict.home.beachTitle)}</h2>
+            <div data-reveal className="max-w-xl">
+              {dict.home.beachText.map((paragraph) => (
+                <p key={paragraph} className="mb-5">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+            <div data-reveal="photo" className="relative mt-auto aspect-[4/3] overflow-hidden">
+              <Image src={VILLAGE_PHOTO} alt={dict.home.villagePhotoAlt} fill sizes="(min-width: 1024px) 80vw, 170vw" className="object-cover" />
+            </div>
+          </div>
+          <div data-reveal="photo" className="relative aspect-[3/4] overflow-hidden">
+            <Image src={SHORE_PHOTO} alt={dict.home.shorePhotoAlt} fill sizes="(min-width: 1024px) 80vw, 170vw" className="object-cover" />
           </div>
         </div>
 
@@ -225,8 +232,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <RollingLabel text={dict.nav.book} />
         </Link>
       </section>
-      <div data-reveal="photo" className="relative mt-20 aspect-[4/5] sm:aspect-[12/5]">
-        <Image src={CLOSING_PHOTO} alt={dict.home.closingPhotoAlt} fill sizes="(min-width: 768px) 100vw, 220vw" className="object-cover object-[58%_72%]" />
+      <div data-reveal="photo" className="relative mt-20 aspect-[4/3] sm:aspect-[16/9]">
+        <Image src={CLOSING_PHOTO} alt={dict.home.closingPhotoAlt} fill sizes="(min-width: 768px) 100vw, 220vw" className="object-cover" />
       </div>
     </>
   );

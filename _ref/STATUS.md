@@ -161,3 +161,9 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - "Autour": the ink rule of each row is as long as the trip, on the scale of the longest (50 min). Text from the owner's presentation of the residence.
 - The rendered sky is a picture, not a CSS gradient: e2e/design-system.spec.ts still bans gradients on elements. 128px added to the type scale, for the clock only.
 - To confirm with the owner: the sun photos are read as sunrise (land on the left, so the camera looks east); the lines "Les pieds dans l'eau. Ou presque." and the closing line; "plus belle plage de l'île" is the owner's own claim.
+
+## Photo walk (2026-12-30, replaces the live lagoon)
+- Designers scored the live lagoon 3/20; the owner's remark: the shared photos were not put forward, and WebGL must be used with purpose. The drawn sea, the clock and lib/sun are removed.
+- The home page now opens on six of the owner's photos, one screen each, uncovered: no veil, text on a white label in the bottom corner (components/PhotoWalk.tsx, `.walk` in globals.css). The three other photos are in the beach section and at the end of the page.
+- WebGL does one thing: between two photos, the next one rises like the tide. Without WebGL each step shows its own photo.
+- The header is white on every page again.
