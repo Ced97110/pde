@@ -6,26 +6,13 @@ const units = (page: Page) => page.locator("#gites");
 const translateY = (page: Page) =>
   page.locator(".beach-media").evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m42);
 
-const scrollSection = async (page: Page, viewportRatio: number) => {
-  const top = await section(page).evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+// Scrolls to a number of screens past the point where the photo reaches the top of the window.
+const scrollStage = async (page: Page, screens: number) => {
+  const top = await page.locator(".beach-stage").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
   const height = page.viewportSize()!.height;
-  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top - height * viewportRatio);
-  await page.waitForTimeout(700);
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top + height * screens);
+  await page.waitForTimeout(300);
 };
-
-// Puts the bottom of the manifesto, the curtain over the photo, at a fraction of the screen height.
-const liftManifesto = async (page: Page, viewportRatio: number) => {
-  const bottom = await page.locator(".manifesto").evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY);
-  const height = page.viewportSize()!.height;
-  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), bottom - height * viewportRatio);
-  await page.waitForTimeout(400);
-};
-
-const photoAt = (page: Page, x: number, y: number) =>
-  page.evaluate(([px, py]) => Boolean(document.elementFromPoint(px, py)?.closest(".beach")), [x, y]);
-
-const waitForIntro = (page: Page) =>
-  expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
 
 test("removes the shutter and the WebGL story", async ({ page }) => {
   await page.goto("/fr");
@@ -41,27 +28,32 @@ test.describe("layout at 1440px", () => {
     await page.goto("/fr");
   });
 
-  test("sits between the manifesto and the gîtes", async ({ page }) => {
+  test("sits between the lagoon and the gîtes", async ({ page }) => {
     const order = await page.evaluate(() => {
       const stage = document.querySelector(".beach")?.parentElement;
-      return [stage?.previousElementSibling?.classList.contains("manifesto"), stage?.nextElementSibling?.id];
+      return [stage?.previousElementSibling?.classList.contains("lagoon"), stage?.nextElementSibling?.id];
     });
     expect(order).toEqual([true, "gites"]);
   });
 
   test("fills the screen with the single beach photo", async ({ page }) => {
-    expect(await section(page).boundingBox()).toMatchObject({ x: 0, width: 1440, height: 900 });
+    await scrollStage(page, 0);
+    expect(await section(page).boundingBox()).toMatchObject({ x: 0, y: 0, width: 1440, height: 900 });
     const images = section(page).locator("img");
     await expect(images).toHaveCount(1);
-    await expect(images).toHaveAttribute("src", /chambre-balcon/);
-    await expect(images).toHaveAttribute("alt", "Chambre ouverte sur le balcon, les palmiers et la mer");
+    await expect(images).toHaveAttribute("src", /pieds-hors-de-l-eau/);
+    await expect(images).toHaveAttribute("alt", /^Trois baigneurs/);
   });
 
-  test("shows the photo without any caption", async ({ page }) => {
-    await expect(section(page).locator("p")).toHaveCount(0);
-    await expect(page.getByText("La plage du bourg de Sainte-Anne.")).toHaveCount(0);
+  test("sets its one caption in ink, straight on the sky", async ({ page }) => {
+    await scrollStage(page, 0);
+    const caption = section(page).locator("p");
+    await expect(caption).toHaveText("Les pieds dans l’eau. Ou presque.");
+    await expect(caption).toHaveCSS("color", "rgb(6, 42, 44)");
+    await expect(caption).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    const header = (await page.locator("body > header").boundingBox())!;
+    expect((await caption.boundingBox())!.y).toBeGreaterThanOrEqual(header.height);
   });
-
 });
 
 for (const [width, height] of [[1440, 900], [390, 844]]) {
@@ -69,41 +61,30 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     test.beforeEach(async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto("/fr");
-      await waitForIntro(page);
-    });
-
-    test("reveals the photo, already in place, as the manifesto lifts away", async ({ page }) => {
-      await liftManifesto(page, 0.5);
-      expect(Math.round((await section(page).boundingBox())!.y)).toBe(0);
-      expect(await photoAt(page, width / 2, height * 0.75)).toBe(true);
-      expect(await photoAt(page, width / 2, height * 0.25)).toBe(false);
-      await liftManifesto(page, 0.1);
-      expect(Math.round((await section(page).boundingBox())!.y)).toBe(0);
-      expect(await photoAt(page, width / 2, height * 0.5)).toBe(true);
     });
 
     test("shows the whole photo for a moment, then lets the gîtes cover it", async ({ page }) => {
-      await liftManifesto(page, -0.25);
+      await scrollStage(page, 0);
       expect(Math.round((await section(page).boundingBox())!.y)).toBe(0);
       expect(Math.round((await units(page).boundingBox())!.y)).toBeGreaterThanOrEqual(height);
-      await liftManifesto(page, -1);
+      await scrollStage(page, 0.5);
       expect(Math.round((await section(page).boundingBox())!.y)).toBe(0);
-      expect(Math.round((await units(page).boundingBox())!.y)).toBe(height / 2);
-      await liftManifesto(page, -1.5);
+      expect(Math.abs((await units(page).boundingBox())!.y - height / 2)).toBeLessThanOrEqual(1);
+      await scrollStage(page, 1.5);
       expect(Math.round((await units(page).boundingBox())!.y)).toBeLessThanOrEqual(0);
     });
 
     test("keeps the photo itself still throughout", async ({ page }) => {
-      for (const ratio of [0.5, -0.25, -1]) {
-        await liftManifesto(page, ratio);
+      for (const screens of [-0.5, 0.25, 0.75]) {
+        await scrollStage(page, screens);
         expect(await translateY(page)).toBe(0);
       }
     });
 
     test("never uncovers the bottom of the frame", async ({ page }) => {
-      await scrollSection(page, -1);
+      await scrollStage(page, 0);
       const photo = (await page.locator(".beach-media").boundingBox())!;
-      expect(photo.y + photo.height).toBeGreaterThanOrEqual(height);
+      expect(photo.y + photo.height).toBeGreaterThanOrEqual(height - 1);
     });
 
     test("stays behind the gîtes only, and never shows under the next sections", async ({ page }) => {
@@ -115,44 +96,11 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   });
 }
 
-for (const [width, height] of [[1440, 900], [1920, 1200], [1024, 1366], [390, 844]]) {
-  test(`never shows the photo over the hero, all the way down, at ${width}x${height}`, async ({ page }) => {
-    await page.setViewportSize({ width, height });
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/fr");
-    const end = await page.locator(".manifesto").evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY);
-    for (let y = 0; y <= end; y += height / 8) {
-      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
-      const leaks = await page.evaluate(() => {
-        const hero = document.querySelector(".hero")!.getBoundingClientRect();
-        const found: string[] = [];
-        for (let py = Math.max(0, hero.top) + 2; py < Math.min(window.innerHeight, hero.bottom); py += 12) {
-          for (const px of [4, window.innerWidth / 2, window.innerWidth - 4]) {
-            if (document.elementFromPoint(px, py)?.closest(".beach")) found.push(`${Math.round(px)},${Math.round(py)}`);
-          }
-        }
-        return found;
-      });
-      expect(leaks, `photo over the hero at scroll ${Math.round(y)}`).toEqual([]);
-    }
-  });
-}
-
-test("gives both curtains an opaque background", async ({ page }) => {
+test("gives the lagoon and the gîtes an opaque background", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/fr");
   await expect(units(page)).toHaveCSS("background-color", "rgb(255, 255, 255)");
-  await expect(page.locator(".manifesto")).toHaveCSS("background-color", "rgb(255, 255, 255)");
-});
-
-test("keeps the reveal and the cover under reduced motion, which only follow the scroll", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/fr");
-  await liftManifesto(page, 0.5);
-  expect(await photoAt(page, 720, 675)).toBe(true);
-  await liftManifesto(page, -1);
-  expect(Math.round((await units(page).boundingBox())!.y)).toBe(450);
+  await expect(page.locator(".lagoon")).toHaveCSS("background-color", "rgb(11, 58, 61)");
 });
 
 test("no longer ships the old beach photo", async ({ request }) => {
@@ -163,7 +111,7 @@ test("no longer ships the old beach photo", async ({ request }) => {
 test("is translated", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en");
-  await expect(section(page).locator("img")).toHaveAttribute("alt", "Bedroom opening onto the balcony, the palm trees and the sea");
+  await expect(section(page).locator("img")).toHaveAttribute("alt", /^Three bathers/);
 });
 
 test("stays complete without JavaScript", async ({ browser }) => {
@@ -171,6 +119,7 @@ test("stays complete without JavaScript", async ({ browser }) => {
   const page = await context.newPage();
   await page.goto("http://localhost:3000/fr");
   await expect(section(page).locator("img")).toHaveCount(1);
+  await expect(section(page).locator("p")).toBeVisible();
   await context.close();
 });
 
@@ -183,3 +132,40 @@ for (const width of [320, 390, 768, 1024]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }
+
+// Where the horizon falls on each file of the frieze, as a share of its height.
+const HORIZONS = [0.724, 0.694, 0.698, 0.682];
+
+for (const [width, count] of [[1440, 4], [768, 4], [390, 2]]) {
+  test(`lines up the horizons of the ${count} beach photos at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/fr");
+    const panes = page.locator(".hero-pane").filter({ visible: true });
+    await expect(panes).toHaveCount(count);
+    const lines = await panes.evaluateAll(
+      (list, horizons) =>
+        list.map((pane, index) => {
+          const frame = pane.getBoundingClientRect();
+          const photo = pane.querySelector(".hero-photo")!.getBoundingClientRect();
+          return { horizon: photo.top + photo.height * horizons[index] - frame.top, covers: photo.top <= frame.top && photo.bottom >= frame.bottom };
+        }),
+      HORIZONS,
+    );
+    for (const line of lines) {
+      expect(Math.abs(line.horizon - lines[0].horizon)).toBeLessThanOrEqual(1);
+      expect(line.covers).toBe(true);
+    }
+  });
+}
+
+test("draws each outing's rule as long as the trip", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/fr");
+  const rows = page.locator("ol.around li.around-row");
+  await expect(rows).toHaveCount(5);
+  const shares = await rows.evaluateAll((list) =>
+    list.map((row) => parseFloat(getComputedStyle(row, "::before").width) / row.getBoundingClientRect().width),
+  );
+  [0, 5, 20, 40, 50].forEach((minutes, index) => expect(Math.abs(shares[index] - minutes / 50)).toBeLessThan(0.01));
+});

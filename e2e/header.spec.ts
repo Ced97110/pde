@@ -8,9 +8,9 @@ const languageMenu = (page: Page) => banner(page).locator("summary[aria-label^='
 const unitsMenu = (page: Page) => nav(page).locator("summary");
 const menuButton = (page: Page) => banner(page).locator("summary.menu-toggle");
 
-// The home page shows only the logo over the hero: the menus appear once past it.
+// The header turns white once the whole lagoon has scrolled away.
 const pastHero = async (page: Page) => {
-  await page.evaluate(() => window.scrollTo(0, window.innerHeight + 200));
+  await page.locator("#gites").evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: "instant" }));
   await expect(page.locator("body")).toHaveAttribute("data-header", "solid");
 };
 

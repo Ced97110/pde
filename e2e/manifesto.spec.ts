@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { worstWhiteContrast } from "./contrast";
 
 const SENTENCE = "Trois gîtes posés sur la plage de Sainte-Anne, à deux pas du marché. Pas besoin de voiture.";
 
@@ -43,17 +44,19 @@ test("is translated", async ({ page }) => {
 test("reveals the words one after another while the following ones stay hidden", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/fr");
-  await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
 
   const words = page.locator(".manifesto-word");
   await expect(words).toHaveCount(SENTENCE.split(" ").length);
+  // The words are dimmed only once the script has started.
+  await expect(words.first()).toHaveCSS("opacity", "0.12");
   (await opacities(page)).forEach((opacity) => expect(opacity).toBeLessThan(0.2));
 
   const box = await page.locator(".manifesto").evaluate((el) => {
     const rect = el.getBoundingClientRect();
     return { top: rect.top + window.scrollY, height: rect.height };
   });
-  const midway = box.top - 900 * 0.65 + (box.height + 900 * 0.4) / 2;
+  // The reveal runs from the section's top to its middle, each crossing 45% of the screen.
+  const midway = box.top - 900 * 0.45 + box.height / 4;
   await settle(page, midway);
   const states = (await opacities(page)).map((opacity) => opacity === 1);
   const lastRevealed = states.lastIndexOf(true);
@@ -62,15 +65,14 @@ test("reveals the words one after another while the following ones stay hidden",
   states.slice(0, lastRevealed).forEach((state) => expect(state).toBe(true));
   expect((await opacities(page)).at(-1)).toBeLessThan(0.2);
 
-  await settle(page, box.top + box.height);
+  await settle(page, box.top + box.height / 2);
   expect(new Set(await opacities(page))).toEqual(new Set([1]));
-  await expect(words.first()).toHaveCSS("color", "rgb(6, 42, 44)");
+  await expect(words.first()).toHaveCSS("color", "rgb(255, 255, 255)");
 });
 
 test("reveals the text without any background colour", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/fr");
-  await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
   const box = await page.locator(".manifesto").evaluate((el) => {
     const rect = el.getBoundingClientRect();
     return { top: rect.top + window.scrollY, height: rect.height };
@@ -83,7 +85,7 @@ test("reveals the text without any background colour", async ({ page }) => {
 test("stays plain and readable under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/fr");
-  await expect(page.locator(".manifesto p")).toHaveCSS("color", "rgb(6, 42, 44)");
+  await expect(page.locator(".manifesto p")).toHaveCSS("color", "rgb(255, 255, 255)");
   expect(new Set(await opacities(page))).toEqual(new Set([1]));
 });
 
@@ -107,98 +109,18 @@ for (const width of [320, 390, 768, 1024]) {
   });
 }
 
-const star = (page: Page) => page.locator(".manifesto-star");
-const shell = (page: Page) => page.locator(".manifesto-shell");
-
-const scrollSection = async (page: Page, viewportRatio: number) => {
-  const top = await page.locator(".manifesto").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-  const height = page.viewportSize()!.height;
-  await settle(page, top - height * viewportRatio);
-};
-
-const overlaps = (a: { x: number; y: number; width: number; height: number }, b: typeof a) =>
-  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-
-test("uses the two supplied pictures, as decoration", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/fr");
-  await expect(star(page).locator("img")).toHaveAttribute("src", /etoile-de-mer/);
-  await expect(shell(page).locator("img")).toHaveAttribute("src", /coquillage/);
-  await expect(star(page).locator("img")).toHaveAttribute("alt", "");
-  await expect(shell(page).locator("img")).toHaveAttribute("alt", "");
-});
-
-test("brings the pictures into the viewport while scrolling down", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/fr");
-  await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
-
-  await scrollSection(page, 0.95);
-  let [left, right] = await Promise.all([star(page).boundingBox(), shell(page).boundingBox()]);
-  expect(left!.x + left!.width).toBeLessThanOrEqual(0);
-  expect(right!.x).toBeGreaterThanOrEqual(1440);
-
-  await scrollSection(page, 0.3);
-  const arrived = await shell(page).boundingBox();
-  expect(Math.round(arrived!.x + arrived!.width)).toBe(1392);
-  expect(arrived!.y).toBeGreaterThanOrEqual(80);
-
-  await scrollSection(page, 0.25);
-  const midway = await star(page).boundingBox();
-  expect(midway!.x).toBeGreaterThan(left!.x);
-  expect(midway!.x).toBeLessThan(48);
-
-  await scrollSection(page, 0);
-  [left, right] = await Promise.all([star(page).boundingBox(), shell(page).boundingBox()]);
-  expect(Math.round(left!.x)).toBe(48);
-  expect(Math.round(right!.x + right!.width)).toBe(1392);
-});
-
-test("keeps the pictures in place under reduced motion", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/fr");
-  const box = await star(page).boundingBox();
-  expect(Math.round(box!.x)).toBe(48);
-});
-
-test("shows the pictures without JavaScript", async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
-  const page = await context.newPage();
-  await page.goto("http://localhost:3000/fr");
-  const box = await shell(page).boundingBox();
-  expect(Math.round(box!.x + box!.width)).toBe(1392);
-  await context.close();
-});
-
-for (const [width, height] of [[1920, 1080], [1440, 900], [1024, 768], [768, 1024], [390, 844], [320, 640]]) {
-  test(`never covers the text and stays on screen at ${width}px`, async ({ page }) => {
+for (const [width, height] of [[1440, 900], [390, 844]]) {
+  test(`keeps the white words readable under the surface at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: "reduce" });
+    // Noon at Sainte-Anne, when the water is brightest.
+    await page.clock.setFixedTime(new Date("2026-12-30T16:00:00Z"));
     await page.goto("/fr");
-    const text = (await page.locator(".manifesto p").boundingBox())!;
-    for (const picture of [star(page), shell(page)]) {
-      const box = (await picture.boundingBox())!;
-      expect(overlaps(box, text)).toBe(false);
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(width);
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const sentence = page.locator(".manifesto p");
+    await sentence.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForTimeout(400);
+    const box = (await sentence.boundingBox())!;
+    await sentence.evaluate((el) => (el.style.visibility = "hidden"));
+    expect(await worstWhiteContrast(page, await page.screenshot({ clip: box }))).toBeGreaterThanOrEqual(4.5);
   });
 }
-
-test("does not move the pictures at a different speed from the text", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/fr");
-  await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
-
-  const positions = () => Promise.all([shell(page), page.locator(".manifesto p"), star(page)].map(async (layer) => (await layer.boundingBox())!.y));
-  await scrollSection(page, -0.1);
-  const before = await positions();
-  await scrollSection(page, -0.3);
-  const after = await positions();
-  const [shellTravel, textTravel, starTravel] = before.map((y, index) => Math.round(y - after[index]));
-  expect(textTravel).toBe(180);
-  expect(shellTravel).toBe(180);
-  expect(starTravel).toBe(180);
-});

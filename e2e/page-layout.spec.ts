@@ -79,11 +79,6 @@ test("spaces the gîte page blocks by 64px", async ({ page }) => {
   expect(Math.round(gap)).toBe(64);
 });
 
-test("runs the photo strip edge to edge, without gaps", async ({ page }) => {
-  await open(page, "/fr", 1440, 900);
-  await expect(page.locator(".reviews + section")).toHaveCSS("column-gap", "normal");
-});
-
 test("sets running text in the main ink colour", async ({ page }) => {
   await open(page, "/fr/tarifs", 1440, 900);
   await expect(page.locator("main section li").first()).toHaveCSS("color", INK);
@@ -159,8 +154,8 @@ test("opens the contact page on a short title, the form within reach", async ({ 
   await expect(page.locator("main h1")).toHaveText("Nous contacter");
   await expect(page.locator("main h1 + div").getByRole("link", { name: "0690 50 34 58" })).toHaveAttribute("href", /^tel:/);
   await expect(page.locator("main form")).toBeVisible();
-  const form = await page.locator("main form").boundingBox();
-  expect(form!.y).toBeLessThan(600);
+  // Polled: the form is swapped for its streamed copy while the page loads.
+  await expect.poll(async () => (await page.locator("main form").boundingBox())?.y).toBeLessThan(600);
 });
 
 test("sets the buttons in the label weight", async ({ page }) => {
