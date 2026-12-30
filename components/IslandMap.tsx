@@ -129,10 +129,12 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
         <canvas ref={canvas} className="island-canvas" aria-hidden="true" />
         <div className="island-markers" aria-hidden="true">
           <span data-marker={HOME_ID} className="island-marker island-home">
+            <Pin />
             <span className="island-tag">{typographic(text.home)}</span>
           </span>
           {places.map(({ id, name }) => (
             <button key={id} data-marker={id} type="button" tabIndex={-1} className="island-marker" data-selected={id === selected || undefined} onClick={() => choose(id)}>
+              <Pin />
               <span className="island-tag">{typographic(name)}</span>
             </button>
           ))}
@@ -156,5 +158,23 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
       </div>
       <p className="island-credit">{text.credit}</p>
     </div>
+  );
+}
+
+// A white pin with a little volume: lit from the upper left, darker towards its point.
+function Pin() {
+  return (
+    <svg className="island-pin" viewBox="0 0 24 32" aria-hidden="true">
+      <defs>
+        <radialGradient id="island-pin-light" cx="36%" cy="26%" r="80%">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.6" stopColor="#eef3f4" />
+          <stop offset="1" stopColor="#b9c9cc" />
+        </radialGradient>
+      </defs>
+      <ellipse cx="12" cy="31" rx="5" ry="1.5" fill="rgb(4 24 31 / 0.35)" />
+      <path d="M12 31C12 31 2 18.5 2 11.5a10 10 0 0 1 20 0C22 18.5 12 31 12 31Z" fill="url(#island-pin-light)" stroke="rgb(255 255 255 / 0.9)" strokeWidth="0.75" />
+      <circle className="island-pin-heart" cx="12" cy="11.5" r="4" strokeWidth="1" />
+    </svg>
   );
 }

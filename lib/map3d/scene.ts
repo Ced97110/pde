@@ -18,6 +18,7 @@ const HAZE = "#9fc3da";
 // The bottom of the map is covered by the strip of places and a small card.
 const COVERED = 130;
 const ROUTE_LIFT = 0.12;
+const ROUTE_BLUE = "#2f86ff";
 const HOME_ID = "home";
 
 export interface MarkerPosition {
@@ -185,7 +186,7 @@ const FRAGMENT = /* glsl */ `
 `;
 
 export async function createMapScene({ canvas, onFrame, onReady }: Options): Promise<MapScene> {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const isSmall = window.innerWidth < 768;
   const canHoldLarge = renderer.capabilities.maxTextureSize >= 4096;
@@ -380,7 +381,15 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
 
   // The roads, laid on the land every 150 m or so.
   const resolution = new THREE.Vector2(1, 1);
-  const routes = new Map<string, { line: Line2; path: THREE.Vector3[]; lengths: number[] }>();
+  // A see-through line is drawn once per pixel, so that its joints and the roads shared by several routes do not add up.
+  const once = (material: LineMaterial, bit: number) => {
+    material.stencilWrite = true;
+    material.stencilFunc = THREE.NotEqualStencilFunc;
+    material.stencilRef = material.stencilFuncMask = material.stencilWriteMask = bit;
+    material.stencilZPass = THREE.ReplaceStencilOp;
+    return material;
+  };
+  const routes = new Map<string, { line: Line2; shadow: Line2; path: THREE.Vector3[]; lengths: number[] }>();
   for (const place of mapPlaces) {
     const stops = place.route.length > 1 ? place.route : ([[HOME.latitude, HOME.longitude], [place.latitude, place.longitude]] as [number, number][]);
     const path: THREE.Vector3[] = [];
@@ -396,11 +405,14 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
     const lengths = [0];
     for (let index = 1; index < path.length; index++) lengths.push(lengths[index - 1] + path[index].distanceTo(path[index - 1]));
     const geometry = new LineGeometry().setPositions(path.flatMap(({ x, y, z }) => [x, y, z]));
-    const material = new LineMaterial({ color: "#ffffff", linewidth: 1.5, transparent: true, opacity: 0.45, depthTest: false, resolution, toneMapped: false });
+    const material = once(new LineMaterial({ color: ROUTE_BLUE, linewidth: 2, transparent: true, opacity: 0.7, depthTest: false, resolution, toneMapped: false }), 1);
     const line = new Line2(geometry, material);
     line.renderOrder = 2;
-    scene.add(line);
-    routes.set(place.id, { line, path, lengths });
+    // A wider, darker line a little to the south-east: the shadow the road line drops on the ground.
+    const shadow = new Line2(geometry, once(new LineMaterial({ color: "#04181f", linewidth: 4, transparent: true, opacity: 0.2, depthTest: false, resolution, toneMapped: false }), 4));
+    shadow.renderOrder = 1.5;
+    scene.add(shadow, line);
+    routes.set(place.id, { line, shadow, path, lengths });
   }
 
   const anchors = new Map<string, THREE.Vector3>([[HOME_ID, point(HOME.latitude, HOME.longitude, ROUTE_LIFT)]]);
@@ -499,6 +511,8 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
     // The haze starts around what is looked at, whether it is near or far.
     const reach = camera.position.distanceTo(target);
     shared.uAir.value.set(reach * 0.9 + 6, reach + 90);
+    // The shadow of the road lines stays about two pixels away, near or far.
+    for (const { shadow } of routes.values()) shadow.position.set(reach * 0.0007, 0, reach * 0.0012);
     renderer.render(scene, camera);
   };
 
@@ -592,11 +606,17 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
       if (id) sharpen(id);
       selected = id && routes.has(id) ? id : null;
       yaw = 0;
-      for (const [routeId, { line, path }] of routes) {
+      for (const [routeId, { line, shadow, path }] of routes) {
         const isSelected = routeId === selected;
-        line.material.linewidth = isSelected ? 3.5 : 1.5;
-        line.material.opacity = isSelected ? 1 : selected ? 0.2 : 0.45;
+        line.material.linewidth = isSelected ? 4.5 : 2;
+        line.material.opacity = isSelected ? 1 : selected ? 0.25 : 0.7;
         line.renderOrder = isSelected ? 3 : 2;
+        // The chosen road is drawn over the others, on its own count.
+        once(line.material, isSelected ? 2 : 1);
+        once(shadow.material, isSelected ? 8 : 4);
+        shadow.material.linewidth = isSelected ? 8 : 4;
+        shadow.material.opacity = isSelected ? 0.32 : selected ? 0.08 : 0.2;
+        shadow.renderOrder = isSelected ? 2.5 : 1.5;
         line.geometry.instanceCount = path.length - 1;
       }
       if (selected) {

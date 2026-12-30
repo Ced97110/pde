@@ -5,6 +5,7 @@
 #   public/map/terrain.jpg        : the same at 2048, for phones
 #   public/map/coast.png          : R = land, G = depth of the sea floor, B = distance from the sea to the coast (0..3 km)
 #   public/map/shade.jpg          : how high the ground stands towards the morning sun (tangent of the angle, 0..1.2)
+#   public/map/shade-dusk.jpg     : the same towards the setting sun
 # The RGE ALTI holds the sea floor measured by lidar (Litto3D) in a band around the coasts, down to about 40 m.
 # Further out, and where a square is missing (most of the Grand Cul-de-Sac Marin), the depth is an estimate
 # drawn from the distance to the coast, fitted on the measured band.
@@ -17,6 +18,7 @@ N, S, W, E = 16.595, 15.765, -61.84, -60.98
 WIDTH, DEPTH = (E - W) * 106800, (N - S) * 111200   # metres, as in scene.ts
 EXAGGERATION = 2
 SUN_AZIMUTH = 100       # degrees from north: where the sun stands at 8 in the morning, middle of its yearly swing
+DUSK_AZIMUTH = 270      # the setting sun, due west (it sets between 245 and 295 over the year)
 DEEPEST = 40.0          # metres: the depth written as 255
 CTX = ssl.create_default_context(cafile='/root/.ccr/ca-bundle.crt')
 T, G = 4, 1024
@@ -69,17 +71,18 @@ Image.fromarray(cv2.resize(data, (2048, 2048), interpolation=cv2.INTER_AREA)).sa
 # 3. Cast shadows: for each point, the steepest line of sight to the ground that stands between it and the sun.
 half = cv2.resize(high, (2048, 2048), interpolation=cv2.INTER_AREA)
 cell = WIDTH / 2048
-azimuth = np.radians(SUN_AZIMUTH)
-step = np.array([np.sin(azimuth), -np.cos(azimuth)])          # one cell towards the sun: x east, y south
-tangent = np.zeros_like(half)
-reach = 1.0
-while reach * cell < 14000:
-    shift = np.float32([[1, 0, -step[0] * reach], [0, 1, -step[1] * reach]])
-    there = cv2.warpAffine(half, shift, (2048, 2048), flags=cv2.INTER_LINEAR, borderValue=0)
-    tangent = np.maximum(tangent, (there - half) / (reach * cell))
-    reach += max(1.0, reach * .06)
-shade = cv2.GaussianBlur(np.clip(tangent / 1.2, 0, 1), (0, 0), .8)
-Image.fromarray(np.round(shade * 255).astype(np.uint8)).save(OUT + 'shade.jpg', quality=88, optimize=True)
+for name, sunAzimuth in (('shade.jpg', SUN_AZIMUTH), ('shade-dusk.jpg', DUSK_AZIMUTH)):
+    azimuth = np.radians(sunAzimuth)
+    step = np.array([np.sin(azimuth), -np.cos(azimuth)])          # one cell towards the sun: x east, y south
+    tangent = np.zeros_like(half)
+    reach = 1.0
+    while reach * cell < 14000:
+        shift = np.float32([[1, 0, -step[0] * reach], [0, 1, -step[1] * reach]])
+        there = cv2.warpAffine(half, shift, (2048, 2048), flags=cv2.INTER_LINEAR, borderValue=0)
+        tangent = np.maximum(tangent, (there - half) / (reach * cell))
+        reach += max(1.0, reach * .06)
+    shade = cv2.GaussianBlur(np.clip(tangent / 1.2, 0, 1), (0, 0), .8)
+    Image.fromarray(np.round(shade * 255).astype(np.uint8)).save(OUT + name, quality=88, optimize=True)
 
 # 4. Land, sea floor and distance to the coast, 2048 x 2048.
 height = cv2.resize(np.where(known, M, np.nan), (2048, 2048), interpolation=cv2.INTER_AREA)      # nan where any cell is unknown
@@ -107,5 +110,5 @@ coast = np.dstack([cv2.GaussianBlur(dry.astype(np.float32), (0, 0), .7) * 255,
                    np.sqrt(np.clip(floor / DEEPEST, 0, 1)) * 255,
                    distance * 255])
 Image.fromarray(np.round(coast).astype(np.uint8)).save(OUT + 'coast.png', optimize=True)
-for name in ('relief-1024.bin.gz', 'terrain-4096.jpg', 'terrain.jpg', 'shade.jpg', 'coast.png'):
+for name in ('relief-1024.bin.gz', 'terrain-4096.jpg', 'terrain.jpg', 'shade.jpg', 'shade-dusk.jpg', 'coast.png'):
     print(name, os.path.getsize(OUT + name))
