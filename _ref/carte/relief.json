@@ -1,0 +1,29 @@
+{
+ "emprise": {
+  "nord": 16.595,
+  "sud": 15.765,
+  "ouest": -61.84,
+  "est": -60.98
+ },
+ "largeur": 512,
+ "hauteur": 512,
+ "zoom_tuiles": 11,
+ "projection": "grille régulière en latitude/longitude, ligne 0 au nord, valeurs au centre des cellules",
+ "pas_m": [
+  180,
+  179
+ ],
+ "encodage": "PNG 16 bits, altitude_m = valeur - 32768 (bathymétrie négative incluse)",
+ "altitude_min_m": -113,
+ "altitude_max_m": 1450,
+ "point_max_grille": [
+  16.04464,
+  -61.66447
+ ],
+ "altitude_max_tuiles_brutes_m": 1458,
+ "point_max_tuiles_brutes": [
+  16.04482,
+  -61.66523
+ ],
+ "source": "Terrain Tiles (AWS Open Data), format Terrarium : https://registry.opendata.aws/terrain-tiles/"
+}
