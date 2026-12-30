@@ -10,9 +10,9 @@ test.describe("layout at 1440px", () => {
     await page.goto("/fr");
   });
 
-  test("follows the beach and fills the screen", async ({ page }) => {
-    const isAfterShore = await page.evaluate(() => document.querySelector(".shore")?.nextElementSibling?.classList.contains("host"));
-    expect(isAfterShore).toBe(true);
+  test("follows the gîtes and fills the screen", async ({ page }) => {
+    const isAfterUnits = await page.evaluate(() => document.querySelector("#gites")?.nextElementSibling?.classList.contains("host"));
+    expect(isAfterUnits).toBe(true);
     expect((await host(page).boundingBox())!.height).toBeGreaterThanOrEqual(900);
   });
 
@@ -50,12 +50,13 @@ test.describe("layout at 1440px", () => {
 
 test("translates the photo description", async ({ page }) => {
   await page.goto("/en");
-  await expect(photo(page).locator("img")).toHaveAttribute("alt", "Sandy path lined with greenery and coconut palms");
+  await expect(photo(page).locator("img")).toHaveAttribute("alt", "Red tropical flower");
 });
 
 test("uncovers the photo once it is scrolled to", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/fr");
+  await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
   await page.evaluate(() => document.querySelector(".host")?.scrollIntoView({ behavior: "instant" }));
   await expect.poll(() => photo(page).evaluate((el) => getComputedStyle(el).clipPath), { timeout: 3_000 }).toBe("none");
 });

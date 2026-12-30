@@ -8,6 +8,12 @@ const languageMenu = (page: Page) => banner(page).locator("summary[aria-label^='
 const unitsMenu = (page: Page) => nav(page).locator("summary");
 const menuButton = (page: Page) => banner(page).locator("summary.menu-toggle");
 
+// The home page shows only the logo over the hero: the menus appear once past it.
+const pastHero = async (page: Page) => {
+  await page.evaluate(() => window.scrollTo(0, window.innerHeight + 200));
+  await expect(page.locator("body")).toHaveAttribute("data-header", "solid");
+};
+
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
 });
@@ -17,7 +23,7 @@ test.describe("desktop", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
   });
 
-  test("puts the language far left and the menu on the right", async ({ page }) => {
+  test("puts the language far left and the menu on the right of the hero", async ({ page }) => {
     await page.goto("/fr");
     const language = await languageMenu(page).boundingBox();
     const logo = await banner(page).locator(".header-logo").boundingBox();
@@ -36,12 +42,14 @@ test.describe("desktop", () => {
 
   test("offers exactly La plage, Nos gîtes and Contact", async ({ page }) => {
     await page.goto("/fr");
+    await pastHero(page);
     await expect(nav(page).locator(".roll .sr-only")).toHaveText(["La plage", "Nos gîtes", "Contact"]);
     await expect(nav(page).getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/fr/contact");
   });
 
   test("opens the beach guide in a new tab", async ({ page }) => {
     await page.goto("/fr");
+    await pastHero(page);
     const beach = nav(page).getByRole("link", { name: "La plage" });
     await expect(beach).toHaveAttribute("href", BEACH_URL);
     await expect(beach).toHaveAttribute("target", "_blank");
@@ -50,6 +58,7 @@ test.describe("desktop", () => {
 
   test("lists the three gîtes in a dropdown leading to their pages", async ({ page }) => {
     await page.goto("/fr");
+    await pastHero(page);
     const links = nav(page).locator("details a");
     await expect(links.first()).toBeHidden();
     await unitsMenu(page).click();
@@ -197,6 +206,7 @@ test.describe("phone", () => {
   for (const route of ["/fr", "/fr/tarifs"]) {
     test(`draws the menu button as two thin lines, without a frame, on ${route}`, async ({ page }) => {
       await page.goto(route);
+      if (route === "/fr") await pastHero(page);
       const button = menuButton(page);
       await expect(button).toHaveAccessibleName("Menu");
       await expect(button).toHaveCSS("border-top-width", "0px");
@@ -218,6 +228,7 @@ test.describe("phone", () => {
 
   test("turns the two lines into a cross when the menu opens", async ({ page }) => {
     await page.goto("/fr");
+    await pastHero(page);
     await menuButton(page).click();
     await expect(menuButton(page)).toHaveAccessibleName("Fermer");
     const lines = menuButton(page).locator(".menu-bars > span");
@@ -228,16 +239,20 @@ test.describe("phone", () => {
     await expect(menuButton(page)).toHaveCSS("color", "rgb(6, 42, 44)");
   });
 
-  test("opens the menu from the top of the home page, ink lines on the white header", async ({ page }) => {
+  test("opens the menu from the top of the hero, white lines over the photo", async ({ page }) => {
     await page.goto("/fr");
-    await expect(menuButton(page)).toHaveCSS("color", "rgb(6, 42, 44)");
+    await expect(page.locator("body")).toHaveAttribute("data-header", "hero");
+    await expect(menuButton(page)).toBeVisible();
+    await expect(menuButton(page)).toHaveCSS("color", "rgb(255, 255, 255)");
     await menuButton(page).click();
     await expect(banner(page).locator(".menu-sheet")).toBeVisible();
     await expect(menuButton(page)).toHaveAccessibleName("Fermer");
+    await expect(menuButton(page)).toHaveCSS("color", "rgb(6, 42, 44)");
   });
 
   test("offers the same entries in the menu", async ({ page }) => {
     await page.goto("/fr");
+    await pastHero(page);
     await menuButton(page).click();
     for (const name of ["La plage", "Sapotille", "Maracudja", "Carambole", "Contact"]) {
       await expect(banner(page).getByRole("link", { name, exact: true }).locator("visible=true")).toHaveCount(1);
@@ -248,6 +263,7 @@ test.describe("phone", () => {
   for (const route of ["/fr", "/fr/tarifs"]) {
     test(`covers the whole screen with the menu on ${route}`, async ({ page }) => {
       await page.goto(route);
+      if (route === "/fr") await pastHero(page);
       await menuButton(page).click();
       const sheet = banner(page).locator(".menu-sheet");
       await expect(sheet).toBeVisible();
@@ -264,6 +280,7 @@ test.describe("phone", () => {
 
   test("shows the gîtes as a gallery of photos in the menu", async ({ page }) => {
     await page.goto("/fr");
+    await pastHero(page);
     await menuButton(page).click();
     const cards = banner(page).locator(".menu-sheet .menu-card");
     await expect(cards.locator(".menu-card-name")).toHaveText(["Sapotille", "Maracudja", "Carambole"]);
@@ -286,6 +303,7 @@ test.describe("phone", () => {
 
   test("keeps the menu over the whole screen in English", async ({ page }) => {
     await page.goto("/en");
+    await pastHero(page);
     await expect(menuButton(page)).toHaveAccessibleName("Menu");
     await menuButton(page).click();
     await expect(menuButton(page)).toHaveAccessibleName("Close");
@@ -299,65 +317,4 @@ test("opens the dropdowns without JavaScript", async ({ browser }) => {
   await unitsMenu(page).click();
   await expect(nav(page).locator("details a").first()).toBeVisible();
   await context.close();
-});
-
-for (const route of ["/fr", "/fr/tarifs"]) {
-  test(`keeps a white header with the same logo down ${route}`, async ({ page }) => {
-    await page.goto(route);
-    const header = page.locator("body > header");
-    for (const top of [0, 900, 100_000]) {
-      await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top);
-      await expect(header).toHaveCSS("background-color", "rgb(255, 255, 255)");
-      await expect(header.locator(".header-logo")).toHaveAttribute("src", /logo-pieds\.svg/);
-      await expect(header.locator(".header-logo")).toHaveCSS("content", "normal");
-    }
-    await expect(page.locator("body")).not.toHaveAttribute("data-header", /.*/);
-  });
-}
-
-for (const [route, width] of [["/fr", 1440], ["/fr", 1024], ["/fr", 768], ["/fr", 390], ["/fr/tarifs", 1440], ["/fr/tarifs", 390]] as const) {
-  test(`centres the logo at the top of ${route} at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto(route);
-    const logo = banner(page).locator(".header-logo");
-    await expect(logo).toBeVisible();
-    await expect(languageMenu(page)).toBeVisible();
-    const box = (await logo.boundingBox())!;
-    expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThanOrEqual(1);
-    expect(box.y).toBeLessThan(16);
-    expect(box.height).toBe(64);
-  });
-}
-
-test("links the logo to the home page with an accessible name", async ({ page }) => {
-  await page.goto("/fr/tarifs");
-  await banner(page).getByRole("link", { name: "Les Pieds dans l'eau" }).click();
-  await expect(page).toHaveURL(/\/fr$/);
-});
-
-test("no longer sets the brand name as text in the header", async ({ page }) => {
-  await page.goto("/fr");
-  await expect(page.locator("body > header .wordmark")).toHaveCount(0);
-});
-
-test("has no Réserver button in the menu, on any page", async ({ page }) => {
-  for (const route of ["/fr", "/fr/tarifs"]) {
-    await page.goto(route);
-    await expect(banner(page).getByRole("link", { name: "Réserver", includeHidden: true })).toHaveCount(0);
-  }
-});
-
-test("rolls a navigation label on keyboard focus", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/fr");
-  const link = nav(page).locator("summary");
-  // Focus again on each try: a focus landing before hydration is never heard.
-  await expect(async () => {
-    await link.blur();
-    await link.focus();
-    await expect
-      .poll(() => link.locator(".roll-letter").first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42), { timeout: 1_500 })
-      .toBeLessThan(-5);
-  }).toPass();
 });

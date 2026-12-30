@@ -1,11 +1,19 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
+import { worstWhiteContrast } from "./contrast";
 
 const cards = (page: Page) => page.locator("#gites .unit-card");
-const frame = (card: Locator) => card.locator(".scale-photo");
-const media = (card: Locator) => card.locator(".scale-photo > img");
-const frames = (page: Page) => Promise.all([0, 1, 2].map(async (index) => (await frame(cards(page).nth(index)).boundingBox())!));
-// A photo's side follows the square root of the floor area: 70, 35 and 20 m².
-const SCALES = [1, Math.sqrt(35 / 70), Math.sqrt(20 / 70)];
+const frame = (card: Locator) => card.locator(".unit-card-frame");
+const media = (card: Locator) => card.locator(".unit-card-media");
+
+const translateY = (locator: Locator) =>
+  locator.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m42);
+
+const scrollToCard = async (page: Page, card: Locator, viewportRatio: number) => {
+  const top = await card.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  const height = page.viewportSize()!.height;
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top - height * viewportRatio);
+  await page.waitForTimeout(300);
+};
 
 test.describe("layout at 1440px", () => {
   test.beforeEach(async ({ page }) => {
@@ -14,36 +22,31 @@ test.describe("layout at 1440px", () => {
     await page.goto("/fr");
   });
 
-  test("centres the title over the note about the scale", async ({ page }) => {
+  test("centres the title, without the intro paragraph", async ({ page }) => {
     const title = page.locator("#gites h2");
     await expect(title).toHaveText("Trois gîtes, une plage");
     await expect(title).toHaveCSS("text-align", "center");
     const words = await title.locator(".reveal-word").evaluateAll((spans) => spans.map((span) => span.getBoundingClientRect()));
     const middle = (words[0].left + words.at(-1)!.right) / 2;
     expect(Math.abs(middle - 720)).toBeLessThan(2);
-    await expect(page.locator("#gites > p")).toHaveText("Chaque photo est à l'échelle de son gîte.");
+    await expect(page.locator("#gites > p, #gites > div > p")).toHaveCount(0);
   });
 
-  test("draws each photo to the scale of its gîte", async ({ page }) => {
+  test("covers the viewport: two half-screen photos, then one full-screen photo", async ({ page }) => {
     await expect(cards(page)).toHaveCount(3);
-    const boxes = await frames(page);
-    boxes.forEach((box, index) => {
-      expect(Math.abs(box.width / boxes[0].width / SCALES[index] - 1)).toBeLessThan(0.02);
-      expect(Math.abs(box.width / box.height - 4 / 5)).toBeLessThan(0.01);
-    });
-  });
-
-  test("stands the three photos side by side on the same line", async ({ page }) => {
-    const boxes = await frames(page);
-    for (const [index, box] of boxes.entries()) {
-      expect(Math.abs(box.y + box.height - (boxes[0].y + boxes[0].height))).toBeLessThanOrEqual(1);
-      if (index > 0) expect(box.x).toBeGreaterThan(boxes[index - 1].x + boxes[index - 1].width);
-    }
+    const [sapotille, maracudja, carambole] = await Promise.all(
+      [0, 1, 2].map((index) => frame(cards(page).nth(index)).boundingBox()),
+    );
+    expect(sapotille).toMatchObject({ x: 0, width: 720, height: 900 });
+    expect(maracudja).toMatchObject({ x: 720, width: 720, height: 900 });
+    expect(maracudja!.y).toBe(sapotille!.y);
+    expect(carambole).toMatchObject({ x: 0, width: 1440, height: 900 });
+    expect(carambole!.y).toBe(sapotille!.y + 900);
   });
 
   test("serves images sharp enough for the crop", async ({ page }) => {
     for (const index of [0, 1, 2]) {
-      const image = media(cards(page).nth(index));
+      const image = cards(page).nth(index).locator(".unit-card-media > img");
       await image.scrollIntoViewIfNeeded();
       await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalHeight > 0)).toBe(true);
       // naturalWidth is density-corrected with a srcset, so decode the served file to read its real pixels.
@@ -61,31 +64,90 @@ test.describe("layout at 1440px", () => {
   });
 });
 
-for (const [width, height] of [[1440, 900], [390, 844]]) {
-  test(`holds the images still in their frames under reduced motion at ${width}px`, async ({ page }) => {
+test("scrolls the images with the page, without parallax", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/fr");
+  const card = cards(page).first();
+  for (const offset of [-500, 0, 500]) {
+    await card.evaluate((el, by) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + by, behavior: "instant" }), offset);
+    await page.waitForTimeout(200);
+    expect(await translateY(media(card))).toBe(0);
+    const [outer, inner] = await Promise.all([frame(card).boundingBox(), media(card).boundingBox()]);
+    expect(inner).toEqual(outer);
+  }
+});
+
+test("keeps the images still under reduced motion", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/fr");
+  const card = cards(page).nth(1);
+  await scrollToCard(page, card, 0.5);
+  expect(await translateY(media(card))).toBe(0);
+});
+
+test("gives each photo the whole screen on phones", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/fr");
+  const boxes = await Promise.all([0, 1, 2].map((index) => frame(cards(page).nth(index)).boundingBox()));
+  boxes.forEach((box) => expect(box).toMatchObject({ x: 0, width: 390, height: 844 }));
+  expect(boxes[1]!.y).toBe(boxes[0]!.y + 844);
+  expect(boxes[2]!.y).toBe(boxes[1]!.y + 844);
+});
+
+for (const [width, height] of [[1440, 900], [768, 1024]]) {
+  test(`keeps the white text readable on each second photo at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/fr");
-    const card = cards(page).first();
-    for (const offset of [-500, 0, 300]) {
-      await card.evaluate((el, by) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + by, behavior: "instant" }), offset);
-      await page.waitForTimeout(200);
-      const [outer, inner] = await Promise.all([frame(card).boundingBox(), media(card).boundingBox()]);
-      expect(inner).toEqual(outer);
+    for (const index of [0, 1, 2]) {
+      const card = cards(page).nth(index);
+      const caption = card.locator(".unit-card-caption");
+      await caption.scrollIntoViewIfNeeded();
+      await card.hover();
+      const image = card.locator(".unit-card-alt img");
+      await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalHeight > 0)).toBe(true);
+
+      const box = (await caption.boundingBox())!;
+      await caption.evaluate((el) => (el.style.visibility = "hidden"));
+      const shot = await page.screenshot({ clip: box });
+      await caption.evaluate((el) => (el.style.visibility = ""));
+      expect(await worstWhiteContrast(page, shot)).toBeGreaterThanOrEqual(4.5);
     }
   });
 }
 
-test("stacks the photos on phones, keeping their scale as a share of the column", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/fr");
-  const boxes = await frames(page);
-  boxes.forEach((box, index) => {
-    expect(box.x).toBe(16);
-    expect(Math.abs(box.width - 358 * SCALES[index])).toBeLessThan(1);
-    if (index > 0) expect(box.y).toBeGreaterThan(boxes[index - 1].y + boxes[index - 1].height);
+for (const [width, height] of [[1440, 900], [768, 1024], [390, 844]]) {
+  test(`keeps the white text readable on each photo at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/fr");
+    for (const index of [0, 1, 2]) {
+      const card = cards(page).nth(index);
+      const caption = card.locator(".unit-card-caption");
+      await caption.scrollIntoViewIfNeeded();
+      await expect.poll(() => card.locator(".unit-card-media > img").evaluate((el: HTMLImageElement) => el.complete && el.naturalHeight > 0)).toBe(true);
+      await expect(caption).toHaveCSS("color", "rgb(255, 255, 255)");
+
+      for (const text of [caption, card.locator(".unit-card-cue")]) {
+        const box = (await text.boundingBox())!;
+        await text.evaluate((el) => (el.style.visibility = "hidden"));
+        const shot = await page.screenshot({ clip: box });
+        await text.evaluate((el) => (el.style.visibility = ""));
+        expect(await worstWhiteContrast(page, shot)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
+}
+
+test("keeps the images still on phones", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/fr");
+  await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
+  const card = cards(page).nth(1);
+  await scrollToCard(page, card, 0.5);
+  expect(await translateY(media(card))).toBe(0);
 });
 
 const HOVER_PHOTOS = ["2026-10-14-28", "2026-10-14-49", "2026-10-14-42"];
@@ -96,6 +158,7 @@ test.describe("second photo", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/fr");
+    await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
   });
 
   for (const [index, photo] of HOVER_PHOTOS.entries()) {
@@ -140,20 +203,19 @@ test.describe("second photo", () => {
   });
 });
 
-test("captions each photo below it: area, name, price and arrow", async ({ page }) => {
+test("shows the gîte name, then an arrow towards its page, on the home photos", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/fr");
-  const gites = [["70 m²", "Sapotille", "sapotille"], ["35 m²", "Maracudja", "maracudja"], ["20 m²", "Carambole", "carambole"]];
-  for (const [index, [area, name, slug]] of gites.entries()) {
+  const names = ["Sapotille", "Maracudja", "Carambole"];
+  for (const [index, name] of names.entries()) {
     const card = cards(page).nth(index);
-    await expect(card).toHaveAttribute("href", `/fr/gites/${slug}`);
-    await expect(card.locator(".scale-area")).toHaveText(area);
-    await expect(card.locator("h3")).toHaveText(name);
-    await expect(card).toContainText(/Dès \d+ € \/ semaine/);
-    await expect(card.locator(".unit-card-cue svg")).toBeVisible();
-    await expect(card.locator(".unit-card-cue")).toHaveText("");
-    const photo = (await frame(card).boundingBox())!;
-    expect((await card.locator(".scale-caption").boundingBox())!.y).toBeGreaterThanOrEqual(photo.y + photo.height);
+    await expect(card.locator(".unit-card-caption")).toHaveText(name);
+    const cue = card.locator(".unit-card-cue");
+    await expect(cue.locator("svg")).toBeVisible();
+    await expect(cue).toHaveText("");
+    await expect(cue).toHaveCSS("color", "rgb(255, 255, 255)");
+    const caption = (await card.locator(".unit-card-caption").boundingBox())!;
+    expect((await cue.boundingBox())!.y).toBeGreaterThanOrEqual(caption.y + caption.height);
   }
 });
 
@@ -239,10 +301,9 @@ test.describe("section title", () => {
   test("reveals word by word with the scroll, like the manifesto", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/fr");
+    await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
     await expect(words(page)).toHaveCount(4);
     await expect(page.locator("#gites h2")).toHaveText("Trois gîtes, une plage");
-    // The words are dimmed only once the script has started.
-    await expect(words(page).first()).toHaveCSS("opacity", "0.12");
 
     await scrollTitle(page, 0.98);
     (await opacities(page)).forEach((opacity) => expect(opacity).toBeLessThan(0.2));

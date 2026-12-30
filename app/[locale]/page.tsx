@@ -1,223 +1,97 @@
 import Image from "next/image";
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary, isLocale } from "@/content/dictionaries";
 import { units, type UnitSlug } from "@/content/units";
 import { reviews } from "@/content/reviews";
-import { lowestWeeklyRate, policies } from "@/content/pricing";
-import { PhotoWalk, type WalkPhoto } from "@/components/PhotoWalk";
+import { policies } from "@/content/pricing";
+import { business } from "@/content/business";
+import { HeroIntro } from "@/components/HeroIntro";
+import { BeachParallax } from "@/components/BeachParallax";
+import { Manifesto } from "@/components/Manifesto";
 import { ReviewCard } from "@/components/ReviewCard";
 import { RollingLabel } from "@/components/RollingLabel";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { ScrollWords } from "@/components/ScrollWords";
-import { CueArrow } from "@/components/CueArrow";
+import { UnitCard } from "@/components/UnitCard";
+import { HERO_INTRO_BOOTSTRAP } from "@/lib/hero-intro";
 import { typographic } from "@/lib/typography";
 
-// hoverIndex points into unit.photos, so the second photo always belongs to the same gîte.
+// Focus keeps the subject inside the crops, down to a phone screen. hoverIndex points into unit.photos,
+// so the second photo always belongs to the same gîte.
 const UNIT_CARD_PHOTOS: Record<UnitSlug, { focus: string; hoverIndex: number; hoverFocus: string }> = {
   sapotille: { focus: "42% 50%", hoverIndex: 4, hoverFocus: "32% 50%" },
   maracudja: { focus: "62% 50%", hoverIndex: 2, hoverFocus: "45% 50%" },
   carambole: { focus: "72% 50%", hoverIndex: 1, hoverFocus: "60% 50%" },
 };
-const LARGEST_AREA = Math.max(...units.map((unit) => unit.surfaceAreaM2));
-// A photo's side grows as the square root of the floor area, so its surface on screen is in proportion.
-const unitScale = (areaM2: number): number => Math.sqrt(areaM2 / LARGEST_AREA);
-
-// The owner's photos of the town beach, in the order of the walk. The first carries the title.
-const WALK: WalkPhoto[] = [
-  { src: "/images/plage/rivage-au-soleil.jpg", focusX: 0.6, focusY: 0.62 },
-  { src: "/images/plage/cocotier-penche.jpg", focusX: 0.47, focusY: 0.6 },
-  { src: "/images/plage/lagon-et-cocotiers.jpg", focusX: 0.78, focusY: 0.6 },
-  { src: "/images/plage/palme-et-lagon.jpg", focusX: 0.5, focusY: 0.6 },
-  { src: "/images/plage/cinq-cocotiers.jpg", focusX: 0.5, focusY: 0.7 },
-  { src: "/images/plage/pieds-hors-de-l-eau.jpg", focusX: 0.5, focusY: 0.75 },
+const HERO_SLIDES = [
+  { src: "/images/hero/plage.jpg", focus: "object-[50%_60%]" },
+  { src: "/images/hero/allee.jpg", focus: "object-[50%_50%]" },
 ];
-// The nine photos as a mosaic of three columns. `drift` is how far a column travels, in pixels, while it crosses
-// the screen: columns moving at different speeds give the mosaic its depth. `ratio` is the frame, width / height.
-const MOSAIC = [
-  {
-    drift: 40,
-    tiles: [
-      { src: "/images/plage/rivage-au-soleil.jpg", ratio: "4 / 3" },
-      { src: "/images/plage/aube-deux-cocotiers.jpg", ratio: "3 / 4" },
-      { src: "/images/plage/cocoteraie.jpg", ratio: "4 / 3" },
-    ],
-  },
-  {
-    drift: -70,
-    tiles: [
-      { src: "/images/plage/cocotier-penche.jpg", ratio: "4 / 3" },
-      { src: "/images/plage/pieds-hors-de-l-eau.jpg", ratio: "4 / 3" },
-      { src: "/images/plage/place-de-sable.jpg", ratio: "4 / 3" },
-    ],
-  },
-  {
-    drift: 90,
-    tiles: [
-      { src: "/images/plage/palme-et-lagon.jpg", ratio: "4 / 3" },
-      { src: "/images/plage/cinq-cocotiers.jpg", ratio: "3 / 4" },
-      { src: "/images/plage/lagon-et-cocotiers.jpg", ratio: "4 / 3" },
-    ],
-  },
-] as const;
-const HOST_PHOTO = "/images/hero/allee.jpg";
-const LONGEST_TRIP = 50;
+const BALCONY_PHOTO = "/images/chambre-balcon.webp";
+const HOST_PHOTO = "/images/gallery/2026-10-31-24.jpg";
+const PRESENTATION_PHOTOS = [
+  "/images/gallery/2026-10-31-14.jpg",
+  "/images/gallery/2026-10-31-2.jpg",
+  "/images/gallery/2026-10-14-38.jpg",
+];
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const dict = getDictionary(locale);
-  const alts: Record<string, string> = {
-    [WALK[0].src]: dict.home.heroPhotoAlt,
-    ...Object.fromEntries(dict.home.walk.map((caption, index) => [WALK[index + 1].src, caption.alt])),
-    "/images/plage/aube-deux-cocotiers.jpg": dict.home.shorePhotoAlt,
-    "/images/plage/cocoteraie.jpg": dict.home.villagePhotoAlt,
-    "/images/plage/place-de-sable.jpg": dict.home.closingPhotoAlt,
-  };
 
   return (
     <>
+      <script dangerouslySetInnerHTML={{ __html: HERO_INTRO_BOOTSTRAP }} />
+      <HeroIntro />
       <ScrollReveal />
 
-      <div className="walk" data-live="false">
-        <PhotoWalk photos={WALK} />
-        {WALK.map((photo, index) => {
-          const caption = index === 0 ? null : dict.home.walk[index - 1];
-          return (
-            <section key={photo.src} className={index === 0 ? "walk-step hero" : "walk-step"}>
-              <div className="walk-photo">
-                <Image
-                  src={photo.src}
-                  alt={caption ? caption.alt : dict.home.heroPhotoAlt}
-                  fill
-                  sizes="(min-width: 768px) 100vw, 250vw"
-                  preload={index === 0}
-                  style={{ objectPosition: `${photo.focusX * 100}% ${photo.focusY * 100}%` }}
-                  className="object-cover"
-                />
-              </div>
-              <div className="walk-label">
-                <p className="label walk-count">
-                  {index + 1} / {WALK.length}
-                </p>
-                {caption ? (
-                  <p className="walk-line">{typographic(caption.line)}</p>
-                ) : (
-                  <>
-                    <h1 className="hero-title">{dict.hero.subtitle}</h1>
-                    <p className="mt-4 hidden max-w-md sm:block">{dict.home.manifesto}</p>
-                    <Link href={`/${locale}/contact`} className="hero-book btn btn-primary mt-6">
-                      <RollingLabel text={dict.nav.book} />
-                    </Link>
-                  </>
-                )}
-              </div>
-            </section>
-          );
-        })}
-      </div>
+      <section className="hero relative flex min-h-svh items-center justify-center overflow-hidden text-white">
+        <div className="hero-media absolute inset-0">
+          {HERO_SLIDES.map(({ src, focus }, index) => (
+            <div key={src} className="hero-slide absolute inset-0">
+              <Image
+                src={src}
+                alt=""
+                fill
+                sizes="100vw"
+                className={`object-cover ${focus}`}
+                {...(index === 0 ? { preload: true } : { loading: "eager" as const })}
+              />
+            </div>
+          ))}
+          <div className="absolute inset-0 bg-black/[0.53]" />
+        </div>
 
-      <section id="gites" className="relative bg-background px-[var(--page-margin)] py-20 sm:py-28">
-        <ScrollWords text={dict.home.unitsTitle} className="section-title text-center text-persienne" />
-        <p className="label mt-5 text-center text-muted">{dict.home.scaleNote}</p>
-        <div
-          className="units-scale mt-12"
-          style={{ "--columns": units.map((unit) => `${unitScale(unit.surfaceAreaM2).toFixed(3)}fr`).join(" ") } as CSSProperties}
-        >
-          {units.map((unit) => {
-            const photo = UNIT_CARD_PHOTOS[unit.slug];
-            return (
-              <Link
-                key={unit.slug}
-                href={`/${locale}/gites/${unit.slug}`}
-                className="unit-card scale-card"
-                style={{ "--scale": unitScale(unit.surfaceAreaM2).toFixed(3) } as CSSProperties}
-              >
-                <div data-reveal="photo" className="scale-photo">
-                  <Image
-                    src={unit.photos[0]}
-                    alt={`${unit.name} — ${unit.floor[locale]}`}
-                    fill
-                    sizes="(min-width: 768px) 60vw, 150vw"
-                    style={{ objectPosition: photo.focus }}
-                    className="object-cover"
-                  />
-                  <div className="unit-card-alt absolute inset-0">
-                    <Image
-                      src={unit.photos[photo.hoverIndex]}
-                      alt=""
-                      fill
-                      sizes="(min-width: 768px) 60vw, 150vw"
-                      style={{ objectPosition: photo.hoverFocus }}
-                      className="object-cover"
-                    />
-                  </div>
-                </div>
-                <div className="scale-caption">
-                  <p className="scale-area title-type text-persienne">
-                    {unit.surfaceAreaM2} {dict.units.surface}
-                  </p>
-                  <h3 className="unit-card-caption text-persienne">{unit.name}</h3>
-                  <p className="text-muted">
-                    {unit.capacity} {dict.units.capacity} · {unit.floor[locale]}
-                  </p>
-                  <p>
-                    {dict.units.from} {lowestWeeklyRate(unit.slug)} € {dict.pricing.perWeekShort}
-                  </p>
-                  <CueArrow className="unit-card-cue mt-2 text-persienne" />
-                </div>
-              </Link>
-            );
-          })}
+        <div className="hero-copy relative flex w-full flex-col items-center gap-8 px-[var(--page-margin)]">
+          <h1 className="hero-title">{dict.hero.subtitle}</h1>
+          <Link href={`/${locale}/contact`} className="hero-book btn">
+            <RollingLabel text={dict.nav.book} />
+          </Link>
         </div>
       </section>
 
-      <section className="shore px-[var(--page-margin)] py-20 sm:py-28">
-        <div className="grid gap-10 lg:grid-cols-2 lg:gap-x-3">
-          <h2 data-reveal className="section-title max-w-xl text-persienne lg:pr-12">{typographic(dict.home.beachTitle)}</h2>
-          <div data-reveal className="max-w-xl">
-            {dict.home.beachText.map((paragraph) => (
-              <p key={paragraph} className="mb-5">
-                {paragraph}
-              </p>
-            ))}
-          </div>
-        </div>
+      <Manifesto text={dict.home.manifesto} />
 
-        <div className="mosaic mt-12">
-          {MOSAIC.map((column, index) => (
-            <div key={column.drift} className={`mosaic-column mosaic-column-${index + 1}`} data-drift={column.drift}>
-              {column.tiles.map((tile) => (
-                <div key={tile.src} data-reveal="photo" className="mosaic-tile" style={{ "--ratio": tile.ratio } as CSSProperties}>
-                  <Image src={tile.src} alt={alts[tile.src]} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
-                </div>
-              ))}
-            </div>
+      <BeachParallax src={BALCONY_PHOTO} alt={dict.home.beachPhotoAlt} />
+
+      <section id="gites" className="beach-cover relative bg-background pt-20 sm:pt-28">
+        <ScrollWords text={dict.home.unitsTitle} className="section-title px-[var(--page-margin)] text-center text-persienne" />
+        <div className="units-grid mt-12 grid md:grid-cols-2">
+          {units.map((unit, index) => (
+            <UnitCard
+              key={unit.slug}
+              unit={unit}
+              locale={locale}
+              dict={dict}
+              layout={index < 2 ? "portrait" : "landscape"}
+              photoFocus={UNIT_CARD_PHOTOS[unit.slug].focus}
+              hoverPhoto={unit.photos[UNIT_CARD_PHOTOS[unit.slug].hoverIndex]}
+              hoverPhotoFocus={UNIT_CARD_PHOTOS[unit.slug].hoverFocus}
+            />
           ))}
         </div>
-
-        <h3 data-reveal className="mt-16 text-persienne">
-          {typographic(dict.home.aroundTitle)}
-        </h3>
-        <ol className="around mt-5">
-          {dict.home.around.map((trip) => (
-            <li
-              key={trip.text}
-              data-reveal
-              className="around-row"
-              style={{ "--share": (trip.minutes / LONGEST_TRIP).toFixed(2) } as CSSProperties}
-            >
-              <p className="around-time">
-                <span className="title-type text-persienne">{trip.minutes}</span>{" "}
-                <span className="label text-muted">
-                  {dict.home.aroundUnit} {trip.onFoot ? dict.home.aroundOnFoot : dict.home.aroundByCar}
-                </span>
-              </p>
-              <p>{trip.text}</p>
-            </li>
-          ))}
-        </ol>
       </section>
 
       <section className="host grid min-h-svh gap-10 px-[var(--page-margin)] py-20 sm:py-28 lg:grid-cols-2 lg:gap-x-3">
@@ -241,7 +115,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             alt={dict.home.hostPhotoAlt}
             fill
             sizes="(min-width: 1024px) 80vw, (min-width: 640px) 100vw, 170vw"
-            className="object-cover"
+            className="object-cover object-[40%_50%]"
           />
         </div>
       </section>
@@ -262,11 +136,12 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </Link>
       </section>
 
-      <section className="closing flex flex-col items-center px-[var(--page-margin)] py-20 sm:py-28">
-        <p data-reveal className="section-title max-w-3xl text-center text-persienne">{typographic(dict.home.closingLine)}</p>
-        <Link href={`/${locale}/contact`} className="btn btn-primary mt-8">
-          <RollingLabel text={dict.nav.book} />
-        </Link>
+      <section className="grid sm:grid-cols-3">
+        {PRESENTATION_PHOTOS.map((src) => (
+          <div data-reveal="photo" key={src} className="relative aspect-[3/2]">
+            <Image src={src} alt={`${business.name}, Sainte-Anne`} fill sizes="(min-width: 640px) 33vw, 100vw" className="object-cover" />
+          </div>
+        ))}
       </section>
     </>
   );
