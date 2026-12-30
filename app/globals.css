@@ -722,8 +722,8 @@ body:has(.mobile-booking-bar) footer {
 
 .island-view {
   position: relative;
-  height: 62svh;
-  min-height: 22rem;
+  height: calc(100svh - 5rem);
+  min-height: 26rem;
   overflow: hidden;
 }
 
@@ -810,88 +810,91 @@ body:has(.mobile-booking-bar) footer {
 }
 
 .island-panel {
-  padding: 2rem var(--page-margin);
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
 }
 
-.island-card {
-  padding-bottom: 1.5rem;
+.island-card,
+.island-hint,
+.island-list {
+  background: rgb(6 42 44 / 0.86);
+  pointer-events: auto;
+}
+
+.island-card,
+.island-hint {
+  width: fit-content;
+  max-width: min(26rem, calc(100% - 2 * var(--page-margin)));
+  margin: 0 var(--page-margin) 0.75rem;
+  padding: 0.75rem 1rem;
 }
 
 .island-name {
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.25rem;
   font-size: var(--type-h4);
 }
 
 .island-facts {
-  margin-top: 0.5rem;
+  margin-top: 0.25rem;
   font-weight: 500;
 }
 
 .island-back {
-  margin-top: 1rem;
+  margin-top: 0.5rem;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-.island-hint {
-  padding-bottom: 1.5rem;
+.island-list {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
 
-.island-list {
-  border-top: 1px solid rgb(255 255 255 / 0.35);
+.island-list li {
+  flex: none;
 }
 
 .island-list button {
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  width: 100%;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid rgb(255 255 255 / 0.35);
+  flex-direction: column;
+  gap: 0.125rem;
+  height: 100%;
+  padding: 0.75rem 1rem;
+  border-right: 1px solid rgb(255 255 255 / 0.25);
+  border-bottom: 3px solid transparent;
   text-align: left;
+  white-space: nowrap;
 }
 
-.island-list button[aria-pressed="true"] {
-  color: var(--highlight);
+.island-list li:first-child button {
+  padding-left: var(--page-margin);
+}
+
+.island-list button > span:first-child {
   font-weight: 500;
 }
 
-.island-time {
-  flex: none;
+.island-list button[aria-pressed="true"] {
+  border-bottom-color: var(--highlight);
+  color: var(--highlight);
 }
 
-.island-group {
-  padding-top: 0.75rem;
+.island-time {
   font-size: 0.75rem;
 }
 
 .island-credit {
-  padding: 0 var(--page-margin) 1.5rem;
+  padding: 0.75rem var(--page-margin);
   font-size: 0.75rem;
 }
 
 @media (min-width: 1024px) {
   .island-view {
-    height: calc(100svh - 5rem);
     min-height: 40rem;
-  }
-
-  .island-panel {
-    position: absolute;
-    top: 2rem;
-    left: var(--page-margin);
-    width: 21rem;
-    max-height: calc(100% - 5rem);
-    overflow-y: auto;
-    padding: 1.5rem;
-    background: rgb(6 42 44 / 0.86);
-  }
-
-  .island-credit {
-    position: absolute;
-    right: var(--page-margin);
-    bottom: 0.75rem;
-    padding: 0;
-    text-align: right;
   }
 }

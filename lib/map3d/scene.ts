@@ -10,7 +10,13 @@ const WIDTH = (MAP_BOUNDS.east - MAP_BOUNDS.west) * 106.8;
 const DEPTH = (MAP_BOUNDS.north - MAP_BOUNDS.south) * 111.2;
 // Heights are doubled: at true scale the mountains of Basse-Terre barely read from above.
 export const EXAGGERATION = 2;
-const SEA = "#0e344a";
+// The relief used on wide screens: twice as fine as MAP_GRID, about 90 m per cell.
+const FINE_GRID = 1024;
+// The colour of the open sea in the aerial pictures, and of the far haze.
+const PICTURE_SEA = "#0e344a";
+const HAZE = "#9fc3da";
+// The bottom of the map is covered by the strip of places and a small card.
+const COVERED = 130;
 const ROUTE_LIFT = 0.12;
 const HOME_ID = "home";
 
@@ -34,95 +40,285 @@ interface Options {
 const worldX = (longitude: number) => ((longitude - MAP_BOUNDS.west) / (MAP_BOUNDS.east - MAP_BOUNDS.west) - 0.5) * WIDTH;
 const worldZ = (latitude: number) => ((MAP_BOUNDS.north - latitude) / (MAP_BOUNDS.north - MAP_BOUNDS.south) - 0.5) * DEPTH;
 
+// The points the overview must hold: the outline of Basse-Terre and Grande-Terre, then the other islands.
+const MAIN_OUTLINE: [number, number][] = [
+  [16.515, -61.465],
+  [16.248, -61.175],
+  [15.95, -61.69],
+  [16.33, -61.795],
+  [16.17, -61.805],
+  [16.25, -61.555],
+];
+const OTHER_ISLANDS: [number, number][] = [
+  [15.875, -61.21],
+  [15.855, -61.62],
+];
+
+const VERTEX = /* glsl */ `
+  uniform vec4 uCrop;
+  varying vec3 vWorld;
+  varying vec2 vPhoto;
+  void main() {
+    vec4 world = modelMatrix * vec4(position, 1.0);
+    vWorld = world.xyz;
+    #ifdef LAND
+      vPhoto = uv * uCrop.xy + uCrop.zw;
+    #endif
+    gl_Position = projectionMatrix * viewMatrix * world;
+  }
+`;
+
+// One shader for the land and for the open sea, so that the two meet without a seam.
+const FRAGMENT = /* glsl */ `
+  uniform sampler2D uMap;
+  uniform sampler2D uTerrain;
+  uniform sampler2D uCoast;
+  uniform vec3 uSun;
+  uniform vec3 uHaze;
+  uniform vec3 uPictureSea;
+  uniform vec2 uSize;
+  uniform vec2 uAir; // distance where the haze starts, and how far it takes to thicken
+  varying vec3 vWorld;
+  varying vec2 vPhoto;
+
+  float hash(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+  }
+  // Smooth noise and its slope, for the waves.
+  vec3 noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    vec2 du = 6.0 * f * (1.0 - f);
+    float a = hash(i), b = hash(i + vec2(1.0, 0.0)), c = hash(i + vec2(0.0, 1.0)), d = hash(i + vec2(1.0, 1.0));
+    float k = a - b - c + d;
+    return vec3(a + (b - a) * u.x + (c - a) * u.y + k * u.x * u.y, du * (vec2(b - a, c - a) + k * u.yx));
+  }
+
+  vec3 sea(vec3 photo, float offshore, vec3 view) {
+    vec2 p = vWorld.xz;
+    float pixel = length(fwidth(p));
+    // Swell and ripples. Each fades out before it gets smaller than a few pixels, so nothing shimmers.
+    vec2 slope = vec2(0.0);
+    slope += noise(p * 0.55).yz * 0.028 * clamp(1.0 - pixel * 0.55 * 2.5, 0.0, 1.0);
+    slope += noise(mat2(0.8, -0.6, 0.6, 0.8) * p * 1.7).yz * 0.03 * clamp(1.0 - pixel * 1.7 * 2.5, 0.0, 1.0);
+    slope += noise(mat2(0.6, 0.8, -0.8, 0.6) * p * 6.0).yz * 0.025 * clamp(1.0 - pixel * 6.0 * 2.5, 0.0, 1.0);
+    vec3 normal = normalize(vec3(-slope.x, 1.0, -slope.y));
+    float wind = noise(p * 0.09 + 7.0).x * 0.6 + noise(p * 0.23).x * 0.4;
+
+    // Turquoise in the shallows, then blue, then the deep blue of the open sea. The shallows are wider in
+    // some places than in others, and patchy, as sand and reef are.
+    float patches = noise(p * 0.32 + 3.0).x * 0.65 + noise(p * 1.1).x * 0.35;
+    float reachOut = offshore / mix(0.35, 1.5, noise(p * 0.11 + 19.0).x);
+    vec3 colour = mix(vec3(0.008, 0.12, 0.2), vec3(0.004, 0.062, 0.145), smoothstep(0.05, 0.9, offshore));
+    float shallow = (1.0 - smoothstep(0.02, 0.24, reachOut)) * mix(0.3, 1.0, smoothstep(0.25, 0.75, patches));
+    colour = mix(colour, vec3(0.018, 0.25, 0.26), shallow);
+    colour *= 0.88 + 0.24 * wind;
+    // Reefs and sand seen in the aerial pictures. Where the picture is plain sea, this adds nothing.
+    vec3 seen = clamp(photo - uPictureSea, vec3(-0.02), vec3(0.16));
+    colour = max(colour + seen * vec3(0.5, 1.15, 0.95), vec3(0.0));
+    colour *= 1.0 + dot(slope, uSun.xz) * 2.5;
+
+    float fresnel = 0.02 + 0.98 * pow(1.0 - clamp(dot(normal, view), 0.0, 1.0), 5.0);
+    colour = mix(colour, uHaze, fresnel * 0.85);
+    float glint = max(dot(normal, normalize(uSun + view)), 0.0);
+    colour += vec3(1.0, 0.86, 0.62) * (pow(glint, 260.0) * 0.45 + pow(glint, 40.0) * 0.012);
+    // A broken white line where the sea meets the shore, only where it is wide enough to be seen.
+    float foam = (1.0 - smoothstep(0.012, 0.04, offshore)) * smoothstep(0.35, 0.8, noise(p * 3.0).x);
+    return mix(colour, vec3(0.55, 0.68, 0.68), foam * 0.45);
+  }
+
+  void main() {
+    vec2 place = vec2(vWorld.x / uSize.x + 0.5, 0.5 - vWorld.z / uSize.y);
+    bool isInside = all(equal(place, clamp(place, 0.0, 1.0)));
+    vec3 coast = isInside ? texture2D(uCoast, place).rgb : vec3(0.0, 0.0, 1.0);
+    vec3 view = normalize(cameraPosition - vWorld);
+    float land = 0.0;
+    vec3 photo = uPictureSea;
+    #ifdef LAND
+      #ifdef PATCH
+        if (any(notEqual(vPhoto, clamp(vPhoto, 0.0, 1.0)))) discard;
+      #endif
+      photo = texture2D(uMap, vPhoto).rgb;
+      // Raised ground is land too, unless the picture shows plain sea there.
+      float notSea = 1.0 - smoothstep(0.012, 0.03, photo.b - photo.r);
+      land = max(smoothstep(0.25, 0.6, coast.r), smoothstep(0.03, 0.09, vWorld.y) * notSea);
+    #endif
+
+    #ifdef PATCH
+      // The sea is left to the sheet below: the patch's own water would show its square edges.
+      if (land < 0.02) discard;
+    #endif
+
+    vec3 colour = land < 1.0 ? sea(photo, coast.b, view) : vec3(0.0);
+    if (land > 0.0) {
+      vec3 ground = texture2D(uTerrain, place).rgb;
+      vec2 slope = ground.rg * 2.0 - 1.0;
+      vec3 normal = vec3(slope.x, sqrt(max(1.0 - dot(slope, slope), 0.04)), slope.y);
+      // The pictures were taken through humid air: open the shadows and give the plants back their green.
+      float light = dot(photo, vec3(0.2126, 0.7152, 0.0722));
+      vec3 albedo = max(mix(vec3(light), photo, 1.3), vec3(0.0));
+      float plant = smoothstep(-0.08, 0.12, (photo.g - photo.b) / max(photo.g, 0.001)) * (1.0 - smoothstep(0.16, 0.4, light));
+      albedo *= mix(vec3(1.04, 1.02, 0.98), vec3(0.86, 1.3, 0.72), plant);
+      albedo = pow(albedo, vec3(0.9)) * (1.04 - 0.18 * smoothstep(0.18, 0.55, light));
+      // Low morning sun, light from the whole sky, less of it at the bottom of the valleys.
+      float open = ground.b;
+      vec3 sunlight = vec3(1.0, 0.87, 0.66) * 2.1 * max(dot(normal, uSun), 0.0) * mix(0.55, 1.0, open);
+      vec3 skylight = mix(vec3(0.24, 0.29, 0.22), vec3(0.56, 0.68, 0.8), normal.y * 0.5 + 0.5) * mix(0.4, 1.0, open);
+      colour = mix(colour, albedo * (sunlight + skylight), land);
+    }
+
+    // Air between the eye and the land: far things turn paler and bluer.
+    float far = max(distance(cameraPosition, vWorld) - uAir.x, 0.0) / uAir.y;
+    colour = mix(colour, uHaze, 1.0 - exp(-pow(far, 1.4)));
+    gl_FragColor = vec4(colour, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
+
 export async function createMapScene({ canvas, onFrame, onReady }: Options): Promise<MapScene> {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const isSmall = window.innerWidth < 768;
   const canHoldLarge = renderer.capabilities.maxTextureSize >= 4096;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
 
   const loader = new THREE.TextureLoader();
   const prepare = (loaded: THREE.Texture) => {
     loaded.colorSpace = THREE.SRGBColorSpace;
     loaded.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    loaded.wrapS = loaded.wrapT = THREE.ClampToEdgeWrapping;
     return loaded;
   };
+  const data = (url: string) =>
+    loader.loadAsync(url).then((loaded) => {
+      loaded.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      return loaded;
+    });
+  const coarseRelief = () => fetch("/map/relief.bin").then((response) => response.arrayBuffer());
+  // The fine relief is stored compressed. Browsers that cannot unpack it keep the coarse one.
+  const fineRelief = async () => {
+    const response = await fetch("/map/relief-1024.bin.gz");
+    if (!response.ok) throw new Error("relief");
+    const packed = await response.arrayBuffer();
+    const head = new Uint8Array(packed, 0, 2);
+    // Some servers unpack it on the way.
+    if (head[0] !== 0x1f || head[1] !== 0x8b) return packed;
+    return new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  };
   // A light picture of the whole archipelago first; the sharp quarters replace it once the map is shown.
-  const [reliefBuffer, texture] = await Promise.all([
-    fetch("/map/relief.bin").then((response) => response.arrayBuffer()),
+  const [reliefBuffer, texture, terrain, coast] = await Promise.all([
+    isSmall ? coarseRelief() : fineRelief().catch(coarseRelief),
     loader.loadAsync("/map/satellite-2048.jpg").then(prepare),
+    data("/map/terrain.jpg"),
+    data("/map/coast.png"),
   ]);
   const relief = new Uint16Array(reliefBuffer);
+  const grid = relief.length === FINE_GRID * FINE_GRID ? FINE_GRID : MAP_GRID;
 
   // Altitude in kilometres at a point, between the four nearest cells.
   const altitude = (longitude: number, latitude: number) => {
-    const column = THREE.MathUtils.clamp(((longitude - MAP_BOUNDS.west) / (MAP_BOUNDS.east - MAP_BOUNDS.west)) * MAP_GRID - 0.5, 0, MAP_GRID - 1.001);
-    const row = THREE.MathUtils.clamp(((MAP_BOUNDS.north - latitude) / (MAP_BOUNDS.north - MAP_BOUNDS.south)) * MAP_GRID - 0.5, 0, MAP_GRID - 1.001);
+    const column = THREE.MathUtils.clamp(((longitude - MAP_BOUNDS.west) / (MAP_BOUNDS.east - MAP_BOUNDS.west)) * grid - 0.5, 0, grid - 1.001);
+    const row = THREE.MathUtils.clamp(((MAP_BOUNDS.north - latitude) / (MAP_BOUNDS.north - MAP_BOUNDS.south)) * grid - 0.5, 0, grid - 1.001);
     const [c, r] = [Math.floor(column), Math.floor(row)];
     const [fc, fr] = [column - c, row - r];
-    const at = (rr: number, cc: number) => relief[rr * MAP_GRID + cc];
+    const at = (rr: number, cc: number) => relief[rr * grid + cc];
     return ((at(r, c) * (1 - fc) + at(r, c + 1) * fc) * (1 - fr) + (at(r + 1, c) * (1 - fc) + at(r + 1, c + 1) * fc) * fr) / 1000;
   };
   const point = (latitude: number, longitude: number, lift = 0) =>
     new THREE.Vector3(worldX(longitude), altitude(longitude, latitude) * EXAGGERATION + lift, worldZ(latitude));
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(SEA);
-  scene.fog = new THREE.Fog(SEA, 140, 420);
+  scene.background = new THREE.Color(HAZE);
+
+  // Shared by every surface: change a value here and all of them follow.
+  const shared = {
+    uTerrain: { value: terrain },
+    uCoast: { value: coast },
+    uSun: { value: new THREE.Vector3(0, 1, 0) },
+    uHaze: { value: new THREE.Color(HAZE) },
+    uPictureSea: { value: new THREE.Color(PICTURE_SEA) },
+    uSize: { value: new THREE.Vector2(WIDTH, DEPTH) },
+    uAir: { value: new THREE.Vector2(100, 200) },
+  };
+  const surface = (map: THREE.Texture | null, crop: THREE.Vector4, defines: Record<string, string>) =>
+    new THREE.ShaderMaterial({
+      uniforms: { ...shared, uMap: { value: map }, uCrop: { value: crop } },
+      vertexShader: VERTEX,
+      fragmentShader: FRAGMENT,
+      defines,
+    });
 
   // The land, in four quarters so each can carry its own sharp picture. One vertex per altitude cell on wide
-  // screens, one in two on phones. Normals come from the altitudes, so the quarters join without a seam.
+  // screens, one in two on phones. The light comes from a picture of the slopes, so the quarters join without a seam.
   const step = isSmall ? 2 : 1;
-  const half = MAP_GRID / 2;
-  const cellWidth = WIDTH / MAP_GRID;
-  const cellDepth = DEPTH / MAP_GRID;
-  const height = (row: number, column: number) =>
-    (relief[THREE.MathUtils.clamp(row, 0, MAP_GRID - 1) * MAP_GRID + THREE.MathUtils.clamp(column, 0, MAP_GRID - 1)] / 1000) * EXAGGERATION;
-  const quarters: { material: THREE.MeshStandardMaterial; row: number; column: number }[] = [];
+  const half = grid / 2;
+  const cellWidth = WIDTH / grid;
+  const cellDepth = DEPTH / grid;
+  const height = (row: number, column: number) => (relief[row * grid + column] / 1000) * EXAGGERATION;
+
+  // A sheet over the given cells. Large flat stretches, which are sea, take two triangles instead of many.
+  const sheet = (rows: number[], columns: number[], uv: (row: number, column: number) => [number, number]) => {
+    const vertices = new Float32Array(rows.length * columns.length * 3);
+    const uvs = new Float32Array(rows.length * columns.length * 2);
+    const indices: number[] = [];
+    rows.forEach((row, r) =>
+      columns.forEach((column, c) => {
+        const at = r * columns.length + c;
+        vertices.set([(column + 0.5) * cellWidth - WIDTH / 2, height(row, column), (row + 0.5) * cellDepth - DEPTH / 2], at * 3);
+        uvs.set(uv(row, column), at * 2);
+      }),
+    );
+    const BLOCK = 8;
+    const quad = (top: number, left: number, bottom: number, right: number) => {
+      const a = top * columns.length + left;
+      const b = bottom * columns.length + left;
+      indices.push(a, b, a + right - left, a + right - left, b, b + right - left);
+    };
+    for (let top = 0; top < rows.length - 1; top += BLOCK) {
+      const bottom = Math.min(top + BLOCK, rows.length - 1);
+      for (let left = 0; left < columns.length - 1; left += BLOCK) {
+        const right = Math.min(left + BLOCK, columns.length - 1);
+        let isFlat = true;
+        for (let r = top; r <= bottom && isFlat; r++)
+          for (let c = left; c <= right && isFlat; c++) isFlat = vertices[(r * columns.length + c) * 3 + 1] === 0;
+        if (isFlat) quad(top, left, bottom, right);
+        else for (let r = top; r < bottom; r++) for (let c = left; c < right; c++) quad(r, c, r + 1, c + 1);
+      }
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
+    geometry.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+    geometry.setIndex(indices);
+    return geometry;
+  };
+  const cells = (from: number, to: number) => {
+    const list: number[] = [];
+    for (let cell = from; cell < to; cell += step) list.push(cell);
+    list.push(to);
+    return list;
+  };
+
+  const quarters: { material: THREE.ShaderMaterial; row: number; column: number }[] = [];
   for (const quarterRow of [0, 1]) {
     for (const quarterColumn of [0, 1]) {
-      const rows: number[] = [];
-      const columns: number[] = [];
-      for (let cell = quarterRow * half; cell < (quarterRow + 1) * half; cell += step) rows.push(cell);
-      for (let cell = quarterColumn * half; cell < (quarterColumn + 1) * half; cell += step) columns.push(cell);
       // The first quarter of each pair reaches the first cell of the next one.
-      rows.push(quarterRow ? MAP_GRID - 1 : half);
-      columns.push(quarterColumn ? MAP_GRID - 1 : half);
-      const vertices: number[] = [];
-      const normals: number[] = [];
-      const uvs: number[] = [];
-      const indices: number[] = [];
-      for (const row of rows) {
-        for (const column of columns) {
-          vertices.push((column + 0.5) * cellWidth - WIDTH / 2, height(row, column), (row + 0.5) * cellDepth - DEPTH / 2);
-          const normal = new THREE.Vector3(
-            (height(row, column - 1) - height(row, column + 1)) / (2 * cellWidth),
-            1,
-            (height(row - 1, column) - height(row + 1, column)) / (2 * cellDepth),
-          ).normalize();
-          normals.push(normal.x, normal.y, normal.z);
-          uvs.push(((column + 0.5) / MAP_GRID) * 2 - quarterColumn, 1 - (((row + 0.5) / MAP_GRID) * 2 - quarterRow));
-        }
-      }
-      for (let row = 0; row < rows.length - 1; row++) {
-        for (let column = 0; column < columns.length - 1; column++) {
-          const corner = row * columns.length + column;
-          indices.push(corner, corner + columns.length, corner + 1, corner + 1, corner + columns.length, corner + columns.length + 1);
-        }
-      }
-      const ground = new THREE.BufferGeometry();
-      ground.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
-      ground.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
-      ground.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-      ground.setIndex(indices);
-      const whole = texture.clone();
-      whole.repeat.set(0.5, 0.5);
-      whole.offset.set(quarterColumn * 0.5, (1 - quarterRow) * 0.5);
-      const material = new THREE.MeshStandardMaterial({ map: whole, roughness: 1, metalness: 0 });
+      const ground = sheet(
+        cells(quarterRow * half, quarterRow ? grid - 1 : half),
+        cells(quarterColumn * half, quarterColumn ? grid - 1 : half),
+        (row, column) => [((column + 0.5) / grid) * 2 - quarterColumn, 1 - (((row + 0.5) / grid) * 2 - quarterRow)],
+      );
+      const material = surface(texture, new THREE.Vector4(0.5, 0.5, quarterColumn * 0.5, (1 - quarterRow) * 0.5), { LAND: "" });
       scene.add(new THREE.Mesh(ground, material));
       quarters.push({ material, row: quarterRow, column: quarterColumn });
     }
   }
   // Around each place, a patch of the same ground carries a picture four times finer. It loads when the place is chosen.
+  // The span is counted in cells of the coarse grid, as in the script that cuts the pictures.
   const DETAIL_SPAN = 40;
   const details = new Set<string>();
   const sharpen = (id: string) => {
@@ -136,41 +332,25 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
       .loadAsync(`/map/detail-${id}.jpg`)
       .then((picture) => {
         if (isDisposed) return picture.dispose();
-        const vertices: number[] = [];
-        const normals: number[] = [];
-        const uvs: number[] = [];
-        const indices: number[] = [];
-        const side = DETAIL_SPAN / step + 1;
-        for (let row = 0; row < side; row++) {
-          for (let column = 0; column < side; column++) {
-            const cellRow = firstRow + row * step;
-            const cellColumn = firstColumn + column * step;
-            vertices.push((cellColumn + 0.5) * cellWidth - WIDTH / 2, height(cellRow, cellColumn), (cellRow + 0.5) * cellDepth - DEPTH / 2);
-            const normal = new THREE.Vector3(
-              (height(cellRow, cellColumn - 1) - height(cellRow, cellColumn + 1)) / (2 * cellWidth),
-              1,
-              (height(cellRow - 1, cellColumn) - height(cellRow + 1, cellColumn)) / (2 * cellDepth),
-            ).normalize();
-            normals.push(normal.x, normal.y, normal.z);
-            uvs.push(column / (side - 1), 1 - row / (side - 1));
-          }
-        }
-        for (let row = 0; row < side - 1; row++) {
-          for (let column = 0; column < side - 1; column++) {
-            const corner = row * side + column;
-            indices.push(corner, corner + side, corner + 1, corner + 1, corner + side, corner + side + 1);
-          }
-        }
-        const ground = new THREE.BufferGeometry();
-        ground.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
-        ground.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
-        ground.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-        ground.setIndex(indices);
+        // The picture's edges as shares of the map. The patch takes the same vertices as the land below and
+        // cuts off what lies outside the picture.
+        const [left, top] = [(firstColumn + 0.5) / MAP_GRID, (firstRow + 0.5) / MAP_GRID];
+        const span = DETAIL_SPAN / MAP_GRID;
+        const around = (from: number) => {
+          const start = Math.max(Math.floor((from * grid - 0.5) / step) * step, 0);
+          const end = Math.min(Math.ceil(((from + span) * grid - 0.5) / step) * step, grid - 1);
+          return cells(start, end);
+        };
+        const ground = sheet(around(top), around(left), (row, column) => [
+          ((column + 0.5) / grid - left) / span,
+          1 - ((row + 0.5) / grid - top) / span,
+        ]);
+        const material = surface(prepare(picture), new THREE.Vector4(1, 1, 0, 0), { LAND: "", PATCH: "" });
         // Same vertices as the land below: the offset keeps the patch in front.
-        const patch = new THREE.Mesh(
-          ground,
-          new THREE.MeshStandardMaterial({ map: prepare(picture), roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
-        );
+        material.polygonOffset = true;
+        material.polygonOffsetFactor = -2;
+        material.polygonOffsetUnits = -2;
+        const patch = new THREE.Mesh(ground, material);
         patch.renderOrder = 1;
         scene.add(patch);
         request();
@@ -178,10 +358,7 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
       .catch(() => details.delete(id));
   };
 
-  const sea = new THREE.Mesh(
-    new THREE.PlaneGeometry(1200, 1200).rotateX(-Math.PI / 2),
-    new THREE.MeshStandardMaterial({ color: SEA, roughness: 1, metalness: 0 }),
-  );
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2), surface(null, new THREE.Vector4(), {}));
   sea.position.y = -0.02;
   scene.add(sea);
 
@@ -189,10 +366,9 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
   const today = new Date();
   const morning = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate(), 8 - GUADELOUPE_OFFSET_HOURS));
   const sun = sunPosition(morning, HOME);
-  const [azimuth, elevation] = [THREE.MathUtils.degToRad(sun.azimuth), THREE.MathUtils.degToRad(Math.max(sun.elevation, 12))];
-  const sunlight = new THREE.DirectionalLight("#ffffff", 2.2);
-  sunlight.position.set(Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation), -Math.cos(azimuth) * Math.cos(elevation));
-  scene.add(sunlight, new THREE.HemisphereLight("#ffffff", "#35506a", 1.6));
+  // Never lower than 24 degrees, so that the slopes facing away from it keep some detail.
+  const [azimuth, elevation] = [THREE.MathUtils.degToRad(sun.azimuth), THREE.MathUtils.degToRad(Math.max(sun.elevation, 24))];
+  shared.uSun.value.set(Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation), -Math.cos(azimuth) * Math.cos(elevation));
 
   // The roads, laid on the land every 150 m or so.
   const resolution = new THREE.Vector2(1, 1);
@@ -212,7 +388,7 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
     const lengths = [0];
     for (let index = 1; index < path.length; index++) lengths.push(lengths[index - 1] + path[index].distanceTo(path[index - 1]));
     const geometry = new LineGeometry().setPositions(path.flatMap(({ x, y, z }) => [x, y, z]));
-    const material = new LineMaterial({ color: "#ffffff", linewidth: 1.5, transparent: true, opacity: 0.45, depthTest: false, resolution });
+    const material = new LineMaterial({ color: "#ffffff", linewidth: 1.5, transparent: true, opacity: 0.45, depthTest: false, resolution, toneMapped: false });
     const line = new Line2(geometry, material);
     line.renderOrder = 2;
     scene.add(line);
@@ -223,14 +399,46 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
   for (const place of mapPlaces) anchors.set(place.id, point(place.latitude, place.longitude, ROUTE_LIFT));
   const home = anchors.get(HOME_ID)!;
 
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 900);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 1500);
   const target = new THREE.Vector3(-3, 0, 6);
   const wantedTarget = target.clone();
   const wantedPosition = new THREE.Vector3();
-  let overviewDistance = 1;
+  const overviewTarget = new THREE.Vector3();
+  const overviewPosition = new THREE.Vector3();
   const overview = () => {
-    wantedTarget.set(-3, 0, 6);
-    wantedPosition.set(-3 + 3 * overviewDistance, 62 * overviewDistance, 6 + 86 * overviewDistance);
+    wantedTarget.copy(overviewTarget);
+    wantedPosition.copy(overviewPosition);
+  };
+  // Finds where the camera must stand for the islands to fill what is left free of the map.
+  const frameOverview = (width: number, height: number, covered: number) => {
+    const isUpright = width < height;
+    // Upright screens look down more steeply, so the islands take more of the height.
+    const tilt = THREE.MathUtils.degToRad(isUpright ? 56 : 39);
+    const away = new THREE.Vector3(0.03, Math.sin(tilt), Math.cos(tilt)).normalize();
+    const outline = (width < 768 ? MAIN_OUTLINE : [...MAIN_OUTLINE, ...OTHER_ISLANDS]).map(([latitude, longitude]) => point(latitude, longitude));
+    const side = isUpright ? 14 : 48;
+    const margin = isUpright ? 24 : 36;
+    const probe = camera.clone();
+    const centre = new THREE.Vector3(-3, 0, 6);
+    let distance = 150;
+    for (let pass = 0; pass < 16; pass++) {
+      probe.position.copy(centre).addScaledVector(away, distance);
+      probe.lookAt(centre);
+      probe.updateMatrixWorld();
+      const box = new THREE.Box2();
+      for (const corner of outline) {
+        const screen = corner.clone().project(probe);
+        box.expandByPoint(new THREE.Vector2((screen.x * 0.5 + 0.5) * width, (-screen.y * 0.5 + 0.5) * height));
+      }
+      const middle = box.getCenter(new THREE.Vector2());
+      const size = box.getSize(new THREE.Vector2());
+      const perPixel = (2 * distance * Math.tan(THREE.MathUtils.degToRad(probe.fov / 2))) / height;
+      centre.x += (middle.x - width / 2) * perPixel;
+      centre.z += ((middle.y - (height - covered) / 2) * perPixel) / Math.sin(tilt);
+      distance *= Math.max(size.x / (width - 2 * side), size.y / (height - covered - 2 * margin));
+    }
+    overviewTarget.copy(centre);
+    overviewPosition.copy(centre).addScaledVector(away, distance);
   };
 
   let selected: string | null = null;
@@ -246,13 +454,12 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
     if (!clientWidth || !clientHeight) return;
     renderer.setSize(clientWidth, clientHeight, false);
     camera.aspect = clientWidth / clientHeight;
-    // From 1024px the list covers the left of the view: the picture is centred in what remains.
-    if (clientWidth >= 1024) camera.setViewOffset(clientWidth, clientHeight, -190, 0, clientWidth, clientHeight);
-    else camera.clearViewOffset();
+    // The picture is centred in the part that the strip of places leaves free.
+    const covered = Math.min(COVERED, clientHeight * 0.2);
+    camera.setViewOffset(clientWidth, clientHeight, 0, covered / 2, clientWidth, clientHeight);
     camera.updateProjectionMatrix();
     resolution.set(clientWidth, clientHeight);
-    // Upright screens step back so Basse-Terre and Grande-Terre stay in view.
-    overviewDistance = THREE.MathUtils.clamp(1.3 / camera.aspect, 1, 2.6);
+    frameOverview(clientWidth, clientHeight, covered);
     if (!selected) overview();
     request();
   };
@@ -278,6 +485,13 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
       };
     }
     onFrame(positions);
+  };
+
+  const draw = () => {
+    // The haze starts around what is looked at, whether it is near or far.
+    const reach = camera.position.distanceTo(target);
+    shared.uAir.value.set(reach * 0.9 + 6, reach + 90);
+    renderer.render(scene, camera);
   };
 
   const tick = (time: number) => {
@@ -313,7 +527,7 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
     target.lerp(wantedTarget, ease);
     camera.position.lerp(wantedPosition, ease);
     camera.lookAt(target);
-    renderer.render(scene, camera);
+    draw();
     project();
     if (isMoving || camera.position.distanceTo(wantedPosition) > 0.02 || target.distanceTo(wantedTarget) > 0.02) request();
   };
@@ -346,7 +560,7 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
   overview();
   camera.position.copy(wantedPosition);
   camera.lookAt(target);
-  renderer.render(scene, camera);
+  draw();
   project();
   onReady();
 
@@ -357,9 +571,8 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
         .loadAsync(isSmall ? `/map/satellite-4096-${row}${column}.jpg` : `/map/satellite-8192-${row}${column}.jpg`)
         .then((sharp) => {
           if (isDisposed) return sharp.dispose();
-          sharp.wrapS = sharp.wrapT = THREE.ClampToEdgeWrapping;
-          material.map?.dispose();
-          material.map = prepare(sharp);
+          material.uniforms.uMap.value = prepare(sharp);
+          material.uniforms.uCrop.value.set(1, 1, 0, 0);
           request();
         })
         .catch(() => undefined);
@@ -400,11 +613,14 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
       scene.traverse((object) => {
         if (object instanceof THREE.Mesh || object instanceof Line2) {
           object.geometry.dispose();
-          (object.material as THREE.MeshStandardMaterial).map?.dispose();
-          (object.material as THREE.Material).dispose();
+          const material = object.material as THREE.ShaderMaterial;
+          (material.uniforms?.uMap?.value as THREE.Texture | null)?.dispose();
+          material.dispose();
         }
       });
       texture.dispose();
+      terrain.dispose();
+      coast.dispose();
       renderer.dispose();
     },
   };

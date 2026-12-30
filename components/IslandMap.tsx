@@ -22,6 +22,7 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<MapScene | null>(null);
   const view = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
   // The place chosen before the scene was ready.
   const chosen = useRef<string | null>(null);
 
@@ -72,7 +73,12 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
   const choose = (id: string | null) => {
     setSelected(id);
     chosen.current = id;
-    scene.current?.select(id, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const isInstant = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scene.current?.select(id, isInstant);
+    // The strip follows the choice, also when it was made on the map. Only the strip scrolls, never the page.
+    const strip = list.current;
+    const button = id ? strip?.querySelector<HTMLElement>(`[data-place="${id}"]`) : null;
+    if (strip && button) strip.scrollTo({ left: button.offsetLeft - (strip.clientWidth - button.offsetWidth) / 2, behavior: isInstant ? "instant" : "smooth" });
   };
 
   const places = distances.flatMap(({ minutes, mode, place, text: about, places: ids }) =>
@@ -83,7 +89,7 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
       const duration = mode === "door" ? text.atTheDoor : `${minutes} min ${labels[mode]}`;
       const time = isGrouped ? null : duration;
       const road = kilometres && kilometres >= 1 ? text.byRoad.replace("{km}", kilometres.toLocaleString(locale, { maximumFractionDigits: 1 })) : null;
-      return { id, name: named ? named.name : place[locale], about: named ? named.text : about[locale], time, road, group: isGrouped ? `${place[locale]}, ${duration}` : null };
+      return { id, name: named ? named.name : place[locale], about: named ? named.text : about[locale], time, road, group: isGrouped ? place[locale] : null };
     }),
   );
   const current = places.find(({ id }) => id === selected);
@@ -104,32 +110,32 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
             </button>
           ))}
         </div>
-      </div>
 
-      <div className="island-panel">
-        {current ? (
-          <div className="island-card" aria-live="polite">
-            <h3 className="island-name title-type">{typographic(current.name)}</h3>
-            <p>{typographic(current.about)}</p>
-            <p className="island-facts">{[current.time, current.road].filter(Boolean).join(" · ")}</p>
-            <button type="button" className="island-back" onClick={() => choose(null)}>
-              {typographic(text.back)}
-            </button>
-          </div>
-        ) : (
-          <p className="island-hint">{typographic(text.hint)}</p>
-        )}
-        <ul className="island-list">
-          {places.map(({ id, name, time, group }, index) => (
-            <li key={id}>
-              {group && places[index - 1]?.group !== group && <p className="island-group">{typographic(group)}</p>}
-              <button type="button" aria-pressed={id === selected} onClick={() => choose(id === selected ? null : id)}>
-                <span>{typographic(name)}</span>
-                {time && <span className="island-time">{time}</span>}
+        {/* The map fills the section: the place chosen is told over it, and the places run in one strip along its foot. */}
+        <div className="island-panel">
+          {current ? (
+            <div className="island-card" aria-live="polite">
+              <h3 className="island-name title-type">{typographic(current.name)}</h3>
+              <p>{typographic(current.about)}</p>
+              <p className="island-facts">{[current.time, current.road].filter(Boolean).join(" · ")}</p>
+              <button type="button" className="island-back" onClick={() => choose(null)}>
+                {typographic(text.back)}
               </button>
-            </li>
-          ))}
-        </ul>
+            </div>
+          ) : (
+            <p className="island-hint">{typographic(text.hint)}</p>
+          )}
+          <ul ref={list} className="island-list">
+            {places.map(({ id, name, time, group }) => (
+              <li key={id}>
+                <button type="button" data-place={id} aria-pressed={id === selected} onClick={() => choose(id === selected ? null : id)}>
+                  <span>{typographic(name)}</span>
+                  <span className="island-time">{typographic(time ?? group!)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
       <p className="island-credit">{text.credit}</p>
     </div>

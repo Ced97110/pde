@@ -94,7 +94,7 @@ test("lists every place of the map and opens its card on a click", async ({ page
   const island = page.locator(".island");
   await expect(island.locator(".island-list button")).toHaveText([
     /La plage.*à votre porte/, /Le bourg.*5 min à pied/, /L’îlet du Gosier.*20 min en voiture/, /La Pointe des Châteaux.*40 min/,
-    /La Pointe de la Grande Vigie.*40 min/, "Malendure", "La cascade aux Écrevisses", "La Soufrière", "Les bains chauds",
+    /La Pointe de la Grande Vigie.*40 min/, /Malendure.*La Basse-Terre/, /La cascade aux Écrevisses.*La Basse-Terre/, /La Soufrière.*La Basse-Terre/, /Les bains chauds.*La Basse-Terre/,
   ]);
   const place = island.getByRole("button", { name: /La Pointe des Châteaux/, pressed: false });
   await place.click();
@@ -127,9 +127,13 @@ test("keeps a still picture and the whole list without JavaScript", async ({ bro
   await context.close();
 });
 
-test("stacks the map above its list on phones", async ({ page }) => {
+test("lets the map fill the screen on phones, with the places in one strip at its foot", async ({ page }) => {
   await open(page, 390, 844);
-  const [view, panel] = [(await page.locator(".island-view").boundingBox())!, (await page.locator(".island-panel").boundingBox())!];
+  const [view, list] = [(await page.locator(".island-view").boundingBox())!, (await page.locator(".island-list").boundingBox())!];
   expect(view.width).toBe(390);
-  expect(panel.y).toBeGreaterThanOrEqual(view.y + view.height);
+  expect(view.height).toBeGreaterThan(700);
+  // The strip takes less than a tenth of the map and ends with it.
+  expect(list.height).toBeLessThan(view.height / 10);
+  expect(Math.round(list.y + list.height)).toBe(Math.round(view.y + view.height));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
