@@ -92,7 +92,11 @@ const FRAGMENTS: Record<Exclude<ShoreRole, "line" | "ripple">, string> = {
     if (depth < 0.0) discard;
     float reach = 9.0 + 3.5 * sin(vSvg.x * 0.037 + uTime * 0.7) + 2.5 * sin(vSvg.x * 0.083 - uTime * 0.45);
     float foam = 1.0 - smoothstep(0.0, reach, depth);
-    diffuseColor.rgb = mix(mix(uShallow, diffuseColor.rgb, smoothstep(0.0, 48.0, depth)), uFoam, 0.85 * foam);`,
+    // The water turns blue, then deep blue, along two soft wavy lines, as on the flat logo.
+    float sway = 7.0 * sin(vSvg.x * 0.045 + uTime * 0.35);
+    vec3 body = mix(diffuseColor.rgb, uWaterMid, smoothstep(-2.0, 2.0, vSvg.y - 334.0 - sway));
+    body = mix(body, uWaterDeep, smoothstep(-2.0, 2.0, vSvg.y - 370.0 + sway));
+    diffuseColor.rgb = mix(mix(uShallow, body, smoothstep(0.0, 48.0, depth)), uFoam, 0.85 * foam);`,
   feet: `
     diffuseColor.rgb = vSvg.y < shoreLine(vSvg.x) ? uFoam : uSubmerged;`,
 };
@@ -137,6 +141,8 @@ export function createShore(points: Vector2[]): Shore {
     uFoam: { value: new Color(LOGO_COLORS.foam) },
     uSubmerged: { value: new Color(LOGO_COLORS.submerged) },
     uShallow: { value: new Color(LOGO_COLORS.shallow) },
+    uWaterMid: { value: new Color(LOGO_COLORS.waterMid) },
+    uWaterDeep: { value: new Color(LOGO_COLORS.waterDeep) },
     uWetSand: { value: new Color(LOGO_COLORS.wetSand) },
     uSandLight: { value: new Color(LOGO_COLORS.sandLight) },
     uSandDark: { value: new Color(LOGO_COLORS.sandDark) },
@@ -172,6 +178,8 @@ uniform float uWet;
 uniform vec3 uFoam;
 uniform vec3 uSubmerged;
 uniform vec3 uShallow;
+uniform vec3 uWaterMid;
+uniform vec3 uWaterDeep;
 uniform vec3 uWetSand;
 uniform vec3 uSandLight;
 uniform vec3 uSandDark;

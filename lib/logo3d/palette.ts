@@ -11,9 +11,11 @@ export const LOGO_COLORS = {
   star: "#E2262E", // red
   starLight: "#FF8A6B",
   starDeep: "#B3161F",
-  water: "#00A99D", // teal
+  water: "#14B8B4", // lagoon turquoise, near the surface
+  waterMid: "#0E93BE", // blue, deeper
+  waterDeep: "#0B6CA8", // deep blue, at the bottom of the disc
   shallow: "#3FD1C4",
   ripple: "#8DEBDF",
-  submerged: "#9BEDE2",
+  submerged: "#B4F1EA",
   foam: "#FFFBEF",
 } as const;

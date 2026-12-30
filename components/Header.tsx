@@ -42,7 +42,7 @@ export function Header({ locale, dict }: HeaderProps) {
         </div>
 
         <Link href={base} aria-label={business.name}>
-          <Image src="/brand/logo-pieds.svg" alt="" width={64} height={64} className="header-logo" priority />
+          <Image src="/brand/logo-eaux-bleues.svg" alt="" width={64} height={64} className="header-logo" priority />
         </Link>
 
         <div className="flex items-center justify-end gap-6">

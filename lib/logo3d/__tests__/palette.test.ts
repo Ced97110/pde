@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { LOGO_TEXT_SVG } from "../paths";
 import { LOGO_COLORS } from "../palette";
 
-const flatLogo = readFileSync("public/brand/logo-pieds.svg", "utf8");
+const flatLogo = readFileSync("public/brand/logo-eaux-bleues.svg", "utf8");
 const FOOTER_BACKGROUND = "#0B3A3D";
 
 const luminance = (hex: string): number => {
@@ -20,8 +20,8 @@ const contrast = (a: string, b: string): number => {
 
 describe("logo palette", () => {
   it("uses the same colours on the flat logo as on the 3D one", () => {
-    const { foam, name, sand, star, water, ripple, submerged } = LOGO_COLORS;
-    [foam, name, sand, star, water, ripple, submerged].forEach((color) => {
+    const { foam, name, sand, star, water, waterMid, waterDeep, ripple, submerged } = LOGO_COLORS;
+    [foam, name, sand, star, water, waterMid, waterDeep, ripple, submerged].forEach((color) => {
       expect(flatLogo.toUpperCase()).toContain(color.toUpperCase());
     });
   });
@@ -38,13 +38,13 @@ describe("logo palette", () => {
 
   it("curves the business name alone along the top of the circle", () => {
     [flatLogo, LOGO_TEXT_SVG].forEach((markup) => {
-      expect(markup.match(/scale\(0\.04000/g)).toHaveLength(17);
+      expect(markup.match(/scale\(0\.0445/g)).toHaveLength(13);
       expect(markup).not.toContain("scale(0.02500");
     });
   });
 
   it("differs from the light logo only by its name colour", () => {
-    const lightLogo = readFileSync("public/brand/logo-pieds-light.svg", "utf8");
+    const lightLogo = readFileSync("public/brand/logo-eaux-bleues-light.svg", "utf8");
     expect(lightLogo).toBe(flatLogo.replaceAll(LOGO_COLORS.name, "#FFFFFF"));
   });
 

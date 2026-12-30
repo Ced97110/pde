@@ -64,7 +64,7 @@ for (const [route, width] of [["/fr", 1440], ["/fr", 1024], ["/fr", 768], ["/fr"
     await page.goto(route);
     const logo = page.locator("body > header .header-logo");
     await expect(logo).toBeVisible();
-    await expect(logo).toHaveAttribute("src", /logo-pieds\.svg/);
+    await expect(logo).toHaveAttribute("src", /logo-eaux-bleues\.svg/);
     const box = await logo.boundingBox();
     expect(Math.abs(box!.x + box!.width / 2 - width / 2)).toBeLessThanOrEqual(1);
     expect(box!.y).toBeLessThan(16);
