@@ -3,7 +3,7 @@ import type { Dictionary } from "./types";
 export const en: Dictionary = {
   nav: {
     home: "Home",
-    units: "Our gîtes",
+    units: "Our apartments",
     gallery: "Photos",
     pricing: "Pricing",
     location: "Location",
@@ -16,22 +16,63 @@ export const en: Dictionary = {
     close: "Close",
   },
   hero: {
+    title: "Right on the island's most beautiful beach",
+    place: "Sainte-Anne, Guadeloupe",
     subtitle:
       "Seaside holiday rentals right on the town beach of Sainte-Anne, Guadeloupe",
   },
   home: {
-    manifesto: "Three gîtes right on the beach in Sainte-Anne, steps from the market. No car needed.",
+    manifesto: 
+      "Your apartment is right on the beach in Sainte-Anne, so you can swim at any hour.",
     beachPhotoAlt: "Bedroom opening onto the balcony, the palm trees and the sea",
     hostTitle: "Staying with Marie-Claude",
     hostPhotoAlt: "Red tropical flower",
     hostText:
       "You are welcomed here by the family, not a front desk. Got a question before you book? Marie-Claude answers it herself.",
+    hostUnits:
+      "3 apartments, a garden studio and two one-bedroom flats with a sea view, where you can have your meals on your private terrace. Air conditioning, wifi, TV. Private parking. Ideal for couples, families and friends, or book the whole place (up to 10 guests).",
+    sunriseTitle: "Swim at sunrise, in perfect peace",
+    sunrisePhotoAlt: "Sunrise over the lagoon, palm trees at the water's edge",
+    lagoonTitle: "By the lagoon",
+    lagoonBeach:
+      "The town beach of Sainte-Anne is the most beautiful beach in Guadeloupe: fine white sand, turquoise water sheltered by the coral reef, leaning palm trees, small coves.",
+    lagoonBeachAlt: "The beach of Sainte-Anne under the palm trees",
+    lagoonFood: "Enjoy the water sports centre and taste the Creole specialities: spiny lobster, accras, colombo, bokits, coconut sorbet.",
+    lagoonFoodAlt: "Seen from the sand: a lobster restaurant and the house at the end of the path",
+    nightIntro:
+      "After a lazy day or a day exploring the island, come home to exceptional sunsets over the ridges of Basse-Terre, Marie-Galante and the Saintes islands.",
+    nightTitle: "Then let the tree frogs sing you to sleep once night has fallen",
     reviewsCta: "Read all the reviews",
     introText:
-      "Three fully-equipped apartments right on the beach in Sainte-Anne, steps from shops, restaurants, the market and the town centre. No car needed.",
-    unitsTitle: "Three gîtes, one beach",
+      "Three fully-equipped apartments right on the beach in Sainte-Anne, steps from shops, restaurants, the market and the town centre.",
+    unitsTitle: "Three apartments, one beach",
     creoleFlourish: "Tout moun byenvini — everyone is welcome.",
     reviewsTitle: "What our guests say",
+  },
+  distances: {
+    title: "From your door",
+    photoAlt: "Shoes left at the water's edge, two swimmers and Basse-Terre on the horizon",
+    walk: "on foot",
+    drive: "by car",
+  },
+  map: {
+    hint: "Choose a place: the map follows the road from the house.",
+    home: "Your apartment",
+    atTheDoor: "at your door",
+    byRoad: "{km} km by road",
+    straight: "{km} km as the crow flies",
+    back: "Back to the whole island",
+    page: "See the Guadeloupe Islands page",
+    pageInEnglish: "See the Guadeloupe Islands page",
+    photoBy: "Photo: {by}",
+    stillAlt: "Guadeloupe seen from above, in relief, with the roads leaving Sainte-Anne",
+    credit: "Aerial photographs, relief and sea floor: IGN. Roads: © OpenStreetMap contributors. Relief on phones: Terrain Tiles.",
+    places: {
+      malendure: { name: "Malendure", text: "The turtles of Malendure." },
+      ecrevisses: { name: "Cascade aux Écrevisses", text: "A picnic at the Cascade aux Écrevisses." },
+      soufriere: { name: "La Soufrière", text: "The Soufrière volcano." },
+      bains_jaunes: { name: "The hot springs", text: "The hot springs near Saint-Claude." },
+    },
   },
   units: {
     capacity: "guests",
@@ -43,7 +84,7 @@ export const en: Dictionary = {
     terraceLabel: "Terrace",
     locationLabel: "Position",
     featuresTitle: "The details",
-    otherUnits: "Our other gîtes",
+    otherUnits: "Our other apartments",
     seaView: "Sea view",
     noSeaView: "Garden view",
     wheelchair: "Wheelchair accessible",
@@ -51,7 +92,7 @@ export const en: Dictionary = {
     sleepingTitle: "Sleeping arrangements",
     outdoorTitle: "Outdoor space",
     registration: "Registration no.",
-    backToUnits: "Back to all gîtes",
+    backToUnits: "Back to all apartments",
     viewPricing: "See pricing",
   },
   pricing: {
@@ -72,6 +113,11 @@ export const en: Dictionary = {
   },
   location: {
     title: "Location",
+    photoAlt: "A palm tree by the lagoon, Basse-Terre on the horizon",
+    haven:
+      "A haven of peace where the rhythm of the waves, the gentle trade winds and the magic of the sunsets over Basse-Terre make every day unforgettable.",
+    families:
+      "Ideal for families and children, this beach is a true paradise for swimming, water sports and relaxing.",
     text1:
       "The residence sits right on the town beach of Sainte-Anne — white sand, a few steps from your terrace.",
     text2:
@@ -85,11 +131,11 @@ export const en: Dictionary = {
   },
   contact: {
     title: "Get in touch",
-    messageStart: "A question about a gîte or your dates? Call Marie-Claude on",
+    messageStart: "A question about an apartment or your dates? Call Marie-Claude on",
     messageMiddle: "or",
     messageEmail: "write to us",
     subtitle: "You can also fill in this form, we reply as soon as possible.",
-    giteLabel: "Which gîte?",
+    giteLabel: "Which apartment?",
     giteAny: "Not decided yet",
     openMap: "Open in Maps",
     nameLabel: "Full name",

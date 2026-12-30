@@ -79,11 +79,6 @@ test("spaces the gîte page blocks by 64px", async ({ page }) => {
   expect(Math.round(gap)).toBe(64);
 });
 
-test("runs the photo strip edge to edge, without gaps", async ({ page }) => {
-  await open(page, "/fr", 1440, 900);
-  await expect(page.locator(".reviews + section")).toHaveCSS("column-gap", "normal");
-});
-
 test("sets running text in the main ink colour", async ({ page }) => {
   await open(page, "/fr/tarifs", 1440, 900);
   await expect(page.locator("main section li").first()).toHaveCSS("color", INK);
@@ -97,7 +92,7 @@ test("sets running text in the main ink colour", async ({ page }) => {
 
 test("underlines the way back to the gîtes", async ({ page }) => {
   await open(page, "/fr/gites/carambole", 1440, 900);
-  await expect(page.getByRole("link", { name: /Retour aux gîtes/ })).toHaveCSS("text-decoration-line", "underline");
+  await expect(page.getByRole("link", { name: /Retour aux appartements/ })).toHaveCSS("text-decoration-line", "underline");
 });
 
 test("lines the contact details up with the middle of the page", async ({ page }) => {

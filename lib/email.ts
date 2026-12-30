@@ -31,7 +31,7 @@ export async function sendContactEmail(submission: ContactSubmission): Promise<v
   const transport = getTransport();
 
   const lines = [
-    submission.gite ? `Gîte : ${submission.gite}` : null,
+    submission.gite ? `Appartement : ${submission.gite}` : null,
     `Nom : ${submission.name}`,
     `E-mail : ${submission.email}`,
     submission.phone ? `Téléphone : ${submission.phone}` : null,

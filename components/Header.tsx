@@ -18,7 +18,7 @@ interface HeaderProps {
 export function Header({ locale, dict }: HeaderProps) {
   const base = `/${locale}`;
   const contactHref = `${base}/contact`;
-  const beachLinkProps = { href: business.beachGuideUrl, target: "_blank", rel: "noopener noreferrer" };
+  const beachHref = `${base}#plage`;
   const unitCards = units.map((unit, index) => (
     <Link
       key={unit.slug}
@@ -42,14 +42,14 @@ export function Header({ locale, dict }: HeaderProps) {
         </div>
 
         <Link href={base} aria-label={business.name}>
-          <Image src="/brand/logo-pieds.svg" alt="" width={64} height={64} className="header-logo" priority />
+          <Image src="/brand/logo-eaux-bleues.svg" alt="" width={64} height={64} className="header-logo" priority />
         </Link>
 
         <div className="flex items-center justify-end gap-6">
           <HoverNav className="label hidden items-center gap-6 lg:flex">
-            <a {...beachLinkProps} className="py-2">
+            <Link href={beachHref} className="py-2">
               <RollingLabel text={dict.nav.beach} />
-            </a>
+            </Link>
             <Dropdown label={<RollingLabel text={dict.nav.units} />} openOnHover panelClassName="menu-gallery gap-3 p-3">
               {unitCards}
             </Dropdown>
@@ -74,9 +74,9 @@ export function Header({ locale, dict }: HeaderProps) {
             summaryClassName="menu-toggle"
           >
             <div className="menu-sheet-inner">
-              <a {...beachLinkProps} className="menu-sheet-link title-type">
+              <Link href={beachHref} className="menu-sheet-link title-type">
                 {dict.nav.beach}
-              </a>
+              </Link>
               <div className="menu-sheet-units">
                 <p className="label text-muted">{dict.nav.units}</p>
                 <div className="menu-sheet-gallery">{unitCards}</div>

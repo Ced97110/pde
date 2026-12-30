@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 
-// Contrast of white text against the brightest 1% of the pixels behind it.
-export const worstWhiteContrast = (page: Page, shot: Buffer) =>
+// Relative luminance of the darkest and brightest 1% of the pixels.
+const luminanceRange = (page: Page, shot: Buffer) =>
   page.evaluate(async (base64) => {
     const image = new Image();
     image.src = `data:image/png;base64,${base64}`;
@@ -21,5 +21,15 @@ export const worstWhiteContrast = (page: Page, shot: Buffer) =>
       luminances.push(0.2126 * channel(data[i]) + 0.7152 * channel(data[i + 1]) + 0.0722 * channel(data[i + 2]));
     }
     luminances.sort((a, b) => a - b);
-    return 1.05 / (luminances[Math.floor(luminances.length * 0.99)] + 0.05);
+    const at = (share: number) => luminances[Math.floor(luminances.length * share)];
+    return { darkest: at(0.01), brightest: at(0.99) };
   }, shot.toString("base64"));
+
+// Relative luminance of --ink, #062a2c.
+const INK_LUMINANCE = 0.0191;
+
+export const worstWhiteContrast = async (page: Page, shot: Buffer) =>
+  1.05 / ((await luminanceRange(page, shot)).brightest + 0.05);
+
+export const worstInkContrast = async (page: Page, shot: Buffer) =>
+  ((await luminanceRange(page, shot)).darkest + 0.05) / (INK_LUMINANCE + 0.05);

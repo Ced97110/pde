@@ -119,8 +119,8 @@ export function buildLogoModel(): LogoModel {
 
   tube(line.filter((point) => isInsideDisc(point, 136)), 2.5, 42.2, shore.bind(standard(LOGO_COLORS.foam, 0.4), "line"));
   tube(ripple(158, 318, 172, 310, 186, 318, 200, 310), 1.75, 42.1, shore.bind(standard(LOGO_COLORS.ripple, 0.4), "ripple"));
-  tube(ripple(360, 330, 374, 322, 388, 330, 402, 322), 1.75, 42.1, shore.bind(standard(LOGO_COLORS.ripple, 0.4), "ripple"));
-  tube(ripple(236, 392, 256, 384, 276, 392, 296, 384, 310, 378, 322, 384, 330, 380), 1.75, 42.1, shore.bind(standard(LOGO_COLORS.ripple, 0.4), "ripple"));
+  tube(ripple(358, 350, 372, 342, 386, 350, 400, 342), 1.75, 42.1, shore.bind(standard(LOGO_COLORS.ripple, 0.4), "ripple"));
+  tube(ripple(236, 396, 264, 388, 292, 396, 320, 388), 1.75, 42.1, shore.bind(standard(LOGO_COLORS.ripple, 0.4), "ripple"));
   add(buildStarfishGeometry(), new MeshStandardMaterial({ vertexColors: true, roughness: 0.55 })).position.set(STARFISH_CENTRE.x, STARFISH_CENTRE.y, -40);
 
   const destroy = (): void => {

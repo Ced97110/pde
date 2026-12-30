@@ -17,7 +17,7 @@ test("booking from a gîte opens the form with that gîte selected", async ({ pa
   await page.goto("/fr/gites/carambole");
   await page.locator('a[href="/fr/contact?gite=carambole"]', { hasText: "Réserver" }).first().click();
   await expect(page).toHaveURL(/\/fr\/contact\?gite=carambole$/);
-  await expect(page.getByLabel("Gîte souhaité")).toHaveValue("carambole");
+  await expect(page.getByLabel("Appartement souhaité")).toHaveValue("carambole");
 });
 
 test("keeps the booking bar on screen on mobile gîte pages", async ({ page }) => {

@@ -96,6 +96,10 @@ h1,
   font-size: var(--type-h1);
 }
 
+.section-title {
+  text-wrap: balance;
+}
+
 h2 {
   font-size: var(--type-h3);
 }
@@ -220,8 +224,11 @@ h3,
   background: var(--persienne);
 }
 
+/* Fills the screen under the 80px header. The text sits low, in ink on the plain water:
+   no veil, so the sea keeps its colour. */
 .hero {
-  background: var(--persienne);
+  min-height: calc(100svh - 5rem);
+  background: var(--highlight);
 }
 
 .hero-title {
@@ -231,75 +238,10 @@ h3,
   text-wrap: balance;
 }
 
-/* Twice the size on the hero only, by scale so the size eases both ways.
-   Scaled from its top edge, the logo grows down past the 80px header without moving the columns. */
-.header-logo {
-  transform-origin: 50% 0;
-  transition: transform 600ms ease;
-}
-
-body:has(.hero):not([data-header="solid"]) .header-logo {
-  transform: scale(2);
-  /* No single name colour reads on both photos, the white header and the dark footer. */
-  content: url("/brand/logo-pieds-light.svg");
-}
-
-/* On the hero the language stays hidden and fades in with the white header; the menu always shows. */
-.header-side {
-  transition:
-    opacity 300ms ease,
-    visibility 300ms;
-}
-
-body:has(.hero):not([data-header="solid"]) .header-side {
-  visibility: hidden;
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .header-logo,
-  .header-side {
-    transition: none;
-  }
-}
-
-/* White, as the primary button's dark fill would sink into the veiled photos. */
-.hero-book {
-  background: #fff;
-  color: var(--ink);
-}
-
-.hero-book:hover {
-  background: var(--highlight);
-}
-
-/* The second photo fades over the first. Reduced motion stays on the first. */
-.hero-slide + .hero-slide {
-  opacity: 0;
-  animation: hero-crossfade 14s ease-in-out infinite;
-}
-
-@keyframes hero-crossfade {
-  0%,
-  43% {
-    opacity: 0;
-  }
-
-  50%,
-  93% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-  }
-}
-
 /* The inline bootstrap hides these before paint; the delayed reveal covers a failed intro. */
 html[data-hero-intro="pending"] .hero-media,
 html[data-hero-intro="pending"] .hero-title,
-html[data-hero-intro="pending"] .hero-book,
-html[data-hero-intro="pending"] body > header {
+html[data-hero-intro="pending"] .hero-book {
   visibility: hidden;
   animation: hero-failsafe 0s 3s forwards;
 }
@@ -338,26 +280,6 @@ html[data-hero-intro="pending"] body > header {
 .manifesto-shell {
   top: 1.5rem;
   right: var(--page-margin);
-}
-
-body:has(.hero) > header {
-  position: absolute;
-  inset: 0 0 auto;
-  border-color: transparent;
-  background: transparent;
-  color: #fff;
-  transition:
-    background-color 200ms ease-out,
-    border-color 200ms ease-out,
-    color 200ms ease-out;
-}
-
-body[data-header] > header {
-  position: fixed;
-}
-
-body:has(.hero):not([data-header="solid"]) > header summary {
-  border-color: currentColor;
 }
 
 /* As wide as its label: otherwise the empty space beside it opens the menu. */
@@ -641,12 +563,6 @@ summary::-webkit-details-marker {
   overflow: hidden;
 }
 
-body[data-header="solid"] > header {
-  border-color: var(--line);
-  background: var(--ground);
-  color: var(--ink);
-}
-
 .roll {
   position: relative;
   display: inline-block;
@@ -731,10 +647,6 @@ body:has(.mobile-booking-bar) footer {
   html {
     scroll-behavior: auto;
   }
-
-  .hero-slide + .hero-slide {
-    animation: none;
-  }
 }
 
 /* CSS-only lightbox: targeted via #photo-N anchors, no JS needed. */
@@ -759,4 +671,422 @@ body:has(.mobile-booking-bar) footer {
   font-size: var(--type-h4);
   line-height: 1;
   text-decoration: none;
+}
+
+.sunrise-photo {
+  width: 100%;
+  height: 75svh;
+  object-fit: cover;
+}
+
+.sunrise-title {
+  padding: 2rem var(--page-margin) 0;
+}
+
+@media (min-width: 1024px) and (orientation: landscape) {
+  .sunrise-photo {
+    height: calc(100svh - 5rem);
+    object-position: 50% 78%;
+  }
+
+  .sunrise-title {
+    position: absolute;
+    top: 26%;
+    right: var(--page-margin);
+    left: 50%;
+    padding: 0;
+  }
+}
+
+/* The shoes at the water's edge and the ridges on the horizon stay in frame at every width. */
+.distance-photo {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 42% 100%;
+}
+
+@media (min-width: 768px) {
+  .distance-photo {
+    aspect-ratio: 2 / 1;
+    object-position: 50% 100%;
+  }
+}
+
+/* The island: a 3D map that is also the menu of the places named by the owner. */
+.island {
+  position: relative;
+  margin-top: 3rem;
+  background: #0e344a;
+  color: #ffffff;
+}
+
+.island-view {
+  position: relative;
+  height: calc(100svh - 5rem);
+  min-height: 26rem;
+  overflow: hidden;
+}
+
+.island-still,
+.island-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.island-canvas {
+  visibility: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.island[data-ready] .island-canvas {
+  visibility: visible;
+}
+
+.island-markers {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+
+.island[data-ready] .island-markers {
+  display: block;
+}
+
+.island-marker {
+  position: absolute;
+  top: -31px;
+  left: -12px;
+  width: 24px;
+  height: 32px;
+  padding: 0;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* A white pin standing on the place: its point is where the place is. */
+.island-pin {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px rgb(4 24 31 / 0.45));
+  transform-origin: 50% 97%;
+  transition: transform 0.2s;
+}
+
+.island-pin-heart {
+  fill: var(--ink);
+}
+
+.island-home .island-pin-heart,
+.island-marker[data-selected] .island-pin-heart {
+  fill: var(--highlight);
+  stroke: var(--ink);
+}
+
+.island-marker[data-selected] .island-pin,
+.island-marker:hover .island-pin {
+  transform: scale(1.25);
+}
+
+.island-home {
+  pointer-events: none;
+}
+
+/* The name of the place on frosted glass: the land shows through, blurred. */
+.island-tag {
+  position: absolute;
+  top: 0;
+  left: 30px;
+  display: none;
+  padding: 3px 9px;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  border-radius: 6px;
+  background: rgb(6 42 44 / 0.42);
+  box-shadow: 0 4px 14px rgb(4 24 31 / 0.25);
+  backdrop-filter: blur(10px) saturate(1.5);
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.island-home .island-tag,
+.island-marker[data-selected] .island-tag,
+.island-marker:hover .island-tag {
+  display: block;
+}
+
+.island-marker[data-selected],
+.island-marker:hover {
+  z-index: 1;
+}
+
+.island-panel {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.island-card,
+.island-hint,
+.island-list {
+  background: rgb(6 42 44 / 0.86);
+  pointer-events: auto;
+}
+
+.island-hint {
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--page-margin));
+  margin: 0 var(--page-margin) 0.75rem;
+  padding: 0.75rem 1rem;
+}
+
+/* The card of the chosen place: its photograph, then a few words. */
+.island-stage {
+  position: relative;
+}
+
+.island-card {
+  position: absolute;
+  top: 1rem;
+  left: var(--page-margin);
+  z-index: 2;
+  width: 21rem;
+  background: rgb(6 42 44 / 0.86);
+}
+
+.island-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: var(--ink);
+}
+
+.island-words {
+  padding: 0.75rem 1rem 1rem;
+}
+
+/* Who took the photograph, written in its upper corner so the card keeps its height. */
+.island-photo-credit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.5rem;
+  background: rgb(6 42 44 / 0.86);
+}
+
+@media (max-height: 760px) {
+  .island-photo {
+    aspect-ratio: 2 / 1;
+  }
+}
+
+/* On a phone the photograph leads: the name is written on it, and the words below stay short so the island remains in sight. */
+@media (max-width: 767px) {
+  /* One screen for both: the card above, the map with the whole road below. */
+  .island-stage {
+    display: flex;
+    flex-direction: column;
+    height: calc(100svh - 5rem);
+    min-height: 26rem;
+  }
+
+  .island-stage .island-view {
+    flex: 1;
+    height: auto;
+    min-height: 12rem;
+  }
+
+  .island-card {
+    position: relative;
+    top: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    width: auto;
+    padding-bottom: 0.625rem;
+    background: var(--ink);
+  }
+
+  .island-words {
+    display: contents;
+  }
+
+  .island-photo,
+  .island-words > * {
+    grid-column: 1 / -1;
+  }
+
+  .island-photo {
+    grid-row: 1;
+    aspect-ratio: 2 / 1;
+  }
+
+  .island-words > * {
+    margin-inline: 0.75rem;
+  }
+
+  .island-words .island-name {
+    grid-row: 1;
+    align-self: end;
+    justify-self: start;
+    margin: 0;
+    padding: 0.25rem 0.75rem;
+    font-size: 1rem;
+    background: rgb(6 42 44 / 0.86);
+  }
+
+  .island-words .island-name + p {
+    margin-top: 0.5rem;
+  }
+
+  /* The time is already written under the name in the strip below. */
+  .island-words .island-facts {
+    display: none;
+  }
+
+  .island-words .island-page {
+    justify-self: start;
+    margin-top: 0.375rem;
+  }
+
+  /* The way back is a cross on the photograph; its words stay for screen readers. */
+  .island-words .island-back {
+    grid-row: 1;
+    align-self: start;
+    justify-self: end;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0;
+    overflow: hidden;
+    font-size: 0;
+    text-decoration: none;
+    background: rgb(6 42 44 / 0.86);
+  }
+
+  .island-words .island-back::before {
+    content: "×";
+    font-size: 1.5rem;
+    font-weight: 300;
+    line-height: 2.75rem;
+  }
+}
+
+.island-name {
+  margin-bottom: 0.25rem;
+  font-size: var(--type-h4);
+}
+
+.island-lead {
+  margin-bottom: 0.25rem;
+  font-weight: 500;
+}
+
+.island-facts {
+  margin-top: 0.25rem;
+  font-weight: 500;
+}
+
+.island-page {
+  display: block;
+  width: fit-content;
+  margin-top: 0.5rem;
+  color: var(--highlight);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.island-back {
+  margin-top: 0.5rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.island-list {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.island-list li {
+  flex: none;
+}
+
+.island-list button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  height: 100%;
+  padding: 0.75rem 1rem;
+  border-right: 1px solid rgb(255 255 255 / 0.25);
+  border-bottom: 3px solid transparent;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.island-list li:first-child button {
+  padding-left: var(--page-margin);
+}
+
+.island-list button > span:first-child {
+  font-weight: 500;
+}
+
+.island-list button[aria-pressed="true"] {
+  border-bottom-color: var(--highlight);
+  color: var(--highlight);
+}
+
+.island-time {
+  font-size: 0.75rem;
+}
+
+.island-credit {
+  padding: 0.75rem var(--page-margin);
+  font-size: 0.75rem;
+}
+
+@media (min-width: 1024px) {
+  .island-view {
+    min-height: 40rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .island-pin {
+    transition: none;
+  }
+}
+
+/* The straight distance, written on glass at the top of its arc. */
+.island-arc {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: -2.25rem 0 0 -3.5rem;
+  padding: 2px 8px;
+  border: 1px solid rgb(143 234 255 / 0.6);
+  border-radius: 6px;
+  background: rgb(6 42 44 / 0.4);
+  backdrop-filter: blur(10px) saturate(1.5);
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  visibility: hidden;
 }

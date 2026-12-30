@@ -68,7 +68,7 @@ export function FooterLogo({ alt, size }: FooterLogoProps) {
 
   return (
     <div ref={rootRef} className="footer-logo relative" style={{ width: size, height: size }}>
-      <Image src="/brand/logo-pieds.svg" alt={alt} width={size} height={size} />
+      <Image src="/brand/logo-eaux-bleues.svg" alt={alt} width={size} height={size} />
       <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />
     </div>
   );
