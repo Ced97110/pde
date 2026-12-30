@@ -7,6 +7,7 @@ import { reviews } from "@/content/reviews";
 import { policies } from "@/content/pricing";
 import { HeroIntro } from "@/components/HeroIntro";
 import { BeachParallax } from "@/components/BeachParallax";
+import { Horizon } from "@/components/Horizon";
 import { DistanceScale } from "@/components/DistanceScale";
 import { Manifesto } from "@/components/Manifesto";
 import { ReviewCard } from "@/components/ReviewCard";
@@ -110,6 +111,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           ))}
         </div>
       </section>
+
+      <Horizon locale={locale} text={dict.horizon} />
 
       <section className="distances pt-20 sm:pt-28">
         <Image

@@ -743,3 +743,94 @@ body:has(.mobile-booking-bar) footer {
     margin-left: calc(var(--minutes) * 1%);
   }
 }
+
+/* The horizon: one flat colour by day, the footer colour once the sun is down in Sainte-Anne. */
+.horizon {
+  --horizon-ground: var(--ground);
+  --horizon-ink: var(--ink);
+  --horizon-sea: var(--highlight);
+  margin-top: 5rem;
+  padding-block: 5rem 2.5rem;
+  background: var(--horizon-ground);
+  color: var(--horizon-ink);
+}
+
+.horizon[data-night] {
+  --horizon-ground: var(--persienne);
+  --horizon-ink: #ffffff;
+  --horizon-sea: #062a2c;
+}
+
+.horizon-now {
+  min-height: 1.5em;
+  margin-top: 1rem;
+}
+
+.horizon-strip {
+  margin-top: 2.5rem;
+  overflow-x: auto;
+}
+
+.horizon-view {
+  position: relative;
+  min-width: 1100px;
+}
+
+.horizon-view svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.horizon-relief {
+  fill: var(--horizon-ground);
+  stroke: var(--horizon-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.horizon-sea {
+  fill: var(--horizon-sea);
+}
+
+.horizon-sun {
+  fill: var(--highlight);
+  stroke: var(--horizon-ink);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.horizon-path {
+  fill: none;
+  stroke: var(--horizon-ink);
+  stroke-width: 1;
+  stroke-dasharray: 1 6;
+  vector-effect: non-scaling-stroke;
+}
+
+.horizon-marks {
+  position: relative;
+  height: 5.5rem;
+  font-size: 0.75rem;
+}
+
+.horizon-marks li {
+  position: absolute;
+  top: 0.75rem;
+  width: 7.5rem;
+  margin-left: -3.75rem;
+  text-align: center;
+}
+
+.horizon-name {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.horizon-note {
+  box-sizing: content-box;
+  max-width: 44rem;
+  font-size: 0.75rem;
+}

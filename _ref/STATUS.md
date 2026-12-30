@@ -157,3 +157,8 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Confirmed by the owner (2026-12-30): all the photos belong to them, hero/plage.jpg included, and the drive times are right.
 - Still to supply: sea view photo for Sapotille, sunset photo.
 - e2e/journey.spec.ts added. Under heavy load, two contact page tests fail about 1 run in 4, before and after this change.
+
+## The horizon section (2026-12-31)
+- On request (a section nobody else could have): the far skyline seen from the beach, computed from elevation tiles (_ref/horizon/), with the sun at Sainte-Anne time and the section turning dark at night.
+- Checked against outside references: sun position and sunrise/sunset against the astral library (lib/__tests__/sun.test.ts); the summit comes out at 1,447 m in the tiles for an official 1,467 m.
+- Not proven: the overlay on the owner's photo was inconclusive (cloud on the summit, unknown lens). Someone on the beach with a compass should confirm the outline.

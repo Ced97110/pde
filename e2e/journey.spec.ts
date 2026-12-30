@@ -11,9 +11,9 @@ const open = async (page: Page, width: number, height: number, route = "/fr") =>
 test("follows one day, from the room to the night", async ({ page }) => {
   await open(page, 1440, 900);
   const order = await page.locator("main section").evaluateAll((list) =>
-    list.map((el) => ["hero", "manifesto", "beach-cover", "sunrise", "lagoon", "distances", "host", "reviews", "night", "beach"].find((name) => el.classList.contains(name))),
+    list.map((el) => ["hero", "manifesto", "beach-cover", "sunrise", "lagoon", "horizon", "distances", "host", "reviews", "night", "beach"].find((name) => el.classList.contains(name))),
   );
-  expect(order).toEqual(["hero", "manifesto", "beach", "beach-cover", "sunrise", "lagoon", "distances", "host", "reviews", "night"]);
+  expect(order).toEqual(["hero", "manifesto", "beach", "beach-cover", "sunrise", "lagoon", "horizon", "distances", "host", "reviews", "night"]);
 });
 
 for (const [width, height] of [[1920, 1080], [1440, 900], [1024, 768]]) {
@@ -106,3 +106,44 @@ for (const route of ["/fr", "/en", "/fr/situation"]) {
     });
   }
 }
+
+// 2026-12-30: the sun rises at 6:33 and sets at 17:43 in Sainte-Anne (UTC-4), at azimuth 246, behind Basse-Terre.
+test("places the sun over the horizon at Sainte-Anne time", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-30T21:17:00Z"));
+  await open(page, 1440, 900);
+  const horizon = page.locator(".horizon");
+  await expect(horizon.locator(".horizon-now")).toHaveText("À Sainte-Anne, il est 17 h 17. Le soleil se couche à 17 h 43, derrière la Basse-Terre.");
+  await expect(horizon).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  // Azimuth 244.2 on a view that runs from 100 to 292 degrees, just right of the volcano at 236.
+  const [view, sun, volcano] = await Promise.all(
+    [".horizon-view", ".horizon-sun", ".horizon-marks li:last-child"].map(async (selector) => (await horizon.locator(selector).boundingBox())!),
+  );
+  expect(Math.abs(sun.x + sun.width / 2 - view.x - (view.width * 144.2) / 192)).toBeLessThan(2);
+  expect(sun.x).toBeGreaterThan(volcano.x + volcano.width / 2);
+});
+
+test("turns the horizon dark once the sun is down in Sainte-Anne", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-31T02:00:00Z"));
+  await open(page, 1440, 900, "/en");
+  const horizon = page.locator(".horizon");
+  await expect(horizon.locator(".horizon-now")).toHaveText("In Sainte-Anne it is 10:00 pm: night has fallen. The sun rises at 6:33 am.");
+  await expect(horizon).toHaveCSS("background-color", "rgb(11, 58, 61)");
+  await expect(horizon.locator(".horizon-sun")).toHaveCount(0);
+});
+
+test("lets phones pan the horizon without widening the page, starting on the volcano", async ({ page }) => {
+  await open(page, 390, 844);
+  const strip = page.locator(".horizon-strip");
+  expect(await strip.evaluate((element) => element.scrollWidth)).toBe(1100);
+  const volcano = (await page.locator(".horizon-marks li:last-child").boundingBox())!;
+  expect(Math.abs(volcano.x + volcano.width / 2 - 195)).toBeLessThan(2);
+});
+
+test("keeps the horizon and its names without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("http://localhost:3000/fr");
+  await expect(page.locator(".horizon-relief")).toBeVisible();
+  await expect(page.locator(".horizon-marks li")).toHaveText([/Marie-Galante/, /La Dominique/, /Les Saintes/, /La Soufrière/]);
+  await context.close();
+});
