@@ -1,0 +1,137 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { Dictionary, Locale } from "@/content/dictionaries";
+import { distances } from "@/content/distances";
+import { mapPlaces } from "@/content/map";
+import type { MapScene } from "@/lib/map3d/scene";
+import { typographic } from "@/lib/typography";
+
+interface IslandMapProps {
+  locale: Locale;
+  text: Dictionary["map"];
+  labels: Dictionary["distances"];
+}
+
+const HOME_ID = "home";
+
+// The 3D map is the menu of the places the owner names: choosing one flies along the road from the house.
+export function IslandMap({ locale, text, labels }: IslandMapProps) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const [isReady, setIsReady] = useState(false);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const scene = useRef<MapScene | null>(null);
+  const view = useRef<HTMLDivElement>(null);
+  // The place chosen before the scene was ready.
+  const chosen = useRef<string | null>(null);
+
+  useEffect(() => {
+    let isCancelled = false;
+    const element = canvas.current;
+    if (!element) return;
+    // The scene loads when the map comes on screen, not with the page.
+    const start = () =>
+      import("@/lib/map3d/scene")
+        .then(({ createMapScene }) =>
+          createMapScene({
+            canvas: element,
+            onReady: () => !isCancelled && setIsReady(true),
+            onFrame(positions) {
+              for (const marker of view.current?.querySelectorAll<HTMLElement>("[data-marker]") ?? []) {
+                const position = positions[marker.dataset.marker!];
+                marker.style.transform = `translate(${position.x}px, ${position.y}px)`;
+                marker.style.visibility = position.isVisible ? "visible" : "hidden";
+              }
+            },
+          }),
+        )
+        .then((created) => {
+          if (isCancelled) return created.dispose();
+          scene.current = created;
+          if (chosen.current) created.select(chosen.current, true);
+        })
+        // Without WebGL the still picture and the list stay, and every place remains readable.
+        .catch(() => undefined);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        start();
+      },
+      { threshold: 0.1 },
+    );
+    observer.observe(element);
+    return () => {
+      isCancelled = true;
+      observer.disconnect();
+      scene.current?.dispose();
+      scene.current = null;
+    };
+  }, []);
+
+  const choose = (id: string | null) => {
+    setSelected(id);
+    chosen.current = id;
+    scene.current?.select(id, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  };
+
+  const places = distances.flatMap(({ minutes, mode, place, text: about, places: ids }) =>
+    ids.map((id) => {
+      const isGrouped = ids.length > 1;
+      const named = isGrouped ? text.places[id as keyof typeof text.places] : null;
+      const { kilometres } = mapPlaces.find((entry) => entry.id === id)!;
+      const duration = mode === "door" ? text.atTheDoor : `${minutes} min ${labels[mode]}`;
+      const time = isGrouped ? null : duration;
+      const road = kilometres && kilometres >= 1 ? text.byRoad.replace("{km}", kilometres.toLocaleString(locale, { maximumFractionDigits: 1 })) : null;
+      return { id, name: named ? named.name : place[locale], about: named ? named.text : about[locale], time, road, group: isGrouped ? `${place[locale]}, ${duration}` : null };
+    }),
+  );
+  const current = places.find(({ id }) => id === selected);
+
+  return (
+    <div className="island" data-ready={isReady || undefined} onKeyDown={(event) => event.key === "Escape" && selected && choose(null)}>
+      <div ref={view} className="island-view">
+        {/* eslint-disable-next-line @next/next/no-img-element -- a plain still under the canvas, shown until WebGL draws and when it cannot */}
+        <img className="island-still" src="/map/overview.jpg" alt={typographic(text.stillAlt)} width={1600} height={1000} loading="lazy" />
+        <canvas ref={canvas} className="island-canvas" aria-hidden="true" />
+        <div className="island-markers" aria-hidden="true">
+          <span data-marker={HOME_ID} className="island-marker island-home">
+            <span className="island-tag">{typographic(text.home)}</span>
+          </span>
+          {places.map(({ id, name }) => (
+            <button key={id} data-marker={id} type="button" tabIndex={-1} className="island-marker" data-selected={id === selected || undefined} onClick={() => choose(id)}>
+              <span className="island-tag">{typographic(name)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="island-panel">
+        {current ? (
+          <div className="island-card" aria-live="polite">
+            <h3 className="island-name title-type">{typographic(current.name)}</h3>
+            <p>{typographic(current.about)}</p>
+            <p className="island-facts">{[current.time, current.road].filter(Boolean).join(" · ")}</p>
+            <button type="button" className="island-back" onClick={() => choose(null)}>
+              {typographic(text.back)}
+            </button>
+          </div>
+        ) : (
+          <p className="island-hint">{typographic(text.hint)}</p>
+        )}
+        <ul className="island-list">
+          {places.map(({ id, name, time, group }, index) => (
+            <li key={id}>
+              {group && places[index - 1]?.group !== group && <p className="island-group">{typographic(group)}</p>}
+              <button type="button" aria-pressed={id === selected} onClick={() => choose(id === selected ? null : id)}>
+                <span>{typographic(name)}</span>
+                {time && <span className="island-time">{time}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="island-credit">{text.credit}</p>
+    </div>
+  );
+}

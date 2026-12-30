@@ -162,3 +162,11 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - On request (a section nobody else could have): the far skyline seen from the beach, computed from elevation tiles (_ref/horizon/), with the sun at Sainte-Anne time and the section turning dark at night.
 - Checked against outside references: sun position and sunrise/sunset against the astral library (lib/__tests__/sun.test.ts); the summit comes out at 1,447 m in the tiles for an official 1,467 m.
 - Not proven: the overlay on the owner's photo was inconclusive (cloud on the summit, unknown lens). Someone on the beach with a compass should confirm the outline.
+
+## The island map (2026-12-30)
+- On request: a 3D relief map of Guadeloupe is the heart of "Depuis votre porte". It replaces the indented list and the horizon section (the owner did not recognise the horizon).
+- Data in _ref/carte/: relief (Terrarium tiles, summit 90 m from the official Soufrière, 1,450 m for 1,467), imagery (Sentinel-2 composite of 184 passes, 20 m per pixel), places and routes (OpenStreetMap through Overture). _ref/carte/scripts/site.py writes public/map/ and content/map.ts.
+- Retouched in the picture: the open sea is one flat colour, and the cloud-capped summit area of La Soufrière is filled in from its surroundings.
+- Cards show only the owner's words and the road length measured on the route. The web facts gathered (_ref/carte/lieux.json, faits-verifies.json) could not be checked at their source from this session: none is displayed.
+- The four Basse-Terre places show no duration: sources give about 90 min to La Soufrière against the owner's 50 min for Basse-Terre as a whole. Open: Cascade aux Écrevisses picnic area and bathing reported closed in 2026 (unverified); exact position of the house (estimated on the town beach).
+- Not checked: frame rate on a real phone (tests ran on software rendering); route lengths against a route planner except Châteaux, Malendure and Soufrière (within 2%).

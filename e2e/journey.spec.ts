@@ -1,5 +1,4 @@
 import { test, expect, type Page } from "@playwright/test";
-import { distances } from "../content/distances";
 import { worstInkContrast } from "./contrast";
 
 const open = async (page: Page, width: number, height: number, route = "/fr") => {
@@ -11,9 +10,9 @@ const open = async (page: Page, width: number, height: number, route = "/fr") =>
 test("follows one day, from the room to the night", async ({ page }) => {
   await open(page, 1440, 900);
   const order = await page.locator("main section").evaluateAll((list) =>
-    list.map((el) => ["hero", "manifesto", "beach-cover", "sunrise", "lagoon", "horizon", "distances", "host", "reviews", "night", "beach"].find((name) => el.classList.contains(name))),
+    list.map((el) => ["hero", "manifesto", "beach-cover", "sunrise", "lagoon", "distances", "host", "reviews", "night", "beach"].find((name) => el.classList.contains(name))),
   );
-  expect(order).toEqual(["hero", "manifesto", "beach", "beach-cover", "sunrise", "lagoon", "horizon", "distances", "host", "reviews", "night"]);
+  expect(order).toEqual(["hero", "manifesto", "beach", "beach-cover", "sunrise", "lagoon", "distances", "host", "reviews", "night"]);
 });
 
 for (const [width, height] of [[1920, 1080], [1440, 900], [1024, 768]]) {
@@ -69,23 +68,6 @@ for (const [width, height] of [[1440, 900], [768, 1024], [390, 844]]) {
   });
 }
 
-test("indents each place by one percent per minute", async ({ page }) => {
-  await open(page, 1440, 900);
-  const scale = (await page.locator(".distance-scale").boundingBox())!;
-  const rows = page.locator(".distance-row");
-  await expect(rows).toHaveCount(distances.length);
-  for (const [index, { minutes }] of distances.entries()) {
-    const row = (await rows.nth(index).boundingBox())!;
-    expect(Math.abs(row.x - scale.x - (scale.width * minutes) / 100)).toBeLessThan(1);
-  }
-});
-
-test("lines the places up without indent on phones", async ({ page }) => {
-  await open(page, 390, 844);
-  const lefts = await page.locator(".distance-row").evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().left));
-  expect(new Set(lefts)).toEqual(new Set([16]));
-});
-
 test("ends on the colour of the footer, so the night runs into it", async ({ page }) => {
   await open(page, 1440, 900);
   await expect(page.locator(".night")).toHaveCSS("background-color", "rgb(11, 58, 61)");
@@ -107,43 +89,47 @@ for (const route of ["/fr", "/en", "/fr/situation"]) {
   }
 }
 
-// 2026-12-30: the sun rises at 6:33 and sets at 17:43 in Sainte-Anne (UTC-4), at azimuth 246, behind Basse-Terre.
-test("places the sun over the horizon at Sainte-Anne time", async ({ page }) => {
-  await page.clock.setFixedTime(new Date("2026-12-30T21:17:00Z"));
+test("lists every place of the map and opens its card on a click", async ({ page }) => {
   await open(page, 1440, 900);
-  const horizon = page.locator(".horizon");
-  await expect(horizon.locator(".horizon-now")).toHaveText("À Sainte-Anne, il est 17 h 17. Le soleil se couche à 17 h 43, derrière la Basse-Terre.");
-  await expect(horizon).toHaveCSS("background-color", "rgb(255, 255, 255)");
-  // Azimuth 244.2 on a view that runs from 100 to 292 degrees, just right of the volcano at 236.
-  const [view, sun, volcano] = await Promise.all(
-    [".horizon-view", ".horizon-sun", ".horizon-marks li:last-child"].map(async (selector) => (await horizon.locator(selector).boundingBox())!),
-  );
-  expect(Math.abs(sun.x + sun.width / 2 - view.x - (view.width * 144.2) / 192)).toBeLessThan(2);
-  expect(sun.x).toBeGreaterThan(volcano.x + volcano.width / 2);
+  const island = page.locator(".island");
+  await expect(island.locator(".island-list button")).toHaveText([
+    /La plage.*à votre porte/, /Le bourg.*5 min à pied/, /L’îlet du Gosier.*20 min en voiture/, /La Pointe des Châteaux.*40 min/,
+    /La Pointe de la Grande Vigie.*40 min/, "Malendure", "La cascade aux Écrevisses", "La Soufrière", "Les bains chauds",
+  ]);
+  const place = island.getByRole("button", { name: /La Pointe des Châteaux/, pressed: false });
+  await place.click();
+  await expect(island.locator(".island-card h3")).toHaveText("La Pointe des Châteaux");
+  await expect(island.locator(".island-facts")).toHaveText("40 min en voiture · 25,6 km par la route");
+  await expect(island.locator(".island-list button[aria-pressed='true']")).toHaveCount(1);
+  await island.getByRole("button", { name: "Revenir à l’île entière" }).click();
+  await expect(island.locator(".island-card")).toHaveCount(0);
 });
 
-test("turns the horizon dark once the sun is down in Sainte-Anne", async ({ page }) => {
-  await page.clock.setFixedTime(new Date("2026-12-31T02:00:00Z"));
+test("drives the map from the keyboard, and Escape comes back to the island", async ({ page }) => {
   await open(page, 1440, 900, "/en");
-  const horizon = page.locator(".horizon");
-  await expect(horizon.locator(".horizon-now")).toHaveText("In Sainte-Anne it is 10:00 pm: night has fallen. The sun rises at 6:33 am.");
-  await expect(horizon).toHaveCSS("background-color", "rgb(11, 58, 61)");
-  await expect(horizon.locator(".horizon-sun")).toHaveCount(0);
+  const island = page.locator(".island");
+  await island.getByRole("button", { name: "La Soufrière" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(island.locator(".island-card h3")).toHaveText("La Soufrière");
+  // The owner's 50 minutes are for Basse-Terre as a whole: a single place shows its road distance only.
+  await expect(island.locator(".island-facts")).toHaveText("82.9 km by road");
+  await page.keyboard.press("Escape");
+  await expect(island.locator(".island-card")).toHaveCount(0);
 });
 
-test("lets phones pan the horizon without widening the page, starting on the volcano", async ({ page }) => {
-  await open(page, 390, 844);
-  const strip = page.locator(".horizon-strip");
-  expect(await strip.evaluate((element) => element.scrollWidth)).toBe(1100);
-  const volcano = (await page.locator(".horizon-marks li:last-child").boundingBox())!;
-  expect(Math.abs(volcano.x + volcano.width / 2 - 195)).toBeLessThan(2);
-});
-
-test("keeps the horizon and its names without JavaScript", async ({ browser }) => {
+test("keeps a still picture and the whole list without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("http://localhost:3000/fr");
-  await expect(page.locator(".horizon-relief")).toBeVisible();
-  await expect(page.locator(".horizon-marks li")).toHaveText([/Marie-Galante/, /La Dominique/, /Les Saintes/, /La Soufrière/]);
+  await expect(page.locator(".island-still")).toBeVisible();
+  await expect(page.locator(".island-canvas")).toBeHidden();
+  await expect(page.locator(".island-list button")).toHaveCount(9);
   await context.close();
+});
+
+test("stacks the map above its list on phones", async ({ page }) => {
+  await open(page, 390, 844);
+  const [view, panel] = [(await page.locator(".island-view").boundingBox())!, (await page.locator(".island-panel").boundingBox())!];
+  expect(view.width).toBe(390);
+  expect(panel.y).toBeGreaterThanOrEqual(view.y + view.height);
 });

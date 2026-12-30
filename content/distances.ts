@@ -5,11 +5,14 @@ export interface Distance {
   mode: "door" | "walk" | "drive";
   place: LocalizedText;
   text: LocalizedText;
+  // The points of content/map.ts this line leads to.
+  places: string[];
 }
 
-// Drive times given and confirmed by the owner. The indent on the page follows `minutes`.
+// Drive times given and confirmed by the owner. The map of the home page lists them in this order.
 export const distances: Distance[] = [
   {
+    places: ["plage"],
     minutes: 0,
     mode: "door",
     place: { fr: "La plage", en: "The beach" },
@@ -19,6 +22,7 @@ export const distances: Distance[] = [
     },
   },
   {
+    places: ["bourg"],
     minutes: 5,
     mode: "walk",
     place: { fr: "Le bourg", en: "The town" },
@@ -28,6 +32,7 @@ export const distances: Distance[] = [
     },
   },
   {
+    places: ["gosier"],
     minutes: 20,
     mode: "drive",
     place: { fr: "L'îlet du Gosier", en: "Îlet du Gosier" },
@@ -37,6 +42,7 @@ export const distances: Distance[] = [
     },
   },
   {
+    places: ["pointe_chateaux"],
     minutes: 40,
     mode: "drive",
     place: { fr: "La Pointe des Châteaux", en: "Pointe des Châteaux" },
@@ -46,6 +52,7 @@ export const distances: Distance[] = [
     },
   },
   {
+    places: ["grande_vigie"],
     minutes: 40,
     mode: "drive",
     place: { fr: "La Pointe de la Grande Vigie", en: "Pointe de la Grande Vigie" },
@@ -55,6 +62,7 @@ export const distances: Distance[] = [
     },
   },
   {
+    places: ["malendure", "ecrevisses", "soufriere", "bains_jaunes"],
     minutes: 50,
     mode: "drive",
     place: { fr: "La Basse-Terre", en: "Basse-Terre" },

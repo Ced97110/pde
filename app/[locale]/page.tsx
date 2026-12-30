@@ -7,8 +7,7 @@ import { reviews } from "@/content/reviews";
 import { policies } from "@/content/pricing";
 import { HeroIntro } from "@/components/HeroIntro";
 import { BeachParallax } from "@/components/BeachParallax";
-import { Horizon } from "@/components/Horizon";
-import { DistanceScale } from "@/components/DistanceScale";
+import { IslandMap } from "@/components/IslandMap";
 import { Manifesto } from "@/components/Manifesto";
 import { ReviewCard } from "@/components/ReviewCard";
 import { RollingLabel } from "@/components/RollingLabel";
@@ -112,8 +111,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      <Horizon locale={locale} text={dict.horizon} />
-
       <section className="distances pt-20 sm:pt-28">
         <Image
           src="/images/aube/chaussures.jpg"
@@ -127,10 +124,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <h2 data-reveal className="section-title text-persienne">
             {dict.distances.title}
           </h2>
-          <div className="mt-12">
-            <DistanceScale locale={locale} dict={dict} />
-          </div>
         </div>
+        <IslandMap locale={locale} text={dict.map} labels={dict.distances} />
       </section>
 
       <section className="host grid min-h-svh gap-10 px-[var(--page-margin)] py-20 sm:py-28 lg:grid-cols-2 lg:gap-x-3">

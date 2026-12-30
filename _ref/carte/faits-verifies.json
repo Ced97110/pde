@@ -1,0 +1,668 @@
+{
+ "resume": {
+  "total": 39,
+  "confirmes": 0,
+  "corriges": 0,
+  "non_confirmes": 39,
+  "raison": "Aucune page n'a pu être ouverte : WebFetch a échoué (ENOTFOUND, réseau de la session) et le message d'erreur demandait de ne plus essayer d'autres sites. « non_confirme » veut dire non vérifié, pas faux. Seule la recherche web (résumés) fonctionnait.",
+  "pages_essayees_en_echec": [
+   "https://www.guadeloupe-parcnational.fr/fr/actualites/travaux-sur-les-sites-emblematiques-du-parc-national",
+   "https://www.guadeloupe-parcnational.fr/fr/actualites/cascade-aux-ecrevisses-une-nouvelle-phase-de-travaux-pour-un-sentier-plus-sur-et",
+   "https://helloguadeloupe.fr/que-faire/randonnees/randonnee-de-la-soufriere/",
+   "https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/2506/la-soufriere.pdf",
+   "https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/2752/cascade-aux-ecrevisses.pdf"
+  ],
+  "pages_non_essayees": [
+   "https://mapstr.com/place/RL9eaR3DGcg",
+   "https://en.wikivoyage.org/wiki/Sainte-Anne_(Guadeloupe)",
+   "https://en.wikipedia.org/wiki/Sainte-Anne,_Guadeloupe",
+   "https://www.ville-sainteanne.fr/IMG/pdf/abc_sa.pdf",
+   "https://mapstr.com/place/G0jcLZKcDvg",
+   "https://www.bouger-voyager.com/sainte-anne-guadeloupe-faire-voir/",
+   "https://www.pss-archi.eu/immeubles/FR-97113-45018.html",
+   "https://www.wikipedia.org/wiki/List_of_lighthouses_in_Guadeloupe",
+   "https://www.ibiblio.org/lighthouse/glp.htm",
+   "https://www.lonelyplanet.fr/poi/ilet-du-gosier",
+   "https://lesdeuxpiedsdehors.com/ilet-du-gosier-guadeloupe/",
+   "https://sailingclick.com/marina/marina-saint-francois",
+   "https://www.lonelyplanet.com/points-of-interest/marina-de-st-francois/1395710",
+   "https://www.guadeloupe.developpement-durable.gouv.fr/IMG/pdf/guadeloupe_navettes_maritimes_rapport_ph1_vdef_19.07.2021_-1.pdf",
+   "https://ca.directferries.com/saint_francois_ferry.htm",
+   "https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/9097/sentier-de-la-pointe-des-chateaux.pdf",
+   "https://rci.fm/guadeloupe/infos/Societe/TRANCHES-DHISTOIRES-une-croix-la-pointe-des-chateaux",
+   "https://www.visorando.com/de/wanderung-la-pointe-des-chateaux/",
+   "https://lesilesdeguadeloupe.com/tourism/en-us/nature/pointe-des-chateaux",
+   "https://worldatlas.com/articles/pointe-des-chateaux-guadeloupe-unique-places-around-the-world.html",
+   "https://en.wikipedia.org/wiki/Pointe_de_la_Grande_Vigie",
+   "https://www.routard.com/fr/guide/ameriques/guadeloupe/grande-terre/pointe-de-la-grande-vigie",
+   "https://www.komoot.com/highlight/3951016",
+   "https://www.routard.com/fr/guide/ameriques/guadeloupe/basse-terre/ilets-pigeon",
+   "https://www.bouger-voyager.com/reserve-cousteau-trois-facons-decouvrir-lagon-guadeloupe/",
+   "https://www.tropicalement-votre.com/articles/nagez-avec-les-tortues-en-guadeloupe-8140.php",
+   "https://mapstr.com/place/JUumjdqzBdg",
+   "https://www.guadeloupe-parcnational.fr/sites/guadeloupe-parcnational.fr/files/atoms/files/depliant_ilets-pigeon_6_volets_png.pdf",
+   "https://mapstr.com/place/PDLwQnAAU6g",
+   "https://helloguadeloupe.fr/petit-bourg/",
+   "https://rci.fm/guadeloupe/infos/Societe/TRANCHES-DHISTOIRES-leruption-volcanique-de-1976",
+   "https://volcano.si.edu/volcano.cfm?vn=360060",
+   "https://fr.guadeloupe-tourisme.com/649/bains-jaunes-saintclaude/",
+   "https://fr.wikipedia.org/wiki/Source_thermale_de_Guadeloupe",
+   "https://guadeloupe.ars.sante.fr/media/146468/download?inline=",
+   "https://en.wikipedia.org/wiki/Geography_of_Guadeloupe",
+   "https://www.guadeloupe-parcnational.fr/sites/guadeloupe-parcnational.fr/files/atoms/files/livret_presentation_du_png_fr.pdf",
+   "https://en.wikipedia.org/wiki/Guadeloupe_National_Park",
+   "https://en.wikipedia.org/wiki/La_Grande_Soufri%C3%A8re",
+   "https://en.wikipedia.org/wiki/Marie-Galante",
+   "https://wikiwand.com/en/Îles_des_Saintes"
+  ],
+  "hotes_a_autoriser": [
+   "ca.directferries.com",
+   "en.wikipedia.org",
+   "en.wikivoyage.org",
+   "fr.guadeloupe-tourisme.com",
+   "fr.wikipedia.org",
+   "geotrek.guadeloupe-parcnational.fr",
+   "guadeloupe.ars.sante.fr",
+   "helloguadeloupe.fr",
+   "lesdeuxpiedsdehors.com",
+   "lesilesdeguadeloupe.com",
+   "mapstr.com",
+   "rci.fm",
+   "sailingclick.com",
+   "volcano.si.edu",
+   "wikiwand.com",
+   "worldatlas.com",
+   "www.bouger-voyager.com",
+   "www.guadeloupe-parcnational.fr",
+   "www.guadeloupe.developpement-durable.gouv.fr",
+   "www.ibiblio.org",
+   "www.komoot.com",
+   "www.lonelyplanet.com",
+   "www.lonelyplanet.fr",
+   "www.pss-archi.eu",
+   "www.routard.com",
+   "www.tropicalement-votre.com",
+   "www.ville-sainteanne.fr",
+   "www.visorando.com",
+   "www.wikipedia.org"
+  ]
+ },
+ "lieux": [
+  {
+   "id": "plage",
+   "faits": [
+    {
+     "fait_origine": "Plage située en plein centre du bourg, entre la plage de la Caravelle à l'ouest et celle de Bois-Jolan à l'est.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://mapstr.com/place/RL9eaR3DGcg"
+     ]
+    },
+    {
+     "fait_origine": "Eau peu profonde et calme, adaptée aux enfants ; sports nautiques et pique-nique sur place.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://en.wikivoyage.org/wiki/Sainte-Anne_(Guadeloupe)"
+     ]
+    },
+    {
+     "fait_origine": "La commune de Sainte-Anne couvre environ 80 km².",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://en.wikipedia.org/wiki/Sainte-Anne,_Guadeloupe",
+      "https://www.ville-sainteanne.fr/IMG/pdf/abc_sa.pdf"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bourg",
+   "faits": [
+    {
+     "fait_origine": "Le marché se tient le long de la plage du bourg.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://mapstr.com/place/G0jcLZKcDvg"
+     ]
+    },
+    {
+     "fait_origine": "Marché nocturne le jeudi soir (à confirmer sur place).",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://mapstr.com/place/G0jcLZKcDvg"
+     ]
+    },
+    {
+     "fait_origine": "Village artisanal d'une quinzaine de boutiques de produits locaux, à moins de cinq minutes à pied de la plage.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://www.bouger-voyager.com/sainte-anne-guadeloupe-faire-voir/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gosier",
+   "faits": [
+    {
+     "fait_origine": "Phare de 21 m ; des phares s'y succèdent depuis 1852, la structure actuelle date de 1928.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://www.pss-archi.eu/immeubles/FR-97113-45018.html",
+      "https://www.wikipedia.org/wiki/List_of_lighthouses_in_Guadeloupe"
+     ]
+    },
+    {
+     "fait_origine": "Feu actuel : deux éclats rouges toutes les 10 secondes.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://www.wikipedia.org/wiki/List_of_lighthouses_in_Guadeloupe",
+      "https://www.ibiblio.org/lighthouse/glp.htm"
+     ]
+    },
+    {
+     "fait_origine": "Environ 600 m du rivage ; traversée en barque depuis un petit embarcadère au bout de la rue Félix-Éboué (tarif et horaires à vérifier).",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://www.lonelyplanet.fr/poi/ilet-du-gosier"
+     ]
+    },
+    {
+     "fait_origine": "Accessible en kayak depuis la plage de la Datcha.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://lesdeuxpiedsdehors.com/ilet-du-gosier-guadeloupe/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "saint_francois",
+   "faits": [
+    {
+     "fait_origine": "Marina d'environ 220 places.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://sailingclick.com/marina/marina-saint-francois"
+     ]
+    },
+    {
+     "fait_origine": "Présentée comme la plus grande marina de Guadeloupe.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://www.lonelyplanet.com/points-of-interest/marina-de-st-francois/1395710"
+     ]
+    },
+    {
+     "fait_origine": "Départ de navettes pour La Désirade (environ 45 min).",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://www.guadeloupe.developpement-durable.gouv.fr/IMG/pdf/guadeloupe_navettes_maritimes_rapport_ph1_vdef_19.07.2021_-1.pdf",
+      "https://ca.directferries.com/saint_francois_ferry.htm"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pointe_chateaux",
+   "faits": [
+    {
+     "fait_origine": "Une croix domine le site depuis le Morne Pavillon depuis 1951.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/9097/sentier-de-la-pointe-des-chateaux.pdf",
+      "https://rci.fm/guadeloupe/infos/Societe/TRANCHES-DHISTOIRES-une-croix-la-pointe-des-chateaux"
+     ]
+    },
+    {
+     "fait_origine": "Croix monumentale de 10 m, 9 tonnes (date de pose discordante selon les sources).",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://www.visorando.com/de/wanderung-la-pointe-des-chateaux/"
+     ]
+    },
+    {
+     "fait_origine": "Depuis la croix : vue sur La Désirade, Petite-Terre et Marie-Galante ; par temps clair, la Basse-Terre et Les Saintes.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/9097/sentier-de-la-pointe-des-chateaux.pdf"
+     ]
+    },
+    {
+     "fait_origine": "Extrémité est de la Grande-Terre.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://lesilesdeguadeloupe.com/tourism/en-us/nature/pointe-des-chateaux",
+      "https://worldatlas.com/articles/pointe-des-chateaux-guadeloupe-unique-places-around-the-world.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "grande_vigie",
+   "faits": [
+    {
+     "fait_origine": "Point le plus au nord de la Grande-Terre, commune d'Anse-Bertrand.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://en.wikipedia.org/wiki/Pointe_de_la_Grande_Vigie",
+      "https://www.routard.com/fr/guide/ameriques/guadeloupe/grande-terre/pointe-de-la-grande-vigie"
+     ]
+    },
+    {
+     "fait_origine": "Par temps clair : Antigua à environ 70 km au nord, Montserrat à environ 80 km au nord-ouest, et La Désirade.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://en.wikipedia.org/wiki/Pointe_de_la_Grande_Vigie"
+     ]
+    },
+    {
+     "fait_origine": "Falaises calcaires d'environ 80 à 90 m (les sources diffèrent).",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://www.komoot.com/highlight/3951016"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "malendure",
+   "faits": [
+    {
+     "fait_origine": "Plage de sable noir de la commune de Bouillante, face aux îlets Pigeon, à un peu plus d'1 km.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://www.routard.com/fr/guide/ameriques/guadeloupe/basse-terre/ilets-pigeon",
+      "https://www.bouger-voyager.com/reserve-cousteau-trois-facons-decouvrir-lagon-guadeloupe/"
+     ]
+    },
+    {
+     "fait_origine": "Tortues vertes observables en palmes, masque et tuba (animaux sauvages, observation non garantie).",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://www.tropicalement-votre.com/articles/nagez-avec-les-tortues-en-guadeloupe-8140.php",
+      "https://mapstr.com/place/JUumjdqzBdg"
+     ]
+    },
+    {
+     "fait_origine": "Le nom officiel de la « Réserve Cousteau » est le cœur marin de Pigeon (Parc national).",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://www.guadeloupe-parcnational.fr/sites/guadeloupe-parcnational.fr/files/atoms/files/depliant_ilets-pigeon_6_volets_png.pdf"
+     ]
+    },
+    {
+     "fait_origine": "En 1974, le commandant Cousteau a soutenu le classement du site.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://www.guadeloupe-parcnational.fr/sites/guadeloupe-parcnational.fr/files/atoms/files/depliant_ilets-pigeon_6_volets_png.pdf"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ecrevisses",
+   "faits": [
+    {
+     "fait_origine": "Chute de 8 à 10 m qui se jette dans la rivière Corossol (8 m selon le Parc national, 10 m selon des guides).",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/2752/cascade-aux-ecrevisses.pdf",
+      "https://mapstr.com/place/PDLwQnAAU6g"
+     ]
+    },
+    {
+     "fait_origine": "Sur la route de la Traversée (D23), Petit-Bourg ; sentier d'environ 400 m aller-retour depuis le parking.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://www.guadeloupe-parcnational.fr/fr/actualites/cascade-aux-ecrevisses-une-nouvelle-phase-de-travaux-pour-un-sentier-plus-sur-et",
+      "https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/2752/cascade-aux-ecrevisses.pdf"
+     ]
+    },
+    {
+     "fait_origine": "Baignade et aire de pique-nique : statut variable (travaux, arrêté temporaire en 2026) ; consulter le panneau sur place.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://helloguadeloupe.fr/petit-bourg/",
+      "https://www.guadeloupe-parcnational.fr/fr/actualites/travaux-sur-les-sites-emblematiques-du-parc-national"
+     ],
+     "piste_non_verifiee": {
+      "avertissement": "Résumés de recherche web, pages non ouvertes. Ne vaut pas confirmation.",
+      "baignade": "Interdiction temporaire demandée par le préfet après des prélèvements ARS de juillet 2026 (contamination fécale) ; date de l'arrêté municipal citée par un seul site (12 juillet 2026) ; aucune levée trouvée. L'article « interdiction levée » de La 1ère daterait de 2023.",
+      "pique_nique": "D'après un résumé de la page travaux du Parc national : aire fermée pendant les travaux commencés le 8 septembre 2025 ; aucune date de réouverture trouvée.",
+      "urls": [
+       "https://la1ere.franceinfo.fr/guadeloupe/baignade-interdite-sur-trois-sites-a-petit-bourg-deshaies-et-sainte-anne-apres-une-contamination-fecale-1719643.html",
+       "https://www.karibinfo.com/news/guadeloupe-matiere-fecale-sur-trois-sites-de-baignade-le-prefet-thierry-devimeux-prend-des-mesures-dinterdiction/",
+       "https://www.guadeloupe-parcnational.fr/fr/actualites/travaux-sur-les-sites-emblematiques-du-parc-national"
+      ],
+      "phrase_prudente_sans_fait_fr": "Avant de vous baigner, vérifiez l'autorisation auprès de la mairie de Petit-Bourg et sur les panneaux du site.",
+      "phrase_prudente_sans_fait_en": "Before swimming, check that it is allowed with Petit-Bourg town hall and on the signs at the site."
+     }
+    }
+   ]
+  },
+  {
+   "id": "soufriere",
+   "faits": [
+    {
+     "fait_origine": "Volcan actif, 1467 m, sommet appelé La Découverte.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/2506/la-soufriere.pdf",
+      "https://helloguadeloupe.fr/que-faire/randonnees/randonnee-de-la-soufriere/"
+     ]
+    },
+    {
+     "fait_origine": "Éruption phréatique de 1976 : plus de 70 000 personnes évacuées.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://rci.fm/guadeloupe/infos/Societe/TRANCHES-DHISTOIRES-leruption-volcanique-de-1976",
+      "https://volcano.si.edu/volcano.cfm?vn=360060"
+     ]
+    },
+    {
+     "fait_origine": "Randonnée depuis les Bains Jaunes : environ 6 km aller-retour, 510 m de dénivelé, environ 4 h 30.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/2506/la-soufriere.pdf"
+     ]
+    },
+    {
+     "fait_origine": "Accès au sommet encadré par arrêté préfectoral (dernier cité : n° 2026-0013 du 22 juillet 2026) ; cratères seulement avec un guide habilité.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://helloguadeloupe.fr/que-faire/randonnees/randonnee-de-la-soufriere/"
+     ],
+     "piste_non_verifiee": {
+      "avertissement": "Résumés de recherche web, pages non ouvertes, texte de l'arrêté non trouvé. Ne vaut pas confirmation.",
+      "arrete": "Arrêté préfectoral n° 2026-0013/CAB/SIDPC du 22 juillet 2026, modifiant l'arrêté n° 2024-019/CAB-SIDPC du 10 juillet 2024 (accès réglementé au sommet). Autre numéro cité pour 2024 : 2024/010/CAB/SIDPC.",
+      "regle": "Guide de montagne obligatoire pour les cratères (depuis 2019) ; zone au sud du cratère Sud interdite à tous (2024). Les résumés divergent sur ce qui est permis sans guide près du sommet.",
+      "sentiers": "Suivi des sentiers daté du 12 octobre 2026 : nouvel éboulement entre la zone des fumerolles et La Citerne ; travaux au Chemin des Dames et au Col de l'Échelle depuis octobre 2026.",
+      "urls": [
+       "https://guadeloupe-parcnational.fr/fr/actualites/nouvel-arrete-de-reglementation-pour-acceder-au-sommet-de-la-soufriere",
+       "https://www.randoguadeloupe.gp/medias/pdf/suivi-sentiers-guadeloupe-12-10-2026.pdf",
+       "https://www.randoguadeloupe.gp/fr/information/8---Etat-des-sentiers"
+      ],
+      "phrase_prudente_sans_fait_fr": "Accès au sommet réglementé : consultez l'état des sentiers et l'arrêté en vigueur avant de partir.",
+      "phrase_prudente_sans_fait_en": "Summit access is regulated: check trail status and the current order before you set off."
+     }
+    }
+   ]
+  },
+  {
+   "id": "bains_jaunes",
+   "faits": [
+    {
+     "fait_origine": "Bassin d'eau chaude soufrée à environ 950 m d'altitude, au départ du sentier de la Soufrière.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://fr.guadeloupe-tourisme.com/649/bains-jaunes-saintclaude/",
+      "https://fr.wikipedia.org/wiki/Source_thermale_de_Guadeloupe"
+     ]
+    },
+    {
+     "fait_origine": "Température tiède, entre 26 et 33 °C selon les mesures (moyenne ARS 2020 : 31,2 °C).",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://guadeloupe.ars.sante.fr/media/146468/download?inline=",
+      "https://fr.wikipedia.org/wiki/Source_thermale_de_Guadeloupe"
+     ]
+    },
+    {
+     "fait_origine": "Risque signalé d'amibes dans les eaux chaudes : ne pas mettre la tête sous l'eau.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://guadeloupe.ars.sante.fr/media/146468/download?inline="
+     ]
+    }
+   ]
+  },
+  {
+   "id": "basse_terre",
+   "faits": [
+    {
+     "fait_origine": "Île d'environ 848 km², séparée de la Grande-Terre par un étroit bras de mer, la Rivière Salée.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://en.wikipedia.org/wiki/Geography_of_Guadeloupe"
+     ]
+    },
+    {
+     "fait_origine": "Parc national créé le 20 février 1989, environ 17 300 ha.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://www.guadeloupe-parcnational.fr/sites/guadeloupe-parcnational.fr/files/atoms/files/livret_presentation_du_png_fr.pdf",
+      "https://en.wikipedia.org/wiki/Guadeloupe_National_Park"
+     ]
+    },
+    {
+     "fait_origine": "Point culminant : la Soufrière, 1467 m.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/2506/la-soufriere.pdf",
+      "https://en.wikipedia.org/wiki/La_Grande_Soufri%C3%A8re"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "marie_galante",
+   "faits": [
+    {
+     "fait_origine": "Environ 158 km², point culminant au Morne Constant, 204 m.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://en.wikipedia.org/wiki/Marie-Galante"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "saintes",
+   "faits": [
+    {
+     "fait_origine": "Deux îles principales (Terre-de-Haut et Terre-de-Bas) à environ 12 km au sud-sud-est de la Basse-Terre.",
+     "statut": "non_confirme",
+     "texte_fr": null,
+     "texte_en": null,
+     "url_ouverte": null,
+     "extrait": null,
+     "date_de_la_source": null,
+     "sources_d_origine": [
+      "https://wikiwand.com/en/Îles_des_Saintes"
+     ]
+    }
+   ]
+  }
+ ]
+}
