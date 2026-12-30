@@ -24,7 +24,7 @@ test.describe("layout at 1440px", () => {
 
   test("centres the title, without the intro paragraph", async ({ page }) => {
     const title = page.locator("#gites h2");
-    await expect(title).toHaveText("Trois gîtes, une plage");
+    await expect(title).toHaveText("Trois appartements, une plage");
     await expect(title).toHaveCSS("text-align", "center");
     const words = await title.locator(".reveal-word").evaluateAll((spans) => spans.map((span) => span.getBoundingClientRect()));
     const middle = (words[0].left + words.at(-1)!.right) / 2;
@@ -303,7 +303,7 @@ test.describe("section title", () => {
     await page.goto("/fr");
     await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
     await expect(words(page)).toHaveCount(4);
-    await expect(page.locator("#gites h2")).toHaveText("Trois gîtes, une plage");
+    await expect(page.locator("#gites h2")).toHaveText("Trois appartements, une plage");
 
     await scrollTitle(page, 0.98);
     (await opacities(page)).forEach((opacity) => expect(opacity).toBeLessThan(0.2));

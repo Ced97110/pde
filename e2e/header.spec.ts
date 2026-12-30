@@ -34,7 +34,7 @@ test.describe("desktop", () => {
 
   test("offers exactly La plage, Nos gîtes and Contact", async ({ page }) => {
     await page.goto("/fr");
-    await expect(nav(page).locator(".roll .sr-only")).toHaveText(["La plage", "Nos gîtes", "Contact"]);
+    await expect(nav(page).locator(".roll .sr-only")).toHaveText(["La plage", "Nos appartements", "Contact"]);
     await expect(nav(page).getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/fr/contact");
   });
 
@@ -104,7 +104,7 @@ test.describe("desktop", () => {
     expect(duration).toBeGreaterThan(0.2);
     expect(await line.evaluate((element) => getComputedStyle(element).transitionTimingFunction)).toMatch(/cubic-bezier|ease/);
 
-    for (const name of ["La plage", "Nos gîtes", "Contact"]) {
+    for (const name of ["La plage", "Nos appartements", "Contact"]) {
       const label = nav(page).locator(".roll", { hasText: name });
       await label.hover();
       const target = (await label.boundingBox())!;

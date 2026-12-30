@@ -92,7 +92,7 @@ test("sets running text in the main ink colour", async ({ page }) => {
 
 test("underlines the way back to the gîtes", async ({ page }) => {
   await open(page, "/fr/gites/carambole", 1440, 900);
-  await expect(page.getByRole("link", { name: /Retour aux gîtes/ })).toHaveCSS("text-decoration-line", "underline");
+  await expect(page.getByRole("link", { name: /Retour aux appartements/ })).toHaveCSS("text-decoration-line", "underline");
 });
 
 test("lines the contact details up with the middle of the page", async ({ page }) => {

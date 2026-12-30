@@ -1,7 +1,7 @@
 export const fr = {
   nav: {
     home: "Accueil",
-    units: "Nos gîtes",
+    units: "Nos appartements",
     gallery: "Photos",
     pricing: "Tarifs",
     location: "Situation",
@@ -17,7 +17,7 @@ export const fr = {
     title: "Directement sur la plus belle plage de l'île",
     place: "Sainte-Anne, Guadeloupe",
     subtitle:
-      "Gîtes touristiques en bord de mer, sur la plage du bourg de Sainte-Anne, Guadeloupe",
+      "Appartements en bord de mer, sur la plage du bourg de Sainte-Anne, Guadeloupe",
   },
   home: {
     manifesto:
@@ -43,7 +43,7 @@ export const fr = {
     reviewsCta: "Lire tous les avis",
     introText:
       "Trois hébergements tout confort posés sur la plage de Sainte-Anne, à deux pas des commerces, restaurants, du marché et du centre-ville.",
-    unitsTitle: "Trois gîtes, une plage",
+    unitsTitle: "Trois appartements, une plage",
     creoleFlourish: "Tout moun byenvini — tout le monde est bienvenu.",
     reviewsTitle: "Ce qu'en disent nos hôtes",
   },
@@ -55,7 +55,7 @@ export const fr = {
   },
   map: {
     hint: "Choisissez un lieu : la carte suit la route depuis la maison.",
-    home: "Votre gîte",
+    home: "Votre appartement",
     atTheDoor: "à votre porte",
     byRoad: "{km} km par la route",
     straight: "{km} km à vol d’oiseau",
@@ -82,7 +82,7 @@ export const fr = {
     terraceLabel: "Terrasse",
     locationLabel: "Emplacement",
     featuresTitle: "En détail",
-    otherUnits: "Nos autres gîtes",
+    otherUnits: "Nos autres appartements",
     seaView: "Vue mer",
     noSeaView: "Vue jardin",
     wheelchair: "Accessible en fauteuil roulant",
@@ -90,7 +90,7 @@ export const fr = {
     sleepingTitle: "Couchage",
     outdoorTitle: "Extérieur",
     registration: "N° d'enregistrement",
-    backToUnits: "Retour aux gîtes",
+    backToUnits: "Retour aux appartements",
     viewPricing: "Voir les tarifs",
   },
   pricing: {
@@ -129,11 +129,11 @@ export const fr = {
   },
   contact: {
     title: "Nous contacter",
-    messageStart: "Une question sur un gîte ou vos dates ? Appelez Marie-Claude au",
+    messageStart: "Une question sur un appartement ou vos dates ? Appelez Marie-Claude au",
     messageMiddle: "ou",
     messageEmail: "écrivez-nous",
     subtitle: "Vous pouvez aussi remplir ce formulaire, nous répondons dans les meilleurs délais.",
-    giteLabel: "Gîte souhaité",
+    giteLabel: "Appartement souhaité",
     giteAny: "Pas encore décidé",
     openMap: "Ouvrir dans Maps",
     nameLabel: "Nom complet",

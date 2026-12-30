@@ -3,7 +3,7 @@ import type { Dictionary } from "./types";
 export const en: Dictionary = {
   nav: {
     home: "Home",
-    units: "Our gîtes",
+    units: "Our apartments",
     gallery: "Photos",
     pricing: "Pricing",
     location: "Location",
@@ -45,7 +45,7 @@ export const en: Dictionary = {
     reviewsCta: "Read all the reviews",
     introText:
       "Three fully-equipped apartments right on the beach in Sainte-Anne, steps from shops, restaurants, the market and the town centre.",
-    unitsTitle: "Three gîtes, one beach",
+    unitsTitle: "Three apartments, one beach",
     creoleFlourish: "Tout moun byenvini — everyone is welcome.",
     reviewsTitle: "What our guests say",
   },
@@ -57,7 +57,7 @@ export const en: Dictionary = {
   },
   map: {
     hint: "Choose a place: the map follows the road from the house.",
-    home: "Your gîte",
+    home: "Your apartment",
     atTheDoor: "at your door",
     byRoad: "{km} km by road",
     straight: "{km} km as the crow flies",
@@ -84,7 +84,7 @@ export const en: Dictionary = {
     terraceLabel: "Terrace",
     locationLabel: "Position",
     featuresTitle: "The details",
-    otherUnits: "Our other gîtes",
+    otherUnits: "Our other apartments",
     seaView: "Sea view",
     noSeaView: "Garden view",
     wheelchair: "Wheelchair accessible",
@@ -92,7 +92,7 @@ export const en: Dictionary = {
     sleepingTitle: "Sleeping arrangements",
     outdoorTitle: "Outdoor space",
     registration: "Registration no.",
-    backToUnits: "Back to all gîtes",
+    backToUnits: "Back to all apartments",
     viewPricing: "See pricing",
   },
   pricing: {
@@ -131,11 +131,11 @@ export const en: Dictionary = {
   },
   contact: {
     title: "Get in touch",
-    messageStart: "A question about a gîte or your dates? Call Marie-Claude on",
+    messageStart: "A question about an apartment or your dates? Call Marie-Claude on",
     messageMiddle: "or",
     messageEmail: "write to us",
     subtitle: "You can also fill in this form, we reply as soon as possible.",
-    giteLabel: "Which gîte?",
+    giteLabel: "Which apartment?",
     giteAny: "Not decided yet",
     openMap: "Open in Maps",
     nameLabel: "Full name",

@@ -4,7 +4,7 @@ export const business = {
   name: "Les Eaux Bleues",
   alternateName: "Résidence Les Eaux Bleues",
   tagline: {
-    fr: "Gîtes touristiques en bord de mer à Sainte-Anne, Guadeloupe",
+    fr: "Appartements en bord de mer à Sainte-Anne, Guadeloupe",
     en: "Seaside holiday rentals in Sainte-Anne, Guadeloupe",
   },
   address: {
