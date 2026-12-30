@@ -856,32 +856,77 @@ body:has(.mobile-booking-bar) footer {
   }
 }
 
-/* On a phone the card must leave the island in sight: the photograph stands beside the words, not above them. */
+/* On a phone the photograph leads: the name is written on it, and the words below stay short so the island remains in sight. */
 @media (max-width: 767px) {
   .island-card {
     display: grid;
-    grid-template-columns: 5.5rem 1fr;
+    grid-template-columns: auto 1fr;
     width: calc(100% - 2 * var(--page-margin));
     margin-bottom: 0.5rem;
-  }
-
-  .island-photo {
-    height: 100%;
-    aspect-ratio: auto;
+    padding-bottom: 0.625rem;
   }
 
   .island-words {
-    padding: 0.5rem 0.75rem 0.625rem;
+    display: contents;
+  }
+
+  .island-photo,
+  .island-words > * {
+    grid-column: 1 / -1;
+  }
+
+  .island-photo {
+    grid-row: 1;
+    aspect-ratio: 2 / 1;
+  }
+
+  .island-words > * {
+    margin-inline: 0.75rem;
   }
 
   .island-words .island-name {
+    grid-row: 1;
+    align-self: end;
+    justify-self: start;
+    margin: 0;
+    padding: 0.25rem 0.75rem;
     font-size: 1rem;
+    background: rgb(6 42 44 / 0.86);
   }
 
-  .island-words .island-page,
+  .island-words .island-name + p {
+    margin-top: 0.5rem;
+  }
+
+  /* The time is already written under the name in the strip below. */
+  .island-words .island-facts {
+    display: none;
+  }
+
+  .island-words .island-page {
+    justify-self: start;
+    margin-top: 0.375rem;
+  }
+
+  /* The way back is a cross on the photograph; its words stay for screen readers. */
   .island-words .island-back {
-    display: inline-block;
-    margin-right: 1rem;
+    grid-row: 1;
+    align-self: start;
+    justify-self: end;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0;
+    overflow: hidden;
+    font-size: 0;
+    text-decoration: none;
+    background: rgb(6 42 44 / 0.86);
+  }
+
+  .island-words .island-back::before {
+    content: "×";
+    font-size: 1.5rem;
+    font-weight: 300;
+    line-height: 2.75rem;
   }
 }
 
