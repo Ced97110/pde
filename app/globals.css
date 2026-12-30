@@ -1066,3 +1066,22 @@ body:has(.mobile-booking-bar) footer {
     transition: none;
   }
 }
+
+/* The straight distance, written on glass at the top of its arc. */
+.island-arc {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: -2.25rem 0 0 -3.5rem;
+  padding: 2px 8px;
+  border: 1px solid rgb(143 234 255 / 0.6);
+  border-radius: 6px;
+  background: rgb(6 42 44 / 0.4);
+  backdrop-filter: blur(10px) saturate(1.5);
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  visibility: hidden;
+}

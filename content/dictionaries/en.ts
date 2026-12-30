@@ -60,6 +60,7 @@ export const en: Dictionary = {
     home: "Your gîte",
     atTheDoor: "at your door",
     byRoad: "{km} km by road",
+    straight: "{km} km as the crow flies",
     back: "Back to the whole island",
     page: "See the Guadeloupe Islands page",
     pageInEnglish: "See the Guadeloupe Islands page",

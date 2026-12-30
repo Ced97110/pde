@@ -10,6 +10,8 @@ Lire d'abord `_ref/STATUS.md` (journal des problèmes, causes et solutions) et `
 - La plongée (vue rapprochée) a été supprimée à la demande du propriétaire.
 - Passe « photoréaliste » (30/12) : relief, lumière, ombres portées et fonds marins viennent de l'IGN RGE ALTI ; vue à 45° sur ordinateur. Détail, limites et ce qui n'est pas fait (bâtiments en volume) : dernière section de `_ref/STATUS.md`.
 
+- Essai « crépuscule » en place (routes dorées, lumières qui roulent, arcs de distance au survol, épingles blanches). La version de jour à routes bleues est le commit 4200547. Le propriétaire doit dire laquelle il garde.
+
 ## Ce qui reste à faire
 1. Photos : 3 fiches gardent une vue aérienne provisoire — bourg, ecrevisses, soufriere. Le propriétaire doit envoyer l'image dans la conversation (liens dans `_ref/carte/photos.md`). Installer en 960x640 dans `public/map/photos/<id>.jpg`, corriger le texte `alt` dans `content/placeCards.ts`.
 2. Liens Îles de Guadeloupe : 7 adresses jamais ouvertes (trouvées par moteur de recherche), 6 en anglais ; aucune pour gosier et malendure. Le propriétaire doit dire si elles s'ouvrent ; lui demander les adresses françaises.

@@ -194,3 +194,11 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Phones still use the Terrarium relief (relief.bin, 180 m) with the IGN light and coast.
 - Not checked: speed on a real phone or GPU (terrain-4096.jpg is 2.2 MB and one more texture is sampled); tests ran on software rendering.
 
+## Roads, pins and the dusk trial (2026-12-30)
+- Blue version (commit 4200547, kept so it can be brought back): blue road lines with a dropped shadow, white pins (inline SVG, components/IslandMap.tsx `Pin`) and frosted-glass name tags. The road lines already follow the real roads (OpenStreetMap through Overture, simplified to 30 m).
+- Dusk trial, on request, on top of it: sun due west 10 degrees up (fixed, no longer the 8 o'clock sun of the day), shade-dusk.jpg for the cast shadows, darker sea, pale built ground glowing warm, golden road lines with a halo and short lights travelling along them, and a thin dashed arc from the house to each place. Pointing at a pin or at a name of the strip brightens its arc and writes the straight distance at its top ("42 km à vol d'oiseau", computed on the sphere). Arcs are hidden once a place is chosen: the flight looks along the arc and it crossed the screen as a vertical line.
+- The town lights are guessed from the colour of the aerial photograph (pale, grey, low ground): beaches and bare rock near the sea glow too. Not real lighting data.
+- Problem met: see-through lines showed a dot at every joint and added up on shared roads. Cause: each segment of a wide line is blended on its own. Fix: stencil, each pixel of a line drawn once (`once` in scene.ts; the renderer now asks for a stencil buffer).
+- Problem met: with the traffic moving the map redraws all the time; under software rendering a second page starved and a capture script timed out. Fix: 30 pictures a second when only the traffic moves, nothing when the map is off screen or under reduced motion. Still to measure on a real phone: battery and heat.
+- Design rules: no CSS gradient and no pill-shaped button are allowed (e2e/design-system.spec.ts), so the pin's volume is an SVG gradient inside the button and the glass tags are spans.
+

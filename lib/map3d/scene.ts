@@ -3,7 +3,6 @@ import { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { HOME, MAP_BOUNDS, MAP_GRID, mapPlaces } from "@/content/map";
-import { GUADELOUPE_OFFSET_HOURS, sunPosition } from "@/lib/sun";
 
 // One unit is one kilometre: x runs east, z runs south, y is the altitude.
 const WIDTH = (MAP_BOUNDS.east - MAP_BOUNDS.west) * 106.8;
@@ -14,11 +13,15 @@ export const EXAGGERATION = 2;
 const FINE_GRID = 1024;
 // The colour of the open sea in the aerial pictures, and of the far haze.
 const PICTURE_SEA = "#0e344a";
-const HAZE = "#9fc3da";
+const HAZE = "#b58a86";
 // The bottom of the map is covered by the strip of places and a small card.
 const COVERED = 130;
 const ROUTE_LIFT = 0.12;
-const ROUTE_BLUE = "#2f86ff";
+// Roads at dusk: the gold of headlights, a paler gold for the lights that travel, and the pale blue of the distance arcs.
+const ROAD_GOLD = "#ff9d2e";
+const TRAFFIC_GOLD = "#ffe2a0";
+const ARC_BLUE = "#8feaff";
+const ARC_ID = "arc";
 const HOME_ID = "home";
 
 export interface MarkerPosition {
@@ -29,6 +32,8 @@ export interface MarkerPosition {
 
 export interface MapScene {
   select(id: string | null, isInstant: boolean): void;
+  // Brings out the distance arc of a place while the whole island is in view.
+  point(id: string | null): void;
   dispose(): void;
 }
 
@@ -114,8 +119,8 @@ const FRAGMENT = /* glsl */ `
     // of the open sea. The floor is patchy, as sand, seagrass and reef are.
     float patches = noise(p * 0.32 + 3.0).x * 0.65 + noise(p * 1.1).x * 0.35;
     float floorSeen = exp(-depth / 5.5) * mix(0.55, 1.0, smoothstep(0.25, 0.75, patches));
-    vec3 colour = mix(vec3(0.004, 0.062, 0.145), vec3(0.008, 0.13, 0.21), exp(-depth / 22.0));
-    colour = mix(colour, vec3(0.03, 0.3, 0.29), floorSeen);
+    vec3 colour = mix(vec3(0.004, 0.03, 0.075), vec3(0.008, 0.065, 0.11), exp(-depth / 22.0));
+    colour = mix(colour, vec3(0.02, 0.15, 0.16), floorSeen);
     colour *= 0.88 + 0.24 * wind;
     // Reefs and sand seen in the aerial pictures. Where the picture is plain sea, this adds nothing.
     vec3 seen = clamp(photo - uPictureSea, vec3(-0.02), vec3(0.16));
@@ -125,10 +130,10 @@ const FRAGMENT = /* glsl */ `
     float fresnel = 0.02 + 0.98 * pow(1.0 - clamp(dot(normal, view), 0.0, 1.0), 5.0);
     colour = mix(colour, uHaze, fresnel * 0.85);
     float glint = max(dot(normal, normalize(uSun + view)), 0.0);
-    colour += vec3(1.0, 0.86, 0.62) * (pow(glint, 260.0) * 0.45 + pow(glint, 40.0) * 0.012);
+    colour += vec3(1.0, 0.6, 0.3) * (pow(glint, 180.0) * 0.6 + pow(glint, 24.0) * 0.05);
     // A broken white line where the sea meets the shore, only where it is wide enough to be seen.
     float foam = (1.0 - smoothstep(0.012, 0.04, offshore)) * smoothstep(0.35, 0.8, noise(p * 3.0).x);
-    return mix(colour, vec3(0.55, 0.68, 0.68), foam * 0.45);
+    return mix(colour, vec3(0.42, 0.4, 0.42), foam * 0.4);
   }
 
   void main() {
@@ -166,14 +171,19 @@ const FRAGMENT = /* glsl */ `
       float plant = smoothstep(-0.08, 0.12, (photo.g - photo.b) / max(photo.g, 0.001)) * (1.0 - smoothstep(0.16, 0.4, light));
       albedo *= mix(vec3(1.04, 1.02, 0.98), vec3(0.86, 1.3, 0.72), plant);
       albedo = pow(albedo, vec3(0.9)) * (1.04 - 0.18 * smoothstep(0.18, 0.55, light));
-      // Low morning sun, light from the whole sky, less of it at the bottom of the valleys.
+      // The last sun, low in the west, and the blue light of the whole sky; less of it at the bottom of the valleys.
       float open = ground.b;
       // In the shadow of a mountain where the ground towards the sun stands higher than the sun itself.
       float sunTangent = uSun.y / length(uSun.xz);
       float lit = smoothstep(-0.05, 0.07, sunTangent - texture2D(uShade, place).r * 1.2);
-      vec3 sunlight = vec3(1.0, 0.87, 0.66) * 2.1 * max(dot(normal, uSun), 0.0) * mix(0.55, 1.0, open) * mix(0.25, 1.0, lit);
-      vec3 skylight = mix(vec3(0.24, 0.29, 0.22), vec3(0.56, 0.68, 0.8), normal.y * 0.5 + 0.5) * mix(0.4, 1.0, open);
-      colour = mix(colour, albedo * (sunlight + skylight), land);
+      vec3 sunlight = vec3(1.0, 0.56, 0.26) * 3.4 * max(dot(normal, uSun), 0.0) * mix(0.55, 1.0, open) * mix(0.1, 1.0, lit);
+      vec3 skylight = mix(vec3(0.1, 0.1, 0.13), vec3(0.22, 0.26, 0.4), normal.y * 0.5 + 0.5) * mix(0.4, 1.0, open);
+      vec3 lighted = albedo * (sunlight + skylight);
+      // Towns and villages switch their lights on: pale, built ground near the sea level glows warm.
+      float spread = max(photo.r, max(photo.g, photo.b)) - min(photo.r, min(photo.g, photo.b));
+      float built = smoothstep(0.33, 0.55, light) * (1.0 - smoothstep(0.1, 0.24, spread)) * (1.0 - smoothstep(0.35, 0.7, vWorld.y));
+      lighted += vec3(1.0, 0.68, 0.32) * built * (0.5 + 0.5 * noise(vWorld.xz * 24.0).x) * 1.7;
+      colour = mix(colour, lighted, land);
     }
 
     // Air between the eye and the land: far things turn paler and bluer.
@@ -191,7 +201,7 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
   const isSmall = window.innerWidth < 768;
   const canHoldLarge = renderer.capabilities.maxTextureSize >= 4096;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.1;
 
   const loader = new THREE.TextureLoader();
   const prepare = (loaded: THREE.Texture) => {
@@ -223,7 +233,7 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
     loader.loadAsync("/map/satellite-2048.jpg").then(prepare),
     data(isSmall || !canHoldLarge ? "/map/terrain.jpg" : "/map/terrain-4096.jpg"),
     data("/map/coast.png"),
-    data("/map/shade.jpg"),
+    data("/map/shade-dusk.jpg"),
   ]);
   const relief = new Uint16Array(reliefBuffer);
   const grid = relief.length === FINE_GRID * FINE_GRID ? FINE_GRID : MAP_GRID;
@@ -371,12 +381,8 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
   sea.position.y = -0.02;
   scene.add(sea);
 
-  // The sun of Sainte-Anne at 8 in the morning, today.
-  const today = new Date();
-  const morning = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate(), 8 - GUADELOUPE_OFFSET_HOURS));
-  const sun = sunPosition(morning, HOME);
-  // Never lower than 24 degrees, so that the slopes facing away from it keep some detail.
-  const [azimuth, elevation] = [THREE.MathUtils.degToRad(sun.azimuth), THREE.MathUtils.degToRad(Math.max(sun.elevation, 24))];
+  // Dusk: the sun is about to set, due west, 10 degrees above the sea.
+  const [azimuth, elevation] = [THREE.MathUtils.degToRad(270), THREE.MathUtils.degToRad(10)];
   shared.uSun.value.set(Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation), -Math.cos(azimuth) * Math.cos(elevation));
 
   // The roads, laid on the land every 150 m or so.
@@ -389,7 +395,7 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
     material.stencilZPass = THREE.ReplaceStencilOp;
     return material;
   };
-  const routes = new Map<string, { line: Line2; shadow: Line2; path: THREE.Vector3[]; lengths: number[] }>();
+  const routes = new Map<string, { line: Line2; glow: Line2; traffic: Line2; arc: Line2 | null; apex: THREE.Vector3; path: THREE.Vector3[]; lengths: number[] }>();
   for (const place of mapPlaces) {
     const stops = place.route.length > 1 ? place.route : ([[HOME.latitude, HOME.longitude], [place.latitude, place.longitude]] as [number, number][]);
     const path: THREE.Vector3[] = [];
@@ -405,14 +411,48 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
     const lengths = [0];
     for (let index = 1; index < path.length; index++) lengths.push(lengths[index - 1] + path[index].distanceTo(path[index - 1]));
     const geometry = new LineGeometry().setPositions(path.flatMap(({ x, y, z }) => [x, y, z]));
-    const material = once(new LineMaterial({ color: ROUTE_BLUE, linewidth: 2, transparent: true, opacity: 0.7, depthTest: false, resolution, toneMapped: false }), 1);
-    const line = new Line2(geometry, material);
+    const light = (color: string, linewidth: number, opacity: number) =>
+      new LineMaterial({ color, linewidth, transparent: true, opacity, depthTest: false, resolution, toneMapped: false, blending: THREE.AdditiveBlending });
+    const line = new Line2(geometry, once(light(ROAD_GOLD, 1.75, 0.8), 1));
     line.renderOrder = 2;
-    // A wider, darker line a little to the south-east: the shadow the road line drops on the ground.
-    const shadow = new Line2(geometry, once(new LineMaterial({ color: "#04181f", linewidth: 4, transparent: true, opacity: 0.2, depthTest: false, resolution, toneMapped: false }), 4));
-    shadow.renderOrder = 1.5;
-    scene.add(shadow, line);
-    routes.set(place.id, { line, shadow, path, lengths });
+    // A wide, faint halo around the road, as lit roads have from far away.
+    const glow = new Line2(geometry, once(light(ROAD_GOLD, 7, 0.16), 4));
+    glow.renderOrder = 1.5;
+    // Lights that travel along the road: short bright strokes, far apart, sliding towards the place.
+    const moving = light(TRAFFIC_GOLD, 2.25, 0.9);
+    moving.dashed = true;
+    moving.dashSize = 0.7;
+    moving.gapSize = 3.3;
+    moving.dashOffset = -routes.size * 1.3;
+    const traffic = new Line2(geometry, moving);
+    traffic.computeLineDistances();
+    traffic.renderOrder = 3.5;
+    scene.add(glow, line, traffic);
+
+    // The straight distance from the house, drawn as a thin arc that rises above the land.
+    const [from, to] = [path[0], path[path.length - 1]];
+    const span = Math.hypot(to.x - from.x, to.z - from.z);
+    const apex = from.clone().lerp(to, 0.5);
+    let arc: Line2 | null = null;
+    if (span > 3) {
+      const rise = THREE.MathUtils.clamp(span * 0.2, 1.5, 9);
+      const points: number[] = [];
+      for (let piece = 0; piece <= 64; piece++) {
+        const share = piece / 64;
+        const at = from.clone().lerp(to, share);
+        points.push(at.x, at.y + rise * 4 * share * (1 - share), at.z);
+      }
+      apex.y += rise;
+      const thin = new LineMaterial({ color: ARC_BLUE, linewidth: 1, transparent: true, opacity: 0.3, depthWrite: false, resolution, toneMapped: false, blending: THREE.AdditiveBlending });
+      thin.dashed = true;
+      thin.dashSize = span / 90;
+      thin.gapSize = span / 180;
+      arc = new Line2(new LineGeometry().setPositions(points), thin);
+      arc.computeLineDistances();
+      arc.renderOrder = 4;
+      scene.add(arc);
+    }
+    routes.set(place.id, { line, glow, traffic, arc, apex, path, lengths });
   }
 
   const anchors = new Map<string, THREE.Vector3>([[HOME_ID, point(HOME.latitude, HOME.longitude, ROUTE_LIFT)]]);
@@ -468,6 +508,8 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
   let frame = 0;
   let previous = 0;
   let isDisposed = false;
+  let isLive = false;
+  let isSettled = false;
 
   const resize = () => {
     const { clientWidth, clientHeight } = canvas;
@@ -511,14 +553,14 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
     // The haze starts around what is looked at, whether it is near or far.
     const reach = camera.position.distanceTo(target);
     shared.uAir.value.set(reach * 0.9 + 6, reach + 90);
-    // The shadow of the road lines stays about two pixels away, near or far.
-    for (const { shadow } of routes.values()) shadow.position.set(reach * 0.0007, 0, reach * 0.0012);
     renderer.render(scene, camera);
   };
 
   const tick = (time: number) => {
     frame = 0;
     if (isDisposed) return;
+    // With nothing but the traffic moving, 30 pictures a second are enough.
+    if (isLive && isSettled && time - previous < 30) return request();
     const elapsed = Math.min((time - previous) / 1000, 0.05);
     previous = time;
     let isMoving = false;
@@ -549,9 +591,12 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
     target.lerp(wantedTarget, ease);
     camera.position.lerp(wantedPosition, ease);
     camera.lookAt(target);
+    // The lights travel at the same pace on every road, seen from near or far.
+    if (isLive) for (const { traffic } of routes.values()) traffic.material.dashOffset -= elapsed * 1.6;
     draw();
     project();
-    if (isMoving || camera.position.distanceTo(wantedPosition) > 0.02 || target.distanceTo(wantedTarget) > 0.02) request();
+    isSettled = !isMoving && camera.position.distanceTo(wantedPosition) <= 0.02 && target.distanceTo(wantedTarget) <= 0.02;
+    if (isLive || !isSettled) request();
   };
   const request = () => {
     if (!frame && !isDisposed) frame = requestAnimationFrame(tick);
@@ -577,6 +622,14 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
   canvas.addEventListener("pointercancel", onPointerUp);
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
+  // The traffic moves only while the map is on screen, and not at all for people who asked for less motion.
+  const stillness = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const watcher = new IntersectionObserver(([entry]) => {
+    isLive = entry.isIntersecting && !stillness.matches;
+    previous = performance.now();
+    request();
+  });
+  watcher.observe(canvas);
 
   resize();
   overview();
@@ -605,18 +658,23 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
     select(id, isInstant) {
       if (id) sharpen(id);
       selected = id && routes.has(id) ? id : null;
+      anchors.delete(ARC_ID);
       yaw = 0;
-      for (const [routeId, { line, shadow, path }] of routes) {
+      for (const [routeId, { line, glow, traffic, arc, path }] of routes) {
         const isSelected = routeId === selected;
-        line.material.linewidth = isSelected ? 4.5 : 2;
-        line.material.opacity = isSelected ? 1 : selected ? 0.25 : 0.7;
+        line.material.linewidth = isSelected ? 3.5 : 1.75;
+        line.material.opacity = isSelected ? 1 : selected ? 0.25 : 0.8;
         line.renderOrder = isSelected ? 3 : 2;
         // The chosen road is drawn over the others, on its own count.
         once(line.material, isSelected ? 2 : 1);
-        once(shadow.material, isSelected ? 8 : 4);
-        shadow.material.linewidth = isSelected ? 8 : 4;
-        shadow.material.opacity = isSelected ? 0.32 : selected ? 0.08 : 0.2;
-        shadow.renderOrder = isSelected ? 2.5 : 1.5;
+        once(glow.material, isSelected ? 8 : 4);
+        glow.material.linewidth = isSelected ? 14 : 7;
+        glow.material.opacity = isSelected ? 0.3 : selected ? 0.05 : 0.16;
+        glow.renderOrder = isSelected ? 2.5 : 1.5;
+        traffic.material.opacity = isSelected ? 1 : selected ? 0.2 : 0.9;
+        traffic.material.linewidth = isSelected ? 3.5 : 2.25;
+        // The arcs belong to the view of the whole island: along a road the eye stands under them.
+        if (arc) arc.visible = !selected;
         line.geometry.instanceCount = path.length - 1;
       }
       if (selected) {
@@ -630,10 +688,23 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
       previous = performance.now();
       request();
     },
+    point(id) {
+      anchors.delete(ARC_ID);
+      for (const [routeId, { arc, apex }] of routes) {
+        if (!arc) continue;
+        const isPointed = routeId === id && !selected;
+        arc.material.opacity = isPointed ? 0.95 : 0.3;
+        arc.material.linewidth = isPointed ? 1.75 : 1;
+        // The distance is written at the top of the arc.
+        if (isPointed) anchors.set(ARC_ID, apex);
+      }
+      request();
+    },
     dispose() {
       isDisposed = true;
       cancelAnimationFrame(frame);
       observer.disconnect();
+      watcher.disconnect();
       canvas.removeEventListener("pointerdown", onPointerDown);
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerup", onPointerUp);

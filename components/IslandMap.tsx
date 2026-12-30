@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Dictionary, Locale } from "@/content/dictionaries";
 import { distances } from "@/content/distances";
-import { mapPlaces } from "@/content/map";
+import { HOME, mapPlaces } from "@/content/map";
 import { placeCards } from "@/content/placeCards";
 import type { MapScene } from "@/lib/map3d/scene";
 import { typographic } from "@/lib/typography";
@@ -19,6 +19,7 @@ const HOME_ID = "home";
 // The 3D map is the menu of the places the owner names: choosing one flies along the road from the house.
 export function IslandMap({ locale, text, labels }: IslandMapProps) {
   const [selected, setSelected] = useState<string | null>(null);
+  const [pointed, setPointed] = useState<string | null>(null);
   const [isReady, setIsReady] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<MapScene | null>(null);
@@ -41,6 +42,10 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
             onFrame(positions) {
               for (const marker of view.current?.querySelectorAll<HTMLElement>("[data-marker]") ?? []) {
                 const position = positions[marker.dataset.marker!];
+                if (!position) {
+                  marker.style.visibility = "hidden";
+                  continue;
+                }
                 marker.style.transform = `translate(${position.x}px, ${position.y}px)`;
                 marker.style.visibility = position.isVisible ? "visible" : "hidden";
               }
@@ -71,8 +76,14 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
     };
   }, []);
 
+  const point = (id: string | null) => {
+    setPointed(id);
+    scene.current?.point(id);
+  };
+
   const choose = (id: string | null) => {
     setSelected(id);
+    point(null);
     chosen.current = id;
     const isInstant = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     scene.current?.select(id, isInstant);
@@ -94,6 +105,12 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
     }),
   );
   const current = places.find(({ id }) => id === selected);
+  // The straight distance from the house to the place the pointer is on, on the sphere.
+  const chosenPlace = mapPlaces.find(({ id }) => id === pointed);
+  const radians = (degrees: number) => (degrees * Math.PI) / 180;
+  const straight = chosenPlace
+    ? 2 * 6371 * Math.asin(Math.sqrt(Math.sin(radians(chosenPlace.latitude - HOME.latitude) / 2) ** 2 + Math.cos(radians(HOME.latitude)) * Math.cos(radians(chosenPlace.latitude)) * Math.sin(radians(chosenPlace.longitude - HOME.longitude) / 2) ** 2))
+    : 0;
 
   return (
     <div className="island" data-ready={isReady || undefined} onKeyDown={(event) => event.key === "Escape" && selected && choose(null)}>
@@ -132,8 +149,11 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
             <Pin />
             <span className="island-tag">{typographic(text.home)}</span>
           </span>
+          <span data-marker="arc" className="island-arc">
+            {typographic(text.straight.replace("{km}", straight.toLocaleString(locale, { maximumFractionDigits: 0 })))}
+          </span>
           {places.map(({ id, name }) => (
-            <button key={id} data-marker={id} type="button" tabIndex={-1} className="island-marker" data-selected={id === selected || undefined} onClick={() => choose(id)}>
+            <button key={id} data-marker={id} type="button" tabIndex={-1} className="island-marker" data-selected={id === selected || undefined} onClick={() => choose(id)} onPointerEnter={() => point(id)} onPointerLeave={() => point(null)}>
               <Pin />
               <span className="island-tag">{typographic(name)}</span>
             </button>
@@ -146,7 +166,7 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
           <ul ref={list} className="island-list">
             {places.map(({ id, name, time, group }) => (
               <li key={id}>
-                <button type="button" data-place={id} aria-pressed={id === selected} onClick={() => choose(id === selected ? null : id)}>
+                <button type="button" data-place={id} aria-pressed={id === selected} onClick={() => choose(id === selected ? null : id)} onPointerEnter={() => point(id)} onPointerLeave={() => point(null)} onFocus={() => point(id)} onBlur={() => point(null)}>
                   <span>{typographic(name)}</span>
                   <span className="island-time">{typographic(time ?? group!)}</span>
                 </button>

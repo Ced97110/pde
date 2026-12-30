@@ -58,6 +58,7 @@ export const fr = {
     home: "Votre gîte",
     atTheDoor: "à votre porte",
     byRoad: "{km} km par la route",
+    straight: "{km} km à vol d’oiseau",
     back: "Revenir à l'île entière",
     page: "Voir la page des Îles de Guadeloupe",
     pageInEnglish: "Voir la page des Îles de Guadeloupe (en anglais)",
