@@ -46,12 +46,11 @@ test("turns the header solid once past the hero", async ({ page }) => {
   await expect(page.locator("body > header .header-logo")).toBeVisible();
 });
 
-test("rolls a navigation label on keyboard focus", async ({ page }) => {
+test("rolls the hero button label on keyboard focus", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/fr");
   await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
-  await pastHero(page);
-  const link = page.locator("body > header nav summary");
+  const link = page.locator(".hero a.btn");
   await expect(link).toBeVisible();
   await link.focus();
   await expect
@@ -146,11 +145,13 @@ test("translates the hero button", async ({ page }) => {
   await expect(page.locator(".hero").getByRole("link", { name: "Book" })).toHaveAttribute("href", "/en/contact");
 });
 
-test("removes the Réserver button from the menu, on every page", async ({ page }) => {
+test("keeps Réserver out of the header bar, and offers it inside the menu", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const route of ["/fr", "/fr/tarifs"]) {
     await page.goto(route);
-    await expect(page.getByRole("banner").getByRole("link", { name: "Réserver", includeHidden: true })).toHaveCount(0);
+    const banner = page.getByRole("banner");
+    await expect(banner.getByRole("link", { name: "Réserver" })).toHaveCount(0);
+    await expect(banner.locator(".site-menu").getByRole("link", { name: "Réserver", includeHidden: true })).toHaveAttribute("href", "/fr/contact");
   }
 });
 
@@ -279,8 +280,7 @@ test("gets the normal header back past the hero", async ({ page }) => {
 });
 
 const language = (page: Page) => page.getByRole("banner").locator("summary[aria-label^='Langue']");
-const menu = (page: Page, width: number) =>
-  page.getByRole("banner").locator(width < 1024 ? "summary.menu-toggle" : "nav");
+const menu = (page: Page) => page.getByRole("banner").locator(".menu-trigger");
 
 for (const width of [1440, 1024, 390, 320]) {
   test(`doubles the logo on the hero at ${width}px, the menu beside it`, async ({ page }) => {
@@ -290,8 +290,8 @@ for (const width of [1440, 1024, 390, 320]) {
     const logo = (await page.locator("body > header .header-logo").boundingBox())!;
     expect(logo).toMatchObject({ width: 128, height: 128 });
     expect(Math.abs(logo.x + logo.width / 2 - width / 2)).toBeLessThanOrEqual(1);
-    await expect(menu(page, width)).toBeVisible();
-    const box = (await menu(page, width).boundingBox())!;
+    await expect(menu(page)).toBeVisible();
+    const box = (await menu(page).boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(logo.x + logo.width);
     await expect(language(page)).toBeHidden();
     await expect(page.getByRole("banner").locator("a.btn:visible")).toHaveCount(0);
@@ -316,18 +316,18 @@ for (const width of [1440, 390]) {
     await page.goto("/fr");
     const banner = page.getByRole("banner");
     await expect(banner.locator(".header-logo")).toBeVisible();
-    await expect(menu(page, width)).toBeVisible();
+    await expect(menu(page)).toBeVisible();
     await expect(language(page)).toBeHidden();
     await expect(banner).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 
     await pastHero(page);
     await expect(language(page)).toBeVisible();
-    await expect(menu(page, width)).toBeVisible();
+    await expect(menu(page)).toBeVisible();
 
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(page.locator("body")).toHaveAttribute("data-header", "hero");
     await expect(language(page)).toBeHidden();
-    await expect(menu(page, width)).toBeVisible();
+    await expect(menu(page)).toBeVisible();
   });
 }
 
@@ -342,7 +342,7 @@ test("reaches the menu but not the hidden language from the keyboard on the hero
       const element = document.activeElement;
       if (!element?.closest("body > header")) return "outside";
       if (element.matches("a[href='/fr']")) return "logo";
-      if (element.closest("nav")) return "menu";
+      if (element.matches(".menu-trigger")) return "menu";
       return element.outerHTML.slice(0, 60);
     }));
   }

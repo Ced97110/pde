@@ -150,3 +150,13 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - On request, composition taken from hoteldutassosorrento.com (Awwwards nominee, slug hotel-du-tasso), own assets only: pale frame, white panel, small photo top left, tall video right, title bottom left, panel opening at the intro. Phone: full-screen video, centred title. No logo, copy, photo or font taken from it. No scroll-down button: the hero stays title-only.
 - Header logo doubled to 128px on the hero only, back to 64px in the solid header and on the other pages.
 - Section 3 photo replaced by chambre-balcon.webp (original 2026-10-14 53, Michel R. Photography) because the old beach photo had no licence. The old file remains in the git history.
+
+## Full-screen menu (2026-12-30)
+- On request, layout and motion taken from the menu of artis.onform.studio (two phone videos, measured frame by frame), own content only: three columns edge to edge, one per gîte, alternate entrances from the top and the bottom, the hovered column widens to 2.2 shares and regains its colours. components/SiteMenu.tsx on a modal `<dialog>`. Phone layout (three stacked bands) is ours: the videos show none.
+- The round button replaces the desktop links and the phone sheet. La plage and Contact moved to the foot of the menu, with Photos, Tarifs, Situation and Avis.
+- The menu is the one place exempt from the design rules (navy #17203F, yellow pill, gradient veil, Figtree 500 to 800): e2e/design-system.spec.ts excludes its subtree only.
+- Problem: `pnpm test:e2e` finds no browser. Cause: @playwright/test 1.65 wants a newer Chromium build than the cloud session has. Fix: a throwaway config with `executablePath: /opt/pw-browsers/chromium`, passed with `-c`; nothing changed in the repository.
+- Problem: footer links stayed pale after opening. Cause: `:is()` raised the specificity and overrode the transition delays. Fix: `:where()`.
+- Problem: with cacheComponents Next keeps the previous layout hidden in the DOM; a modal left open there would freeze the page. Fix: the component closes its dialog on cleanup.
+- Flaky before this work, reproduced on the untouched code: design-system "has no orange or beige button" on /fr/contact, and footer "logo at three times its header size". Not fixed.
+- Open: without JavaScript the menu does not open (the old `<details>` did). Not checked: Safari, Firefox, a real phone.
