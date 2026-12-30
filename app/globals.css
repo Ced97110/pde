@@ -862,6 +862,22 @@ body:has(.mobile-booking-bar) footer {
   z-index: 2;
   width: 21rem;
   background: rgb(6 42 44 / 0.86);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The card is there from the click, for screen readers; it melts into the picture once the dive has ended. */
+.island-card[data-shown] {
+  /* Not quite 1, which nobody can see. With a fully opaque card over part of the canvas, Chromium stops showing the rest
+     of the map on some phone sizes (360 x 640, 430 x 932). */
+  opacity: 0.999;
+  pointer-events: auto;
+  transition: opacity 0.6s ease-out;
+}
+
+/* Someone moving through the card with the keyboard must see where they are. */
+.island-card:focus-within {
+  opacity: 0.999;
 }
 
 .island-photo {
@@ -896,23 +912,11 @@ body:has(.mobile-booking-bar) footer {
 
 /* On a phone the photograph leads: the name is written on it, and the words below stay short so the island remains in sight. */
 @media (max-width: 767px) {
-  /* One screen for both: the card above, the map with the whole road below. */
-  .island-stage {
-    display: flex;
-    flex-direction: column;
-    height: calc(100svh - 5rem);
-    min-height: 26rem;
-  }
-
-  .island-stage .island-view {
-    flex: 1;
-    height: auto;
-    min-height: 12rem;
-  }
-
+  /* One screen for both: the dive fills it, then the card takes the top and the place slides into the part below
+     (`cover` in lib/map3d/scene.ts). The map keeps its size, so nothing jumps when the card comes. */
   .island-card {
-    position: relative;
     top: 0;
+    right: 0;
     left: 0;
     display: grid;
     grid-template-columns: auto 1fr;
@@ -933,6 +937,8 @@ body:has(.mobile-booking-bar) footer {
   .island-photo {
     grid-row: 1;
     aspect-ratio: 2 / 1;
+    /* On a phone held sideways, some of the map must remain under the card. */
+    max-height: 36svh;
   }
 
   .island-words > * {
@@ -1067,7 +1073,8 @@ body:has(.mobile-booking-bar) footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .island-pin {
+  .island-pin,
+  .island-card[data-shown] {
     transition: none;
   }
 }

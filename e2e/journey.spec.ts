@@ -172,3 +172,20 @@ test("names the photographer on a photograph from Wikimedia Commons, without mak
   await island.locator(".island-list").getByRole("button", { name: /La Soufrière/ }).click();
   await expect(island.locator(".island-photo-credit")).toHaveCount(0);
 });
+
+test("melts the card into the picture at the end of the dive", async ({ page }) => {
+  // The other map tests ask for less motion: this one takes the dive.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/fr");
+  const island = page.locator(".island");
+  await island.scrollIntoViewIfNeeded();
+  await expect(island).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
+  await island.locator(".island-list").getByRole("button", { name: /La Pointe des Châteaux/ }).click();
+  const card = island.locator(".island-card");
+  // Its words are there from the click, for screen readers; nobody sees them yet.
+  await expect(card.locator("h3")).toHaveText("La Pointe des Châteaux");
+  await expect(card).toHaveCSS("opacity", "0");
+  await expect.poll(() => card.evaluate((element) => Number(getComputedStyle(element).opacity)), { timeout: 20_000 }).toBeGreaterThan(0.99);
+  await page.keyboard.press("Escape");
+  await expect(card).toHaveCount(0);
+});

@@ -54,7 +54,7 @@ export const fr = {
     drive: "en voiture",
   },
   map: {
-    hint: "Choisissez un lieu : la carte suit la route depuis la maison.",
+    hint: "Choisissez un lieu : la carte y plonge.",
     home: "Votre appartement",
     atTheDoor: "à votre porte",
     byRoad: "{km} km par la route",

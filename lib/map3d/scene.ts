@@ -3,6 +3,25 @@ import { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { HOME, MAP_BOUNDS, MAP_GRID, mapPlaces } from "@/content/map";
+import {
+  ARRIVAL_FOV,
+  ARRIVAL_PITCH,
+  FALL_SECONDS,
+  LIFT_SECONDS,
+  NO_OPTICS,
+  SHAKE_SECONDS,
+  fallPose,
+  mix,
+  mixOptics,
+  mixPose,
+  offsetOf,
+  opticsAt,
+  shake,
+  smoothstep,
+  type Optics,
+  type Pose,
+} from "./dive";
+import { createOptics } from "./optics";
 
 // One unit is one kilometre: x runs east, z runs south, y is the altitude.
 const WIDTH = (MAP_BOUNDS.east - MAP_BOUNDS.west) * 106.8;
@@ -23,6 +42,14 @@ const TRAFFIC_GOLD = "#ffe2a0";
 const ARC_BLUE = "#8feaff";
 const ARC_ID = "arc";
 const HOME_ID = "home";
+// The field of view of the whole island, in degrees. A place is seen through a wider one (ARRIVAL_FOV).
+const ISLAND_FOV = 32;
+const RETURN_SECONDS = 1.4;
+// The dive looks north, as maps do, then turns towards the road it came by, but never by more than this: a spin
+// on top of the fall makes people sick.
+const WIDEST_TURN = Math.PI / 3;
+// The haze stays a little longer over a place whose fine picture is still loading, but not for ever.
+const LATE_SECONDS = 1.5;
 
 export interface MarkerPosition {
   x: number;
@@ -34,6 +61,11 @@ export interface MapScene {
   select(id: string | null, isInstant: boolean): void;
   // Brings out the distance arc of a place while the whole island is in view.
   point(id: string | null): void;
+  // The height, in pixels, that the card hides at the top of the canvas (phones).
+  cover(top: number): void;
+  // For pictures and checks only: every dive stops at this share of the fall until null lets it go on.
+  hold(progress: number | null): void;
+  state(): "moving" | "held" | "resting";
   dispose(): void;
 }
 
@@ -41,6 +73,8 @@ interface Options {
   canvas: HTMLCanvasElement;
   onFrame(positions: Record<string, MarkerPosition>): void;
   onReady(): void;
+  // The camera has reached the place.
+  onArrive(id: string): void;
 }
 
 const worldX = (longitude: number) => ((longitude - MAP_BOUNDS.west) / (MAP_BOUNDS.east - MAP_BOUNDS.west) - 0.5) * WIDTH;
@@ -195,7 +229,7 @@ const FRAGMENT = /* glsl */ `
   }
 `;
 
-export async function createMapScene({ canvas, onFrame, onReady }: Options): Promise<MapScene> {
+export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Options): Promise<MapScene> {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const isSmall = window.innerWidth < 768;
@@ -339,7 +373,9 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
   // Around each place, a patch of the same ground carries a picture four times finer. It loads when the place is chosen.
   // The span is counted in cells of the coarse grid, as in the script that cuts the pictures.
   const DETAIL_SPAN = 40;
+  const PATCH = { LAND: "", PATCH: "" };
   const details = new Set<string>();
+  const sharpened = new Set<string>();
   const sharpen = (id: string) => {
     const place = mapPlaces.find((entry) => entry.id === id);
     if (!place || details.has(id)) return;
@@ -364,7 +400,7 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
           ((column + 0.5) / grid - left) / span,
           1 - ((row + 0.5) / grid - top) / span,
         ]);
-        const material = surface(prepare(picture), new THREE.Vector4(1, 1, 0, 0), { LAND: "", PATCH: "" });
+        const material = surface(prepare(picture), new THREE.Vector4(1, 1, 0, 0), PATCH);
         // Same vertices as the land below: the offset keeps the patch in front.
         material.polygonOffset = true;
         material.polygonOffsetFactor = -2;
@@ -372,6 +408,9 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
         const patch = new THREE.Mesh(ground, material);
         patch.renderOrder = 1;
         scene.add(patch);
+        // Sent to the graphics card at once, rather than in the middle of the next picture.
+        renderer.initTexture(picture);
+        sharpened.add(id);
         request();
       })
       .catch(() => details.delete(id));
@@ -395,7 +434,7 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
     material.stencilZPass = THREE.ReplaceStencilOp;
     return material;
   };
-  const routes = new Map<string, { line: Line2; glow: Line2; traffic: Line2; arc: Line2 | null; apex: THREE.Vector3; path: THREE.Vector3[]; lengths: number[] }>();
+  const routes = new Map<string, { line: Line2; glow: Line2; traffic: Line2; arc: Line2 | null; apex: THREE.Vector3 }>();
   for (const place of mapPlaces) {
     const stops = place.route.length > 1 ? place.route : ([[HOME.latitude, HOME.longitude], [place.latitude, place.longitude]] as [number, number][]);
     const path: THREE.Vector3[] = [];
@@ -408,8 +447,6 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
         path.push(point(fromLatitude + (latitude - fromLatitude) * share, fromLongitude + (longitude - fromLongitude) * share, ROUTE_LIFT));
       }
     });
-    const lengths = [0];
-    for (let index = 1; index < path.length; index++) lengths.push(lengths[index - 1] + path[index].distanceTo(path[index - 1]));
     const geometry = new LineGeometry().setPositions(path.flatMap(({ x, y, z }) => [x, y, z]));
     const light = (color: string, linewidth: number, opacity: number) =>
       new LineMaterial({ color, linewidth, transparent: true, opacity, depthTest: false, resolution, toneMapped: false, blending: THREE.AdditiveBlending });
@@ -452,23 +489,17 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
       arc.renderOrder = 4;
       scene.add(arc);
     }
-    routes.set(place.id, { line, glow, traffic, arc, apex, path, lengths });
+    routes.set(place.id, { line, glow, traffic, arc, apex });
   }
 
   const anchors = new Map<string, THREE.Vector3>([[HOME_ID, point(HOME.latitude, HOME.longitude, ROUTE_LIFT)]]);
   for (const place of mapPlaces) anchors.set(place.id, point(place.latitude, place.longitude, ROUTE_LIFT));
   const home = anchors.get(HOME_ID)!;
 
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 1500);
-  const target = new THREE.Vector3(-3, 0, 6);
-  const wantedTarget = target.clone();
-  const wantedPosition = new THREE.Vector3();
-  const overviewTarget = new THREE.Vector3();
-  const overviewPosition = new THREE.Vector3();
-  const overview = () => {
-    wantedTarget.copy(overviewTarget);
-    wantedPosition.copy(overviewPosition);
-  };
+  const camera = new THREE.PerspectiveCamera(ISLAND_FOV, 1, 0.5, 1500);
+  const target = new THREE.Vector3();
+  // The whole island in view. `resize` fills it in.
+  const overview: Pose = { x: -3, y: 0, z: 6, distance: 150, pitch: Math.PI / 4, azimuth: 0, fov: ISLAND_FOV, top: 0 };
   // Finds where the camera must stand for the islands to fill what is left free of the map.
   const frameOverview = (width: number, height: number, covered: number) => {
     const isUpright = width < height;
@@ -478,7 +509,8 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
     const outline = (width < 768 ? MAIN_OUTLINE : [...MAIN_OUTLINE, ...OTHER_ISLANDS]).map(([latitude, longitude]) => point(latitude, longitude));
     const side = isUpright ? 14 : 48;
     const margin = isUpright ? 24 : 36;
-    const probe = camera.clone();
+    const probe = new THREE.PerspectiveCamera(ISLAND_FOV, width / height, camera.near, camera.far);
+    probe.setViewOffset(width, height, 0, covered / 2, width, height);
     const centre = new THREE.Vector3(-3, 0, 6);
     let distance = 150;
     for (let pass = 0; pass < 16; pass++) {
@@ -497,63 +529,112 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
       centre.z += ((middle.y - (height - covered) / 2) * perPixel) / Math.sin(tilt);
       distance *= Math.max(size.x / (width - 2 * side), size.y / (height - covered - 2 * margin));
     }
-    overviewTarget.copy(centre);
-    overviewPosition.copy(centre).addScaledVector(away, distance);
+    Object.assign(overview, { x: centre.x, y: centre.y, z: centre.z, distance, pitch: Math.asin(away.y), azimuth: Math.atan2(away.x, away.z) });
   };
 
   let selected: string | null = null;
-  let flightStart = 0;
-  let flightSeconds = 0;
+  // The view drawn now, and the optics it is seen through.
+  let pose: Pose = { ...overview };
+  let optics: Optics = NO_OPTICS;
+  // How strongly the circle of light shows, and when it was lit.
+  let ring = 0;
+  let ringStart = 0;
+  // A flight under way: a dive on the selected place, or the way back to the whole island.
+  let flight: { from: Pose; fromOptics: Optics; start: number } | null = null;
+  let arrival = -Infinity;
+  let late = 0;
+  let cardTop = 0;
+  let held: number | null = null;
+  let isHeld = false;
+  // Under reduced motion the view is simply where it should be.
+  let isEased = false;
   let yaw = 0;
   let frame = 0;
   let previous = 0;
   let isDisposed = false;
   let isLive = false;
+  let isOnScreen = true;
   let isSettled = false;
+  let lens: ReturnType<typeof createOptics> | null = null;
+
+  // Above a place, on the side of the house so that the road comes from the front of the picture.
+  const placePose = (id: string): Pose => {
+    const { x, y, z } = anchors.get(id)!;
+    const isDoorstep = Math.hypot(x - home.x, z - home.z) < 0.3;
+    const side = isDoorstep ? 0 : THREE.MathUtils.clamp(Math.atan2(home.x - x, home.z - z), -WIDEST_TURN, WIDEST_TURN);
+    // Never much closer: around a place, one pixel of the picture covers 3.5 m of land. Upright screens step further back.
+    return { x, y, z, distance: camera.aspect < 1 ? 8 : 6, pitch: ARRIVAL_PITCH, azimuth: side, fov: ARRIVAL_FOV, top: cardTop };
+  };
+  // Where the camera rests now, turned by hand or not.
+  const restPose = (): Pose => {
+    const rest = selected ? placePose(selected) : { ...overview };
+    rest.azimuth += yaw;
+    return rest;
+  };
+  // The start of the fall: straight above the place, higher than the view of the whole island.
+  const topPose = (end: Pose): Pose => ({ ...end, distance: overview.distance * 1.2, pitch: Math.PI / 2, azimuth: 0, fov: ISLAND_FOV, top: 0 });
+
+  const stand = (jolt: { x: number; y: number; roll: number }) => {
+    const { clientWidth: width, clientHeight: height } = canvas;
+    const offset = offsetOf(pose);
+    target.set(pose.x, pose.y, pose.z);
+    camera.position.set(pose.x + offset.x, pose.y + offset.y, pose.z + offset.z);
+    // Looking straight down, "up" in the picture is where the camera faces, not the sky.
+    camera.up.set(-Math.sin(pose.azimuth), 0, -Math.cos(pose.azimuth));
+    camera.lookAt(target);
+    camera.translateX(jolt.x * pose.distance);
+    camera.translateY(jolt.y * pose.distance);
+    camera.rotateZ(jolt.roll);
+    camera.fov = pose.fov;
+    // The picture is centred in the part that the strip of places and the card leave free.
+    camera.setViewOffset(width, height, 0, (Math.min(COVERED, height * 0.2) - pose.top) / 2, width, height);
+    camera.updateMatrixWorld();
+  };
 
   const resize = () => {
     const { clientWidth, clientHeight } = canvas;
     if (!clientWidth || !clientHeight) return;
     renderer.setSize(clientWidth, clientHeight, false);
     camera.aspect = clientWidth / clientHeight;
-    // The picture is centred in the part that the strip of places leaves free.
     const covered = Math.min(COVERED, clientHeight * 0.2);
-    camera.setViewOffset(clientWidth, clientHeight, 0, covered / 2, clientWidth, clientHeight);
-    camera.updateProjectionMatrix();
     resolution.set(clientWidth, clientHeight);
     frameOverview(clientWidth, clientHeight, covered);
-    if (!selected) overview();
     request();
-  };
-
-  const along = (id: string, share: number) => {
-    const { path, lengths } = routes.get(id)!;
-    const distance = share * lengths[lengths.length - 1];
-    let index = 1;
-    while (index < lengths.length - 1 && lengths[index] < distance) index++;
-    const span = lengths[index] - lengths[index - 1] || 1;
-    return { head: path[index - 1].clone().lerp(path[index], (distance - lengths[index - 1]) / span), index };
   };
 
   const project = () => {
     const positions: Record<string, MarkerPosition> = {};
     const { clientWidth, clientHeight } = canvas;
+    const isDiving = Boolean(flight && selected);
     for (const [id, anchor] of anchors) {
       const screen = anchor.clone().project(camera);
       positions[id] = {
         x: (screen.x * 0.5 + 0.5) * clientWidth,
         y: (-screen.y * 0.5 + 0.5) * clientHeight,
-        isVisible: screen.z < 1 && Math.abs(screen.x) < 1 && Math.abs(screen.y) < 1,
+        // Pins do not blur: during a dive only the one that is aimed at stays, to hold the eye.
+        isVisible: (!isDiving || id === selected) && screen.z < 1 && Math.abs(screen.x) < 1 && Math.abs(screen.y) < 1,
       };
     }
     onFrame(positions);
   };
 
-  const draw = () => {
+  const draw = (time: number) => {
     // The haze starts around what is looked at, whether it is near or far.
-    const reach = camera.position.distanceTo(target);
-    shared.uAir.value.set(reach * 0.9 + 6, reach + 90);
-    renderer.render(scene, camera);
+    shared.uAir.value.set(pose.distance * 0.9 + 6, pose.distance + 90);
+    if (hasOptics()) {
+      lens ??= createOptics(renderer, isSmall);
+      lens.render(scene, camera, target, optics, { strength: ring, age: (time - ringStart) / 1000 });
+    } else {
+      // At rest the map goes straight to the canvas, as if the dive did not exist.
+      lens?.rest();
+      renderer.render(scene, camera);
+    }
+  };
+  const hasOptics = () => ring > 0.003 || Object.values(optics).some((value) => value > 0.003);
+  const arrive = (time: number) => {
+    flight = null;
+    arrival = time;
+    onArrive(selected!);
   };
 
   const tick = (time: number) => {
@@ -561,42 +642,59 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
     if (isDisposed) return;
     // With nothing but the traffic moving, 30 pictures a second are enough.
     if (isLive && isSettled && time - previous < 30) return request();
-    const elapsed = Math.min((time - previous) / 1000, 0.05);
+    const elapsed = Math.min(Math.max(time - previous, 0) / 1000, 0.05);
     previous = time;
-    let isMoving = false;
+    const rest = restPose();
+    const fade = Math.exp(-elapsed * 8);
+    isHeld = false;
 
-    if (selected) {
-      const route = routes.get(selected)!;
-      const total = route.lengths[route.lengths.length - 1];
-      const progress = flightSeconds ? Math.min((time - flightStart) / 1000 / flightSeconds, 1) : 1;
-      const eased = progress * progress * (3 - 2 * progress);
-      const { head, index } = along(selected, eased);
-      route.line.geometry.instanceCount = Math.max(index, 1);
-      // The camera follows the head of the road from behind, on the straight line from the house to the place.
-      const end = route.path[route.path.length - 1];
-      const heading = end.clone().sub(home).setY(0);
-      if (heading.lengthSq() < 0.01) heading.set(0, 0, -1);
-      heading.normalize().applyAxisAngle(THREE.Object3D.DEFAULT_UP, yaw);
-      // Never closer than 5 km: around a place, one pixel of the picture covers 3.5 m of land. Upright screens step further back.
-      const reach = THREE.MathUtils.clamp(total * 0.25, 5, 14) * (camera.aspect < 1 ? 1.3 : 1);
-      wantedTarget.copy(head);
-      wantedPosition.copy(head).addScaledVector(heading, -reach * (1.3 - 0.2 * eased)).setY(head.y + reach * (0.7 - 0.1 * eased));
-      isMoving = progress < 1;
-    } else if (yaw) {
-      overview();
-      wantedPosition.sub(wantedTarget).applyAxisAngle(THREE.Object3D.DEFAULT_UP, yaw).add(wantedTarget);
+    if (flight && selected) {
+      const seconds = (time - flight.start) / 1000;
+      const lift = smoothstep(0, LIFT_SECONDS, seconds);
+      // Off screen nobody sees the fall: go straight to its end.
+      let progress = isOnScreen ? THREE.MathUtils.clamp((seconds - LIFT_SECONDS) / FALL_SECONDS, 0, 1) : 1;
+      if (held !== null && lift === 1 && progress >= held) {
+        progress = held;
+        isHeld = true;
+      }
+      const top = topPose(rest);
+      if (lift < 1 && progress < 1) {
+        pose = mixPose(flight.from, top, lift);
+        optics = mixOptics(flight.fromOptics, opticsAt(0), lift);
+      } else {
+        pose = fallPose(top, rest, progress);
+        optics = opticsAt(progress);
+      }
+      ring = 1 - smoothstep(0.86, 1, progress);
+      // The haze waits for the fine picture.
+      late = progress > 0.66 && !sharpened.has(selected) ? 1 : late * fade;
+      if (progress === 1) arrive(time);
+    } else if (flight) {
+      const seconds = (time - flight.start) / 1000;
+      pose = mixPose(flight.from, rest, smoothstep(0, RETURN_SECONDS, seconds));
+      optics = mixOptics(flight.fromOptics, NO_OPTICS, smoothstep(0, 0.35, seconds));
+      ring *= fade;
+      late = 0;
+      if (seconds >= RETURN_SECONDS) flight = null;
+    } else {
+      // At rest the view follows the hand, and the size of the card.
+      const share = isEased ? 1 - Math.exp(-elapsed * 3.2) : 1;
+      for (const key of Object.keys(pose) as (keyof Pose)[]) pose[key] = mix(pose[key], rest[key], share);
+      const isWaiting = selected && isEased && !sharpened.has(selected) && time - arrival < LATE_SECONDS * 1000;
+      if (!isWaiting) late = late < 0.01 ? 0 : late * fade;
+      ring = 0;
+      optics = NO_OPTICS;
     }
+    if (late) optics = { ...optics, haze: Math.max(optics.haze, 0.6 * late) };
 
-    const ease = flightSeconds || !previous ? 1 - Math.exp(-elapsed * 3.2) : 1;
-    target.lerp(wantedTarget, ease);
-    camera.position.lerp(wantedPosition, ease);
-    camera.lookAt(target);
+    stand(isEased ? shake((time - arrival) / 1000) : { x: 0, y: 0, roll: 0 });
     // The lights travel at the same pace on every road, seen from near or far.
     if (isLive) for (const { traffic } of routes.values()) traffic.material.dashOffset -= elapsed * 1.6;
-    draw();
+    draw(time);
     project();
-    isSettled = !isMoving && camera.position.distanceTo(wantedPosition) <= 0.02 && target.distanceTo(wantedTarget) <= 0.02;
-    if (isLive || !isSettled) request();
+    const isShaking = isEased && time - arrival < SHAKE_SECONDS * 1000;
+    isSettled = !flight && !isShaking && !hasOptics() && (Object.keys(pose) as (keyof Pose)[]).every((key) => Math.abs(pose[key] - rest[key]) < (key === "top" ? 0.5 : 0.005));
+    if (!isHeld && (isLive || !isSettled)) request();
   };
   const request = () => {
     if (!frame && !isDisposed) frame = requestAnimationFrame(tick);
@@ -611,6 +709,8 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
   };
   const onPointerMove = (event: PointerEvent) => {
     if (dragFrom === null) return;
+    // The hand does not steer a flight.
+    if (flight) return void (dragFrom = event.clientX);
     yaw -= ((event.clientX - dragFrom) / canvas.clientWidth) * Math.PI;
     dragFrom = event.clientX;
     request();
@@ -625,19 +725,27 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
   // The traffic moves only while the map is on screen, and not at all for people who asked for less motion.
   const stillness = window.matchMedia("(prefers-reduced-motion: reduce)");
   const watcher = new IntersectionObserver(([entry]) => {
-    isLive = entry.isIntersecting && !stillness.matches;
+    isOnScreen = entry.isIntersecting;
+    isLive = isOnScreen && !stillness.matches;
     previous = performance.now();
     request();
   });
   watcher.observe(canvas);
 
   resize();
-  overview();
-  camera.position.copy(wantedPosition);
-  camera.lookAt(target);
-  draw();
+  pose = restPose();
+  stand({ x: 0, y: 0, roll: 0 });
+  draw(0);
   project();
   onReady();
+
+  // Built ahead of time so that the first dive does not stutter: its optics, and the shader of the fine pictures.
+  const rehearsal = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), surface(texture, new THREE.Vector4(1, 1, 0, 0), PATCH));
+  if (!stillness.matches) {
+    lens = createOptics(renderer, isSmall);
+    void lens.warm();
+    void renderer.compileAsync(rehearsal, camera, scene);
+  }
 
   // 10 m per pixel on wide screens, 20 m on phones and on graphics cards with small textures.
   if (canHoldLarge) {
@@ -660,7 +768,7 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
       selected = id && routes.has(id) ? id : null;
       anchors.delete(ARC_ID);
       yaw = 0;
-      for (const [routeId, { line, glow, traffic, arc, path }] of routes) {
+      for (const [routeId, { line, glow, traffic, arc }] of routes) {
         const isSelected = routeId === selected;
         line.material.linewidth = isSelected ? 3.5 : 1.75;
         line.material.opacity = isSelected ? 1 : selected ? 0.25 : 0.8;
@@ -675,15 +783,22 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
         traffic.material.linewidth = isSelected ? 3.5 : 2.25;
         // The arcs belong to the view of the whole island: along a road the eye stands under them.
         if (arc) arc.visible = !selected;
-        line.geometry.instanceCount = path.length - 1;
       }
-      if (selected) {
-        const { lengths } = routes.get(selected)!;
-        flightSeconds = isInstant ? 0 : THREE.MathUtils.clamp(2.6 + lengths[lengths.length - 1] * 0.05, 3, 7);
-        flightStart = performance.now();
+      isEased = !isInstant;
+      arrival = -Infinity;
+      if (isInstant) {
+        flight = null;
+        optics = NO_OPTICS;
+        ring = late = 0;
+        pose = restPose();
+        if (selected) onArrive(selected);
       } else {
-        flightSeconds = isInstant ? 0 : 1;
-        overview();
+        const start = performance.now();
+        // The shorter way round, after the view was turned by hand.
+        const turn = 2 * Math.PI;
+        const azimuth = pose.azimuth - turn * Math.round((pose.azimuth - (selected ? 0 : overview.azimuth)) / turn);
+        flight = { from: { ...pose, azimuth }, fromOptics: optics, start };
+        ringStart = start;
       }
       previous = performance.now();
       request();
@@ -700,6 +815,15 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
       }
       request();
     },
+    cover(top) {
+      cardTop = top;
+      request();
+    },
+    hold(progress) {
+      held = progress;
+      request();
+    },
+    state: () => (isHeld ? "held" : flight || !isSettled ? "moving" : "resting"),
     dispose() {
       isDisposed = true;
       cancelAnimationFrame(frame);
@@ -717,6 +841,9 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
           material.dispose();
         }
       });
+      lens?.dispose();
+      rehearsal.geometry.dispose();
+      rehearsal.material.dispose();
       texture.dispose();
       terrain.dispose();
       coast.dispose();

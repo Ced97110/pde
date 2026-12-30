@@ -56,7 +56,7 @@ export const en: Dictionary = {
     drive: "by car",
   },
   map: {
-    hint: "Choose a place: the map follows the road from the house.",
+    hint: "Choose a place: the map dives to it.",
     home: "Your apartment",
     atTheDoor: "at your door",
     byRoad: "{km} km by road",
