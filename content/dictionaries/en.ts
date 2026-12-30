@@ -63,6 +63,7 @@ export const en: Dictionary = {
     back: "Back to the whole island",
     page: "See the Guadeloupe Islands page",
     pageInEnglish: "See the Guadeloupe Islands page",
+    photoBy: "Photo: {by}",
     stillAlt: "Guadeloupe seen from above, in relief, with the roads leaving Sainte-Anne",
     credit: "Aerial photographs: IGN. Roads: © OpenStreetMap contributors. Relief: Terrain Tiles.",
     places: {

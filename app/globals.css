@@ -858,6 +858,17 @@ body:has(.mobile-booking-bar) footer {
   padding: 0.75rem 1rem 1rem;
 }
 
+/* Who took the photograph, written in its upper corner so the card keeps its height. */
+.island-photo-credit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.5rem;
+  background: rgb(6 42 44 / 0.86);
+}
+
 @media (max-height: 760px) {
   .island-photo {
     aspect-ratio: 2 / 1;
@@ -881,7 +892,9 @@ body:has(.mobile-booking-bar) footer {
   }
 
   .island-card {
-    position: static;
+    position: relative;
+    top: 0;
+    left: 0;
     display: grid;
     grid-template-columns: auto 1fr;
     width: auto;
