@@ -63,7 +63,7 @@ export const fr = {
     pageInEnglish: "Voir la page des Îles de Guadeloupe (en anglais)",
     photoBy: "Photo : {by}",
     stillAlt: "La Guadeloupe vue du ciel, en relief, avec les routes qui partent de Sainte-Anne",
-    credit: "Photographies aériennes : IGN. Routes : © les contributeurs d’OpenStreetMap. Relief : Terrain Tiles.",
+    credit: "Photographies aériennes, relief et fonds marins : IGN. Routes : © les contributeurs d’OpenStreetMap. Relief sur téléphone : Terrain Tiles.",
     places: {
       malendure: { name: "Malendure", text: "Les tortues de Malendure." },
       ecrevisses: { name: "La cascade aux Écrevisses", text: "Un pique-nique à la cascade aux Écrevisses." },

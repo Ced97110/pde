@@ -8,6 +8,7 @@ Lire d'abord `_ref/STATUS.md` (journal des problèmes, causes et solutions) et `
 - Au clic : une fiche (`.island-card`) avec photo, nom, résumé (`content/placeCards.ts`, FR/EN), temps et distance, lien vers la page du lieu sur lesilesdeguadeloupe.com.
 - Téléphone (< 768 px) : fiche AU-DESSUS de la carte (`.island-stage` en colonne), photo en grand 2:1, nom écrit sur la photo, croix pour revenir. Ordinateur : fiche dans le coin haut gauche de la carte.
 - La plongée (vue rapprochée) a été supprimée à la demande du propriétaire.
+- Passe « photoréaliste » (30/12) : relief, lumière, ombres portées et fonds marins viennent de l'IGN RGE ALTI ; vue à 45° sur ordinateur. Détail, limites et ce qui n'est pas fait (bâtiments en volume) : dernière section de `_ref/STATUS.md`.
 
 ## Ce qui reste à faire
 1. Photos : 3 fiches gardent une vue aérienne provisoire — bourg, ecrevisses, soufriere. Le propriétaire doit envoyer l'image dans la conversation (liens dans `_ref/carte/photos.md`). Installer en 960x640 dans `public/map/photos/<id>.jpg`, corriger le texte `alt` dans `content/placeCards.ts`.

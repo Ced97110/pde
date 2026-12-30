@@ -65,7 +65,7 @@ export const en: Dictionary = {
     pageInEnglish: "See the Guadeloupe Islands page",
     photoBy: "Photo: {by}",
     stillAlt: "Guadeloupe seen from above, in relief, with the roads leaving Sainte-Anne",
-    credit: "Aerial photographs: IGN. Roads: © OpenStreetMap contributors. Relief: Terrain Tiles.",
+    credit: "Aerial photographs, relief and sea floor: IGN. Roads: © OpenStreetMap contributors. Relief on phones: Terrain Tiles.",
     places: {
       malendure: { name: "Malendure", text: "The turtles of Malendure." },
       ecrevisses: { name: "Cascade aux Écrevisses", text: "A picnic at the Cascade aux Écrevisses." },

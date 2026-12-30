@@ -73,6 +73,7 @@ const FRAGMENT = /* glsl */ `
   uniform sampler2D uMap;
   uniform sampler2D uTerrain;
   uniform sampler2D uCoast;
+  uniform sampler2D uShade;
   uniform vec3 uSun;
   uniform vec3 uHaze;
   uniform vec3 uPictureSea;
@@ -97,7 +98,7 @@ const FRAGMENT = /* glsl */ `
     return vec3(a + (b - a) * u.x + (c - a) * u.y + k * u.x * u.y, du * (vec2(b - a, c - a) + k * u.yx));
   }
 
-  vec3 sea(vec3 photo, float offshore, vec3 view) {
+  vec3 sea(vec3 photo, float offshore, float depth, vec3 view) {
     vec2 p = vWorld.xz;
     float pixel = length(fwidth(p));
     // Swell and ripples. Each fades out before it gets smaller than a few pixels, so nothing shimmers.
@@ -108,13 +109,12 @@ const FRAGMENT = /* glsl */ `
     vec3 normal = normalize(vec3(-slope.x, 1.0, -slope.y));
     float wind = noise(p * 0.09 + 7.0).x * 0.6 + noise(p * 0.23).x * 0.4;
 
-    // Turquoise in the shallows, then blue, then the deep blue of the open sea. The shallows are wider in
-    // some places than in others, and patchy, as sand and reef are.
+    // Water takes the light away with depth: turquoise over a shallow floor, then blue, then the deep blue
+    // of the open sea. The floor is patchy, as sand, seagrass and reef are.
     float patches = noise(p * 0.32 + 3.0).x * 0.65 + noise(p * 1.1).x * 0.35;
-    float reachOut = offshore / mix(0.35, 1.5, noise(p * 0.11 + 19.0).x);
-    vec3 colour = mix(vec3(0.008, 0.12, 0.2), vec3(0.004, 0.062, 0.145), smoothstep(0.05, 0.9, offshore));
-    float shallow = (1.0 - smoothstep(0.02, 0.24, reachOut)) * mix(0.3, 1.0, smoothstep(0.25, 0.75, patches));
-    colour = mix(colour, vec3(0.018, 0.25, 0.26), shallow);
+    float floorSeen = exp(-depth / 5.5) * mix(0.55, 1.0, smoothstep(0.25, 0.75, patches));
+    vec3 colour = mix(vec3(0.004, 0.062, 0.145), vec3(0.008, 0.13, 0.21), exp(-depth / 22.0));
+    colour = mix(colour, vec3(0.03, 0.3, 0.29), floorSeen);
     colour *= 0.88 + 0.24 * wind;
     // Reefs and sand seen in the aerial pictures. Where the picture is plain sea, this adds nothing.
     vec3 seen = clamp(photo - uPictureSea, vec3(-0.02), vec3(0.16));
@@ -152,7 +152,9 @@ const FRAGMENT = /* glsl */ `
       if (land < 0.02) discard;
     #endif
 
-    vec3 colour = land < 1.0 ? sea(photo, coast.b, view) : vec3(0.0);
+    // The depth of the sea floor in metres; past the edge of the map, the open sea.
+    float depth = isInside ? coast.g * coast.g * 40.0 : 40.0;
+    vec3 colour = land < 1.0 ? sea(photo, coast.b, depth, view) : vec3(0.0);
     if (land > 0.0) {
       vec3 ground = texture2D(uTerrain, place).rgb;
       vec2 slope = ground.rg * 2.0 - 1.0;
@@ -165,7 +167,10 @@ const FRAGMENT = /* glsl */ `
       albedo = pow(albedo, vec3(0.9)) * (1.04 - 0.18 * smoothstep(0.18, 0.55, light));
       // Low morning sun, light from the whole sky, less of it at the bottom of the valleys.
       float open = ground.b;
-      vec3 sunlight = vec3(1.0, 0.87, 0.66) * 2.1 * max(dot(normal, uSun), 0.0) * mix(0.55, 1.0, open);
+      // In the shadow of a mountain where the ground towards the sun stands higher than the sun itself.
+      float sunTangent = uSun.y / length(uSun.xz);
+      float lit = smoothstep(-0.05, 0.07, sunTangent - texture2D(uShade, place).r * 1.2);
+      vec3 sunlight = vec3(1.0, 0.87, 0.66) * 2.1 * max(dot(normal, uSun), 0.0) * mix(0.55, 1.0, open) * mix(0.25, 1.0, lit);
       vec3 skylight = mix(vec3(0.24, 0.29, 0.22), vec3(0.56, 0.68, 0.8), normal.y * 0.5 + 0.5) * mix(0.4, 1.0, open);
       colour = mix(colour, albedo * (sunlight + skylight), land);
     }
@@ -211,11 +216,13 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
     return new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   };
   // A light picture of the whole archipelago first; the sharp quarters replace it once the map is shown.
-  const [reliefBuffer, texture, terrain, coast] = await Promise.all([
+  // The slopes that carry the light: about 22 m per pixel on wide screens, 45 m on phones.
+  const [reliefBuffer, texture, terrain, coast, shade] = await Promise.all([
     isSmall ? coarseRelief() : fineRelief().catch(coarseRelief),
     loader.loadAsync("/map/satellite-2048.jpg").then(prepare),
-    data("/map/terrain.jpg"),
+    data(isSmall || !canHoldLarge ? "/map/terrain.jpg" : "/map/terrain-4096.jpg"),
     data("/map/coast.png"),
+    data("/map/shade.jpg"),
   ]);
   const relief = new Uint16Array(reliefBuffer);
   const grid = relief.length === FINE_GRID * FINE_GRID ? FINE_GRID : MAP_GRID;
@@ -239,6 +246,7 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
   const shared = {
     uTerrain: { value: terrain },
     uCoast: { value: coast },
+    uShade: { value: shade },
     uSun: { value: new THREE.Vector3(0, 1, 0) },
     uHaze: { value: new THREE.Color(HAZE) },
     uPictureSea: { value: new THREE.Color(PICTURE_SEA) },
@@ -413,7 +421,7 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
   const frameOverview = (width: number, height: number, covered: number) => {
     const isUpright = width < height;
     // Upright screens look down more steeply, so the islands take more of the height.
-    const tilt = THREE.MathUtils.degToRad(isUpright ? 56 : 39);
+    const tilt = THREE.MathUtils.degToRad(isUpright ? 56 : 45);
     const away = new THREE.Vector3(0.03, Math.sin(tilt), Math.cos(tilt)).normalize();
     const outline = (width < 768 ? MAIN_OUTLINE : [...MAIN_OUTLINE, ...OTHER_ISLANDS]).map(([latitude, longitude]) => point(latitude, longitude));
     const side = isUpright ? 14 : 48;
@@ -621,6 +629,7 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
       texture.dispose();
       terrain.dispose();
       coast.dispose();
+      shade.dispose();
       renderer.dispose();
     },
   };
