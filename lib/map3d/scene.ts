@@ -20,6 +20,8 @@ import {
   smoothstep,
   type Optics,
   type Pose,
+  GLIDE_SECONDS,
+  isNeighbour,
 } from "./dive";
 import { createOptics } from "./optics";
 
@@ -540,7 +542,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   let ring = 0;
   let ringStart = 0;
   // A flight under way: a dive on the selected place, or the way back to the whole island.
-  let flight: { from: Pose; fromOptics: Optics; start: number } | null = null;
+  let flight: { from: Pose; fromOptics: Optics; start: number; isGlide?: boolean } | null = null;
   let arrival = -Infinity;
   let late = 0;
   let cardTop = 0;
@@ -631,9 +633,10 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
     }
   };
   const hasOptics = () => ring > 0.003 || Object.values(optics).some((value) => value > 0.003);
-  const arrive = (time: number) => {
+  const arrive = (time: number, isSoft = false) => {
     flight = null;
-    arrival = time;
+    // A glide stops gently: its arrival is dated early enough for the shake to be over.
+    arrival = isSoft ? time - SHAKE_SECONDS * 1000 : time;
     onArrive(selected!);
   };
 
@@ -648,7 +651,16 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
     const fade = Math.exp(-elapsed * 8);
     isHeld = false;
 
-    if (flight && selected) {
+    if (flight && selected && flight.isGlide) {
+      // Between two neighbours the camera stays low and slides from one to the other, with no optics.
+      const seconds = (time - flight.start) / 1000;
+      const progress = isOnScreen ? smoothstep(0, GLIDE_SECONDS, seconds) : 1;
+      pose = mixPose(flight.from, rest, progress);
+      optics = NO_OPTICS;
+      ring = 1 - smoothstep(0.86, 1, progress);
+      late *= fade;
+      if (progress === 1) arrive(time, true);
+    } else if (flight && selected) {
       const seconds = (time - flight.start) / 1000;
       const lift = smoothstep(0, LIFT_SECONDS, seconds);
       // Off screen nobody sees the fall: go straight to its end.
@@ -765,6 +777,9 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   return {
     select(id, isInstant) {
       if (id) sharpen(id);
+      // Resting on a place, with the next one close by: no need to fall from the sky again.
+      const next = id && routes.has(id) ? anchors.get(id) : null;
+      const isGlide = Boolean(selected && !flight && next && isNeighbour(pose, next));
       selected = id && routes.has(id) ? id : null;
       anchors.delete(ARC_ID);
       yaw = 0;
@@ -797,7 +812,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
         // The shorter way round, after the view was turned by hand.
         const turn = 2 * Math.PI;
         const azimuth = pose.azimuth - turn * Math.round((pose.azimuth - (selected ? 0 : overview.azimuth)) / turn);
-        flight = { from: { ...pose, azimuth }, fromOptics: optics, start };
+        flight = { from: isGlide ? { ...pose } : { ...pose, azimuth }, fromOptics: optics, start, isGlide };
         ringStart = start;
       }
       previous = performance.now();

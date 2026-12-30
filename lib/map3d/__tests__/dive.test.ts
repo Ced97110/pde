@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARRIVAL_FOV, GROUND_CLEARANCE, SHAKE_SECONDS, fallPose, fallen, mixPose, offsetOf, opticsAt, shake, speed, type Pose } from "../dive";
+import { ARRIVAL_FOV, GROUND_CLEARANCE, SHAKE_SECONDS, fallPose, isNeighbour, fallen, mixPose, offsetOf, opticsAt, shake, speed, type Pose } from "../dive";
 
 const top: Pose = { x: 40, y: 0.2, z: -9, distance: 230, pitch: Math.PI / 2, azimuth: 0, fov: 32, top: 0 };
 const end: Pose = { x: 40, y: 0.2, z: -9, distance: 5, pitch: Math.PI / 4, azimuth: -1, fov: ARRIVAL_FOV, top: 300 };
@@ -86,5 +86,12 @@ describe("the dive", () => {
     // It gains height before it moves sideways.
     const early = mixPose(low, top, 0.3);
     expect((early.x - low.x) / (top.x - low.x)).toBeLessThan(0.1);
+  });
+});
+
+describe("two places side by side", () => {
+  it("are neighbours under ten kilometres, and only then", () => {
+    expect(isNeighbour({ x: 0, z: 0 }, { x: 6, z: 7.9 })).toBe(true);
+    expect(isNeighbour({ x: 0, z: 0 }, { x: 6, z: 8.1 })).toBe(false);
   });
 });

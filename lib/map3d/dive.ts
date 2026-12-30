@@ -31,6 +31,11 @@ export interface Optics {
 export const LIFT_SECONDS = 0.7;
 export const FALL_SECONDS = 2.7;
 export const SHAKE_SECONDS = 0.6;
+// Two places closer than this, in kilometres, are neighbours: going from one to the other is a short glide near the
+// ground, not a new fall from the sky. The arrival view shows about that much land around a place.
+export const NEIGHBOUR_KM = 10;
+export const GLIDE_SECONDS = 1.4;
+export const isNeighbour = (from: { x: number; z: number }, to: { x: number; z: number }) => Math.hypot(to.x - from.x, to.z - from.z) < NEIGHBOUR_KM;
 export const WIDEST_FOV = 85;
 export const ARRIVAL_FOV = 50;
 export const ARRIVAL_PITCH = Math.PI / 4;
