@@ -850,9 +850,38 @@ body:has(.mobile-booking-bar) footer {
   padding: 0.75rem 1rem 1rem;
 }
 
-@media (max-height: 760px), (max-width: 767px) {
+@media (max-height: 760px) {
   .island-photo {
     aspect-ratio: 2 / 1;
+  }
+}
+
+/* On a phone the card must leave the island in sight: the photograph stands beside the words, not above them. */
+@media (max-width: 767px) {
+  .island-card {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    width: calc(100% - 2 * var(--page-margin));
+    margin-bottom: 0.5rem;
+  }
+
+  .island-photo {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .island-words {
+    padding: 0.5rem 0.75rem 0.625rem;
+  }
+
+  .island-words .island-name {
+    font-size: 1rem;
+  }
+
+  .island-words .island-page,
+  .island-words .island-back {
+    display: inline-block;
+    margin-right: 1rem;
   }
 }
 
