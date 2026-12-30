@@ -62,8 +62,9 @@ test.describe("layout at 1440px", () => {
 });
 
 for (const [width, height] of [[1440, 900], [390, 844]]) {
-  test(`scrolls the images with the page, without parallax, at ${width}px`, async ({ page }) => {
+  test(`holds the images still in their frames under reduced motion at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/fr");
     const card = cards(page).first();
     for (const offset of [-500, 0, 300]) {
