@@ -101,7 +101,7 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
       const duration = mode === "door" ? text.atTheDoor : `${minutes} min ${labels[mode]}`;
       const time = isGrouped ? null : duration;
       const road = kilometres && kilometres >= 1 ? text.byRoad.replace("{km}", kilometres.toLocaleString(locale, { maximumFractionDigits: 1 })) : null;
-      return { id, name: named ? named.name : place[locale], about: named ? named.text : about[locale], time, road, group: isGrouped ? place[locale] : null };
+      return { id, name: named ? named.name : place[locale], about: named ? named.text : about[locale], time, road, group: isGrouped ? `${place[locale]} · ${minutes} min` : null };
     }),
   );
   const current = places.find(({ id }) => id === selected);
@@ -127,6 +127,8 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
             )}
             <div className="island-words">
               <h3 className="island-name title-type">{typographic(current.name)}</h3>
+              {/* The owner's own words first, then what a visitor may want to know. */}
+              <p className="island-lead">{typographic(current.about)}</p>
               <p>{typographic(placeCards[current.id].summary[locale])}</p>
               <p className="island-facts">{[current.time, current.road].filter(Boolean).join(" · ")}</p>
               {placeCards[current.id].page && (

@@ -26,7 +26,7 @@ test.describe("layout at 1440px", () => {
   test("shows the logo at three times its header size, in place of the name", async ({ page }) => {
     const logo = footer(page).locator("img");
     await expect(logo).toHaveAttribute("src", /logo-pieds\.svg/);
-    await expect(logo).toHaveAttribute("alt", "Les Pieds dans l'eau");
+    await expect(logo).toHaveAttribute("alt", "Les Eaux Bleues");
     await logo.scrollIntoViewIfNeeded();
     await expect.poll(() => logo.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
     const header = await page.locator("body > header .header-logo").boundingBox();

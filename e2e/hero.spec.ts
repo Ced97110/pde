@@ -75,7 +75,7 @@ for (const [route, width] of [["/fr", 1440], ["/fr", 1024], ["/fr", 768], ["/fr"
 test("links the logo to the home page with an accessible name", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/fr/tarifs");
-  await page.getByRole("banner").getByRole("link", { name: "Les Pieds dans l'eau" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Les Eaux Bleues" }).click();
   await expect(page).toHaveURL(/\/fr$/);
 });
 

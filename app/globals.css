@@ -990,6 +990,11 @@ body:has(.mobile-booking-bar) footer {
   font-size: var(--type-h4);
 }
 
+.island-lead {
+  margin-bottom: 0.25rem;
+  font-weight: 500;
+}
+
 .island-facts {
   margin-top: 0.25rem;
   font-weight: 500;

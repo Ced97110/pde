@@ -1,7 +1,7 @@
 export type Locale = "fr" | "en";
 
 export const business = {
-  name: "Les Pieds dans l'eau",
+  name: "Les Eaux Bleues",
   alternateName: "Résidence Les Eaux Bleues",
   tagline: {
     fr: "Gîtes touristiques en bord de mer à Sainte-Anne, Guadeloupe",

@@ -202,3 +202,10 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Problem met: with the traffic moving the map redraws all the time; under software rendering a second page starved and a capture script timed out. Fix: 30 pictures a second when only the traffic moves, nothing when the map is off screen or under reduced motion. Still to measure on a real phone: battery and heat.
 - Design rules: no CSS gradient and no pill-shaped button are allowed (e2e/design-system.spec.ts), so the pin's volume is an SVG gradient inside the button and the glass tags are spans.
 - Decision of the owner (2026-12-30): the dusk version is kept.
+
+## The owner's text, checked line by line (2026-12-30)
+- The owner gave the name: the residence is "Les Eaux Bleues". content/business.ts `name` changed (page titles, footer, logo alt, structured data). The logo picture still reads "Les Pieds dans l'eau" (header, footer, 3D logo): waiting for the owner's word on a new logo.
+- Problem found: the owner's sentences for each place (content/distances.ts `text`) were computed but no longer shown since the place cards replaced the list; the cards showed only summaries written by a session. Fix: the owner's sentence is the first, bold line of the card (`.island-lead`), the summary follows. Some summaries now repeat it (Grande Vigie, Gosier): to tighten.
+- Put back, in the owner's words: "La plage du bourg à Sainte-Anne est la plus belle plage de Guadeloupe" and the nautical base and Creole specialities (lagoon captions); "Climatisation, wifi, TV. Parking privé." (host section); "50 min" for the four Basse-Terre places in the strip (the owner confirmed the drive times; a session had hidden it because web sources give about 90 min to La Soufrière).
+- Still not the owner's words: the site says "gîtes" where the text says "appartements" and "résidence"; "Chez Marie-Claude", "Tout moun byenvini", "Trois gîtes, une plage" and the three paragraphs of the Situation page are not in the text.
+
