@@ -7,8 +7,10 @@
 @import "tailwindcss";
 
 :root {
-  /* The manifesto is the curtain over the beach photo: both read this height. */
-  --manifesto-height: 80svh;
+  /* Where the horizon of every hero photo falls, as a share of the pane height. Same value in app/[locale]/page.tsx. */
+  --horizon: 64%;
+  /* Sampled on the sun of the beach photos. */
+  --ember: #feb262;
   --ease-menu: cubic-bezier(0.65, 0, 0.35, 1);
   --ground: #ffffff;
   --highlight: #8ad6d1;
@@ -26,6 +28,8 @@
   --type-h2: calc(30.6667px + 0.41667vw);
   --type-h3: calc(27.3333px + 0.20833vw);
   --type-h4: calc(21.6667px + 0.10417vw);
+  /* The clock only: 128px at 1440, 75.5px at 390. */
+  --type-display: calc(56px + 5vw);
 }
 
 @theme inline {
@@ -220,50 +224,176 @@ h3,
   background: var(--persienne);
 }
 
-.hero {
+/* The first screen is the lagoon itself, drawn live (components/Lagoon.tsx). It stays in place while its words scroll
+   through it, and slides under the header, which turns clear over it. */
+.lagoon {
+  position: relative;
+  margin-top: -5rem;
   background: var(--persienne);
+  color: #fff;
+}
+
+.lagoon-view {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.lagoon-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.lagoon[data-live="true"] .lagoon-canvas {
+  opacity: 1;
+}
+
+.lagoon-copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100svh;
+  margin-top: -100svh;
+  padding: 6.5rem var(--page-margin) 1.75rem;
+}
+
+.lagoon-sky {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.sun-time {
+  min-height: 1em;
+  margin-top: 0.5rem;
+  font-family: var(--font-title), "Times New Roman", serif;
+  font-size: min(var(--type-display), 17svh);
+  line-height: 1;
+}
+
+.sun-phrase {
+  min-height: 1.5em;
+  margin-top: 0.5rem;
+}
+
+/* A day from midnight to midnight: the sun is the handle, and the two marks are its rise and its set. */
+.sun-scrub {
+  position: relative;
+  width: min(34rem, 100%);
+  margin-top: 1.25rem;
+  padding-bottom: 1.25rem;
+}
+
+.sun-scrub input {
+  display: block;
+  width: 100%;
+  height: 1.5rem;
+  appearance: none;
+  background: transparent;
+  cursor: grab;
+}
+
+.sun-scrub input:active {
+  cursor: grabbing;
+}
+
+.sun-scrub input::-webkit-slider-runnable-track {
+  height: 1px;
+  background: currentColor;
+}
+
+.sun-scrub input::-moz-range-track {
+  height: 1px;
+  background: currentColor;
+}
+
+.sun-scrub input::-webkit-slider-thumb {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: -0.5625rem;
+  border: 0;
+  border-radius: 50%;
+  appearance: none;
+  background: var(--ember);
+}
+
+.sun-scrub input::-moz-range-thumb {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ember);
+}
+
+.sun-scrub input:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+.sun-tick {
+  position: absolute;
+  top: 0.5rem;
+  translate: -50% 0;
+  padding-top: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.sun-tick::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 0.5rem;
+  background: currentColor;
+}
+
+.sun-hint {
+  min-height: 1.5rem;
+  margin-top: 0.75rem;
+}
+
+.sun-now {
+  display: none;
+  padding-block: 0.375rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.lagoon[data-scrubbed="true"] .sun-now {
+  display: inline;
+}
+
+.lagoon[data-scrubbed="true"] .sun-hint-text,
+.lagoon[data-ready="false"] .sun-scrub,
+.lagoon[data-ready="false"] .sun-hint {
+  display: none;
+}
+
+/* The title and the booking button stand in the water: the surface is drawn just above this block. */
+.lagoon-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
 }
 
 .hero-title {
-  max-width: 64rem;
-  margin-inline: auto;
-  text-align: center;
+  max-width: 46rem;
+  font-size: var(--type-h4);
+  line-height: 1.3;
   text-wrap: balance;
 }
 
-/* Twice the size on the hero only, by scale so the size eases both ways.
-   Scaled from its top edge, the logo grows down past the 80px header without moving the columns. */
-.header-logo {
-  transform-origin: 50% 0;
-  transition: transform 600ms ease;
-}
-
-body:has(.hero):not([data-header="solid"]) .header-logo {
-  transform: scale(2);
-  /* No single name colour reads on both photos, the white header and the dark footer. */
-  content: url("/brand/logo-pieds-light.svg");
-}
-
-/* On the hero the language stays hidden and fades in with the white header; the menu always shows. */
-.header-side {
-  transition:
-    opacity 300ms ease,
-    visibility 300ms;
-}
-
-body:has(.hero):not([data-header="solid"]) .header-side {
-  visibility: hidden;
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .header-logo,
-  .header-side {
-    transition: none;
-  }
-}
-
-/* White, as the primary button's dark fill would sink into the veiled photos. */
 .hero-book {
   background: #fff;
   color: var(--ink);
@@ -273,40 +403,87 @@ body:has(.hero):not([data-header="solid"]) .header-side {
   background: var(--highlight);
 }
 
-/* The second photo fades over the first. Reduced motion stays on the first. */
-.hero-slide + .hero-slide {
-  opacity: 0;
-  animation: hero-crossfade 14s ease-in-out infinite;
-}
-
-@keyframes hero-crossfade {
-  0%,
-  43% {
-    opacity: 0;
-  }
-
-  50%,
-  93% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
+@media (min-width: 768px) {
+  .lagoon-foot {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 2rem;
+    text-align: left;
   }
 }
 
-/* The inline bootstrap hides these before paint; the delayed reveal covers a failed intro. */
-html[data-hero-intro="pending"] .hero-media,
-html[data-hero-intro="pending"] .hero-title,
-html[data-hero-intro="pending"] .hero-book,
-html[data-hero-intro="pending"] body > header {
-  visibility: hidden;
-  animation: hero-failsafe 0s 3s forwards;
+body[data-header="hero"] > header,
+body[data-header="deep"] > header {
+  border-color: transparent;
+  background: transparent;
+  color: #fff;
 }
 
-@keyframes hero-failsafe {
-  to {
-    visibility: visible;
+body[data-header="deep"] > header {
+  background: var(--persienne);
+}
+
+body > header {
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease,
+    color 300ms ease;
+}
+
+/* The dark name of the logo would sink into the water. */
+body[data-header="hero"] .header-logo,
+body[data-header="deep"] .header-logo {
+  content: url("/brand/logo-pieds-light.svg");
+}
+
+body[data-header="hero"] > header summary,
+body[data-header="deep"] > header summary {
+  border-color: currentColor;
+}
+
+/* The manifesto is read under the surface. */
+.manifesto {
+  min-height: 130svh;
+  padding-block: 20svh;
+}
+
+/* Beach photos side by side, each placed so that its horizon falls on the same line. */
+.frieze {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 0.75rem;
+  height: 70svh;
+}
+
+.hero-pane {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-pane:nth-child(n + 3) {
+  display: none;
+}
+
+.hero-photo {
+  position: absolute;
+  inset-inline: 0;
+}
+
+@media (min-width: 768px) {
+  .frieze {
+    grid-template-columns: 26fr 15fr 15fr 44fr;
+    height: 86svh;
+  }
+
+  .hero-pane:nth-child(n + 3) {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lagoon-canvas,
+  body > header {
+    transition: none;
   }
 }
 
@@ -316,48 +493,6 @@ html[data-hero-intro="pending"] body > header {
 
 .reveal-word {
   display: inline-block;
-}
-
-/* The block padding reserves the height of the tallest picture, so the text is never covered. */
-.manifesto {
-  --picture-width: clamp(96px, 16vw, 260px);
-  min-height: var(--manifesto-height);
-  padding-block: calc(var(--picture-width) * 0.97 + 2.5rem);
-}
-
-.manifesto-picture {
-  position: absolute;
-  width: var(--picture-width);
-}
-
-.manifesto-star {
-  bottom: 1.5rem;
-  left: var(--page-margin);
-}
-
-.manifesto-shell {
-  top: 1.5rem;
-  right: var(--page-margin);
-}
-
-body:has(.hero) > header {
-  position: absolute;
-  inset: 0 0 auto;
-  border-color: transparent;
-  background: transparent;
-  color: #fff;
-  transition:
-    background-color 200ms ease-out,
-    border-color 200ms ease-out,
-    color 200ms ease-out;
-}
-
-body[data-header] > header {
-  position: fixed;
-}
-
-body:has(.hero):not([data-header="solid"]) > header summary {
-  border-color: currentColor;
 }
 
 /* As wide as its label: otherwise the empty space beside it opens the menu. */
@@ -641,12 +776,6 @@ summary::-webkit-details-marker {
   overflow: hidden;
 }
 
-body[data-header="solid"] > header {
-  border-color: var(--line);
-  background: var(--ground);
-  color: var(--ink);
-}
-
 .roll {
   position: relative;
   display: inline-block;
@@ -667,15 +796,9 @@ body[data-header="solid"] > header {
   left: 0;
 }
 
-/* The stage ends one screen below the photo, so the photo only sticks while the next section covers it.
-   Without this limit it would stay behind every later section. */
-/* The photo's stage starts at the top of the manifesto, never higher, so it cannot show over the hero.
-   The manifesto is at least as tall as that overlap, and may grow taller: the photo then simply starts lower.
-   Height: the reveal, half a screen in full view, one screen covered by the gîtes,
-   plus the screen the sticky photo itself occupies. */
+/* The photo stays in place for one screen, then the gîtes rise over it. */
 .beach-stage {
-  height: calc(var(--manifesto-height) + 250svh);
-  margin-top: calc(-1 * var(--manifesto-height));
+  height: 200svh;
 }
 
 .beach-cover {
@@ -688,9 +811,92 @@ body[data-header="solid"] > header {
   inset: 0;
 }
 
-/* Plain veil: gradients are banned. Value set by e2e/units.spec.ts, which measures 4.5:1 on the real photos. */
-.unit-card-veil {
-  background: rgb(0 0 0 / 0.53);
+/* Set in the open sky of the photo, in ink: no veil over the picture. */
+.beach-line {
+  position: absolute;
+  inset: 20% var(--page-margin) auto;
+  color: var(--ink);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Each gîte's photo is drawn to the scale of its floor area, all standing on the same line. */
+.units-scale {
+  display: grid;
+  gap: 3rem;
+}
+
+.scale-card {
+  display: block;
+  width: calc(var(--scale) * 100%);
+}
+
+.scale-photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+.scale-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-top: 1rem;
+}
+
+@media (min-width: 768px) {
+  .units-scale {
+    grid-template-columns: var(--columns);
+    grid-template-rows: auto auto;
+    gap: 0 0.75rem;
+  }
+
+  .scale-card {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    width: auto;
+  }
+
+  .scale-photo {
+    align-self: end;
+  }
+}
+
+/* How far each outing is: the ink rule is as long as the trip, on the scale of the longest one. */
+.around-row {
+  position: relative;
+  display: grid;
+  gap: 0.25rem 0.75rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--surface-alt);
+}
+
+.around-row::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: calc(var(--share) * 100%);
+  height: 1px;
+  background: var(--ink);
+}
+
+.around-row::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: calc(var(--share) * 100%);
+  width: 1px;
+  height: 7px;
+  background: var(--ink);
+}
+
+@media (min-width: 768px) {
+  .around-row {
+    grid-template-columns: 12rem 1fr;
+    align-items: baseline;
+  }
 }
 
 /* Touch screens have no hover, so they never download the second photo. */
@@ -732,9 +938,6 @@ body:has(.mobile-booking-bar) footer {
     scroll-behavior: auto;
   }
 
-  .hero-slide + .hero-slide {
-    animation: none;
-  }
 }
 
 /* CSS-only lightbox: targeted via #photo-N anchors, no JS needed. */

@@ -150,3 +150,14 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - On request, composition taken from hoteldutassosorrento.com (Awwwards nominee, slug hotel-du-tasso), own assets only: pale frame, white panel, small photo top left, tall video right, title bottom left, panel opening at the intro. Phone: full-screen video, centred title. No logo, copy, photo or font taken from it. No scroll-down button: the hero stays title-only.
 - Header logo doubled to 128px on the hero only, back to 64px in the solid header and on the other pages.
 - Section 3 photo replaced by chambre-balcon.webp (original 2026-10-14 53, Michel R. Photography) because the old beach photo had no licence. The old file remains in the git history.
+
+## Live lagoon (2026-12-30)
+- On request ("build it from scratch", aim: an award): the first screen is the lagoon drawn live in WebGL 2 (lib/lagoon, components/Lagoon.tsx), no new dependency. Sky, sun and light follow the hour at Sainte-Anne (lib/sun.ts, checked against the astral ephemeris in lib/__tests__/sun.test.ts). Dragging the sun on the day line changes the hour; scrolling raises the waterline and the manifesto is read under the surface.
+- Island outlines are computed from the map as seen from the town beach: Basse-Terre 229° to 290° (La Soufrière at 236°, 2.3° high), Les Saintes around 210°, Marie-Galante 147° to 172°. The December sun sets at 246°, behind Basse-Terre.
+- White text on the picture: the shader holds the sky to a luminance of 0.16 where words are set. Measured on screenshots at 06:20, 07:30, 12:00 and 17:25: 4.9:1 or more.
+- New photos from the owner in public/images/plage (1600 px, sent through a messaging app: ask for the originals). The Canva starfish and shell, marked AI generated, are removed.
+- Gîtes: each photo is sized to the floor area (side = square root of area / 70 m²), bottoms aligned. No veil, no text on photos.
+- Frieze: beach photos placed so that their horizons fall on one line (64% of the height). Horizon measured on each file, in app/[locale]/page.tsx.
+- "Autour": the ink rule of each row is as long as the trip, on the scale of the longest (50 min). Text from the owner's presentation of the residence.
+- The rendered sky is a picture, not a CSS gradient: e2e/design-system.spec.ts still bans gradients on elements. 128px added to the type scale, for the clock only.
+- To confirm with the owner: the sun photos are read as sunrise (land on the left, so the camera looks east); the lines "Les pieds dans l'eau. Ou presque." and the closing line; "plus belle plage de l'île" is the owner's own claim.
