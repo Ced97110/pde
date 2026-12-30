@@ -38,15 +38,20 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const isSmall = window.innerWidth < 768;
-  const textureSize = renderer.capabilities.maxTextureSize >= 4096 ? 4096 : 2048;
+  const canHoldLarge = renderer.capabilities.maxTextureSize >= 4096;
 
+  const loader = new THREE.TextureLoader();
+  const prepare = (loaded: THREE.Texture) => {
+    loaded.colorSpace = THREE.SRGBColorSpace;
+    loaded.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return loaded;
+  };
+  // A light picture of the whole archipelago first; the sharp quarters replace it once the map is shown.
   const [reliefBuffer, texture] = await Promise.all([
     fetch("/map/relief.bin").then((response) => response.arrayBuffer()),
-    new THREE.TextureLoader().loadAsync(`/map/satellite-${textureSize}.jpg`),
+    loader.loadAsync("/map/satellite-2048.jpg").then(prepare),
   ]);
   const relief = new Uint16Array(reliefBuffer);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
   // Altitude in kilometres at a point, between the four nearest cells.
   const altitude = (longitude: number, latitude: number) => {
@@ -64,22 +69,115 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
   scene.background = new THREE.Color(SEA);
   scene.fog = new THREE.Fog(SEA, 140, 420);
 
-  // The land: one vertex per altitude cell on wide screens, one in two on phones.
+  // The land, in four quarters so each can carry its own sharp picture. One vertex per altitude cell on wide
+  // screens, one in two on phones. Normals come from the altitudes, so the quarters join without a seam.
   const step = isSmall ? 2 : 1;
-  const segments = (MAP_GRID - 1) / step;
-  const cells = Math.floor(segments);
-  const ground = new THREE.PlaneGeometry(WIDTH * (1 - 1 / MAP_GRID), DEPTH * (1 - 1 / MAP_GRID), cells, cells);
-  ground.rotateX(-Math.PI / 2);
-  const positions = ground.attributes.position;
-  for (let row = 0; row <= cells; row++) {
-    for (let column = 0; column <= cells; column++) {
-      const cell = Math.min(row * step, MAP_GRID - 1) * MAP_GRID + Math.min(column * step, MAP_GRID - 1);
-      positions.setY(row * (cells + 1) + column, (relief[cell] / 1000) * EXAGGERATION);
+  const half = MAP_GRID / 2;
+  const cellWidth = WIDTH / MAP_GRID;
+  const cellDepth = DEPTH / MAP_GRID;
+  const height = (row: number, column: number) =>
+    (relief[THREE.MathUtils.clamp(row, 0, MAP_GRID - 1) * MAP_GRID + THREE.MathUtils.clamp(column, 0, MAP_GRID - 1)] / 1000) * EXAGGERATION;
+  const quarters: { material: THREE.MeshStandardMaterial; row: number; column: number }[] = [];
+  for (const quarterRow of [0, 1]) {
+    for (const quarterColumn of [0, 1]) {
+      const rows: number[] = [];
+      const columns: number[] = [];
+      for (let cell = quarterRow * half; cell < (quarterRow + 1) * half; cell += step) rows.push(cell);
+      for (let cell = quarterColumn * half; cell < (quarterColumn + 1) * half; cell += step) columns.push(cell);
+      // The first quarter of each pair reaches the first cell of the next one.
+      rows.push(quarterRow ? MAP_GRID - 1 : half);
+      columns.push(quarterColumn ? MAP_GRID - 1 : half);
+      const vertices: number[] = [];
+      const normals: number[] = [];
+      const uvs: number[] = [];
+      const indices: number[] = [];
+      for (const row of rows) {
+        for (const column of columns) {
+          vertices.push((column + 0.5) * cellWidth - WIDTH / 2, height(row, column), (row + 0.5) * cellDepth - DEPTH / 2);
+          const normal = new THREE.Vector3(
+            (height(row, column - 1) - height(row, column + 1)) / (2 * cellWidth),
+            1,
+            (height(row - 1, column) - height(row + 1, column)) / (2 * cellDepth),
+          ).normalize();
+          normals.push(normal.x, normal.y, normal.z);
+          uvs.push(((column + 0.5) / MAP_GRID) * 2 - quarterColumn, 1 - (((row + 0.5) / MAP_GRID) * 2 - quarterRow));
+        }
+      }
+      for (let row = 0; row < rows.length - 1; row++) {
+        for (let column = 0; column < columns.length - 1; column++) {
+          const corner = row * columns.length + column;
+          indices.push(corner, corner + columns.length, corner + 1, corner + 1, corner + columns.length, corner + columns.length + 1);
+        }
+      }
+      const ground = new THREE.BufferGeometry();
+      ground.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+      ground.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+      ground.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+      ground.setIndex(indices);
+      const whole = texture.clone();
+      whole.repeat.set(0.5, 0.5);
+      whole.offset.set(quarterColumn * 0.5, (1 - quarterRow) * 0.5);
+      const material = new THREE.MeshStandardMaterial({ map: whole, roughness: 1, metalness: 0 });
+      scene.add(new THREE.Mesh(ground, material));
+      quarters.push({ material, row: quarterRow, column: quarterColumn });
     }
   }
-  ground.computeVertexNormals();
-  const land = new THREE.Mesh(ground, new THREE.MeshStandardMaterial({ map: texture, roughness: 1, metalness: 0 }));
-  scene.add(land);
+  // Around each place, a patch of the same ground carries a picture four times finer. It loads when the place is chosen.
+  const DETAIL_SPAN = 40;
+  const details = new Set<string>();
+  const sharpen = (id: string) => {
+    const place = mapPlaces.find((entry) => entry.id === id);
+    if (!place || details.has(id)) return;
+    details.add(id);
+    const first = (cell: number) => THREE.MathUtils.clamp(2 * Math.floor((cell - DETAIL_SPAN / 2) / 2 + 0.5), 0, MAP_GRID - DETAIL_SPAN - 2);
+    const firstColumn = first(((place.longitude - MAP_BOUNDS.west) / (MAP_BOUNDS.east - MAP_BOUNDS.west)) * MAP_GRID - 0.5);
+    const firstRow = first(((MAP_BOUNDS.north - place.latitude) / (MAP_BOUNDS.north - MAP_BOUNDS.south)) * MAP_GRID - 0.5);
+    loader
+      .loadAsync(`/map/detail-${id}.jpg`)
+      .then((picture) => {
+        if (isDisposed) return picture.dispose();
+        const vertices: number[] = [];
+        const normals: number[] = [];
+        const uvs: number[] = [];
+        const indices: number[] = [];
+        const side = DETAIL_SPAN / step + 1;
+        for (let row = 0; row < side; row++) {
+          for (let column = 0; column < side; column++) {
+            const cellRow = firstRow + row * step;
+            const cellColumn = firstColumn + column * step;
+            vertices.push((cellColumn + 0.5) * cellWidth - WIDTH / 2, height(cellRow, cellColumn), (cellRow + 0.5) * cellDepth - DEPTH / 2);
+            const normal = new THREE.Vector3(
+              (height(cellRow, cellColumn - 1) - height(cellRow, cellColumn + 1)) / (2 * cellWidth),
+              1,
+              (height(cellRow - 1, cellColumn) - height(cellRow + 1, cellColumn)) / (2 * cellDepth),
+            ).normalize();
+            normals.push(normal.x, normal.y, normal.z);
+            uvs.push(column / (side - 1), 1 - row / (side - 1));
+          }
+        }
+        for (let row = 0; row < side - 1; row++) {
+          for (let column = 0; column < side - 1; column++) {
+            const corner = row * side + column;
+            indices.push(corner, corner + side, corner + 1, corner + 1, corner + side, corner + side + 1);
+          }
+        }
+        const ground = new THREE.BufferGeometry();
+        ground.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+        ground.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+        ground.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+        ground.setIndex(indices);
+        // Same vertices as the land below: the offset keeps the patch in front.
+        const patch = new THREE.Mesh(
+          ground,
+          new THREE.MeshStandardMaterial({ map: prepare(picture), roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+        );
+        patch.renderOrder = 1;
+        scene.add(patch);
+        request();
+      })
+      .catch(() => details.delete(id));
+  };
+
   const sea = new THREE.Mesh(
     new THREE.PlaneGeometry(1200, 1200).rotateX(-Math.PI / 2),
     new THREE.MeshStandardMaterial({ color: SEA, roughness: 1, metalness: 0 }),
@@ -201,8 +299,8 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
       const heading = end.clone().sub(home).setY(0);
       if (heading.lengthSq() < 0.01) heading.set(0, 0, -1);
       heading.normalize().applyAxisAngle(THREE.Object3D.DEFAULT_UP, yaw);
-      // Never closer than 12 km: one pixel of the picture covers 20 m of land. Upright screens step further back.
-      const reach = THREE.MathUtils.clamp(total * 0.3, 12, 20) * (camera.aspect < 1 ? 1.3 : 1);
+      // Never closer than 5 km: around a place, one pixel of the picture covers 3.5 m of land. Upright screens step further back.
+      const reach = THREE.MathUtils.clamp(total * 0.25, 5, 14) * (camera.aspect < 1 ? 1.3 : 1);
       wantedTarget.copy(head);
       wantedPosition.copy(head).addScaledVector(heading, -reach * (1.3 - 0.2 * eased)).setY(head.y + reach * (0.7 - 0.1 * eased));
       isMoving = progress < 1;
@@ -252,8 +350,25 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
   project();
   onReady();
 
+  // 10 m per pixel on wide screens, 20 m on phones and on graphics cards with small textures.
+  if (canHoldLarge) {
+    for (const { material, row, column } of quarters) {
+      loader
+        .loadAsync(isSmall ? `/map/satellite-4096-${row}${column}.jpg` : `/map/satellite-8192-${row}${column}.jpg`)
+        .then((sharp) => {
+          if (isDisposed) return sharp.dispose();
+          sharp.wrapS = sharp.wrapT = THREE.ClampToEdgeWrapping;
+          material.map?.dispose();
+          material.map = prepare(sharp);
+          request();
+        })
+        .catch(() => undefined);
+    }
+  }
+
   return {
     select(id, isInstant) {
+      if (id) sharpen(id);
       selected = id && routes.has(id) ? id : null;
       yaw = 0;
       for (const [routeId, { line, path }] of routes) {
@@ -285,6 +400,7 @@ export async function createMapScene({ canvas, onFrame, onReady }: Options): Pro
       scene.traverse((object) => {
         if (object instanceof THREE.Mesh || object instanceof Line2) {
           object.geometry.dispose();
+          (object.material as THREE.MeshStandardMaterial).map?.dispose();
           (object.material as THREE.Material).dispose();
         }
       });

@@ -60,7 +60,7 @@ export const fr = {
     byRoad: "{km} km par la route",
     back: "Revenir à l'île entière",
     stillAlt: "La Guadeloupe vue du ciel, en relief, avec les routes qui partent de Sainte-Anne",
-    credit: "Images : données Copernicus Sentinel modifiées, 2024 à 2026. Routes : © les contributeurs d'OpenStreetMap. Relief : Terrain Tiles.",
+    credit: "Photographies aériennes : IGN. Routes : © les contributeurs d’OpenStreetMap. Relief : Terrain Tiles.",
     places: {
       malendure: { name: "Malendure", text: "Les tortues de Malendure." },
       ecrevisses: { name: "La cascade aux Écrevisses", text: "Un pique-nique à la cascade aux Écrevisses." },

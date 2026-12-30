@@ -62,7 +62,7 @@ export const en: Dictionary = {
     byRoad: "{km} km by road",
     back: "Back to the whole island",
     stillAlt: "Guadeloupe seen from above, in relief, with the roads leaving Sainte-Anne",
-    credit: "Imagery: modified Copernicus Sentinel data, 2024 to 2026. Roads: © OpenStreetMap contributors. Relief: Terrain Tiles.",
+    credit: "Aerial photographs: IGN. Roads: © OpenStreetMap contributors. Relief: Terrain Tiles.",
     places: {
       malendure: { name: "Malendure", text: "The turtles of Malendure." },
       ecrevisses: { name: "Cascade aux Écrevisses", text: "A picnic at the Cascade aux Écrevisses." },
