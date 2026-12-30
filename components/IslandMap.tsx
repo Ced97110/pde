@@ -97,6 +97,27 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
 
   return (
     <div className="island" data-ready={isReady || undefined} onKeyDown={(event) => event.key === "Escape" && selected && choose(null)}>
+      {/* The card of the chosen place stands clear of the road: above the map on a phone, in its upper corner on a wide screen. */}
+      <div className="island-stage">
+        {current && (
+          <div className="island-card" aria-live="polite">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a small fixed picture, already sized for the card */}
+            <img key={current.id} className="island-photo" src={`/map/photos/${current.id}.jpg`} alt={typographic(placeCards[current.id].alt[locale])} width={960} height={640} />
+            <div className="island-words">
+              <h3 className="island-name title-type">{typographic(current.name)}</h3>
+              <p>{typographic(placeCards[current.id].summary[locale])}</p>
+              <p className="island-facts">{[current.time, current.road].filter(Boolean).join(" · ")}</p>
+              {placeCards[current.id].page && (
+                <a className="island-page" href={placeCards[current.id].page![locale] ?? placeCards[current.id].page!.en} target="_blank" rel="noopener noreferrer">
+                  {typographic(placeCards[current.id].page![locale] ? text.page : text.pageInEnglish)}
+                </a>
+              )}
+              <button type="button" className="island-back" onClick={() => choose(null)}>
+                {typographic(text.back)}
+              </button>
+            </div>
+          </div>
+        )}
       <div ref={view} className="island-view">
         {/* eslint-disable-next-line @next/next/no-img-element -- a plain still under the canvas, shown until WebGL draws and when it cannot */}
         <img className="island-still" src="/map/overview.jpg" alt={typographic(text.stillAlt)} width={1600} height={1000} loading="lazy" />
@@ -114,27 +135,7 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
 
         {/* The map fills the section: the place chosen is told over it, and the places run in one strip along its foot. */}
         <div className="island-panel">
-          {current ? (
-            <div className="island-card" aria-live="polite">
-              {/* eslint-disable-next-line @next/next/no-img-element -- a small fixed picture, already sized for the card */}
-              <img key={current.id} className="island-photo" src={`/map/photos/${current.id}.jpg`} alt={typographic(placeCards[current.id].alt[locale])} width={960} height={640} />
-              <div className="island-words">
-                <h3 className="island-name title-type">{typographic(current.name)}</h3>
-                <p>{typographic(placeCards[current.id].summary[locale])}</p>
-                <p className="island-facts">{[current.time, current.road].filter(Boolean).join(" · ")}</p>
-                {placeCards[current.id].page && (
-                  <a className="island-page" href={placeCards[current.id].page![locale] ?? placeCards[current.id].page!.en} target="_blank" rel="noopener noreferrer">
-                    {typographic(placeCards[current.id].page![locale] ? text.page : text.pageInEnglish)}
-                  </a>
-                )}
-                <button type="button" className="island-back" onClick={() => choose(null)}>
-                  {typographic(text.back)}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <p className="island-hint">{typographic(text.hint)}</p>
-          )}
+          {!current && <p className="island-hint">{typographic(text.hint)}</p>}
           <ul ref={list} className="island-list">
             {places.map(({ id, name, time, group }) => (
               <li key={id}>
@@ -146,6 +147,7 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
             ))}
           </ul>
         </div>
+      </div>
       </div>
       <p className="island-credit">{text.credit}</p>
     </div>

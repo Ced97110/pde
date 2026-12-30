@@ -832,9 +832,17 @@ body:has(.mobile-booking-bar) footer {
 }
 
 /* The card of the chosen place: its photograph, then a few words. */
+.island-stage {
+  position: relative;
+}
+
 .island-card {
-  width: min(21rem, calc(100% - 2 * var(--page-margin)));
-  margin: 0 var(--page-margin) 0.75rem;
+  position: absolute;
+  top: 1rem;
+  left: var(--page-margin);
+  z-index: 2;
+  width: 21rem;
+  background: rgb(6 42 44 / 0.86);
 }
 
 .island-photo {
@@ -858,12 +866,27 @@ body:has(.mobile-booking-bar) footer {
 
 /* On a phone the photograph leads: the name is written on it, and the words below stay short so the island remains in sight. */
 @media (max-width: 767px) {
+  /* One screen for both: the card above, the map with the whole road below. */
+  .island-stage {
+    display: flex;
+    flex-direction: column;
+    height: calc(100svh - 5rem);
+    min-height: 26rem;
+  }
+
+  .island-stage .island-view {
+    flex: 1;
+    height: auto;
+    min-height: 12rem;
+  }
+
   .island-card {
+    position: static;
     display: grid;
     grid-template-columns: auto 1fr;
-    width: calc(100% - 2 * var(--page-margin));
-    margin-bottom: 0.5rem;
+    width: auto;
     padding-bottom: 0.625rem;
+    background: var(--ink);
   }
 
   .island-words {
