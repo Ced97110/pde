@@ -8,7 +8,7 @@ import type { Locale } from "@/content/dictionaries";
 import { locales } from "@/content/dictionaries";
 import { descent, unitColours } from "@/content/descent";
 import type { DescentScene } from "@/lib/descent/scene";
-import { EXIT, PAGE_SCREENS, STEPS, follow, positionAt, restingStep, screensFor } from "@/lib/descent/timeline";
+import { EXIT, PAGE_SCREENS, STEPS, fallAt, follow, landingAt, positionAt, restingStep, screensFor } from "@/lib/descent/timeline";
 import type { MapScene } from "@/lib/map3d/scene";
 
 // One face for the whole opening, in three weights.
@@ -18,7 +18,6 @@ type Phase = "card" | "descent" | "rising" | "map" | "entering" | "stills";
 
 // Night has fallen on the last step: it gives way to the island at dusk once the island is ready.
 const LEAVE_SECONDS = 1.2;
-const LEAVE_AT_MOST_SECONDS = 6;
 const FLIGHT_SECONDS = 4.6;
 const SHORT_FLIGHT_SECONDS = 0.8;
 const WORDS_A_SECOND = 3;
@@ -58,7 +57,6 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
   // The card stays a moment over the scene it gives way to.
   const [isLeavingCard, setIsLeavingCard] = useState(false);
   const [isReminded, setIsReminded] = useState(false);
-  const [isMapReady, setIsMapReady] = useState(false);
   const [veil, setVeil] = useState<{ colour: string; state: "in" | "out"; seconds: number } | null>(null);
 
   const root = useRef<HTMLDivElement>(null);
@@ -70,18 +68,25 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
   const smooth = useRef<Smooth | null>(null);
   const shown = useRef(0);
   const pointer = useRef({ x: 0, y: 0 });
-  const mapIsReady = useRef(false);
 
   // The scene is prepared behind the first screens; the start button waits for it.
   useEffect(() => {
     let isCancelled = false;
     let created: DescentScene | null = null;
-    import("@/lib/descent/scene")
-      .then(({ createDescentScene }) => createDescentScene(canvas.current!))
-      .then((ready) => {
-        if (isCancelled) return ready.dispose();
+    let built: MapScene | null = null;
+    // The photographs, and under them the island's own map, which the descent comes down on.
+    const island = new Promise<MapScene>((resolve, reject) => {
+      import("@/lib/map3d/scene")
+        .then(({ createMapScene }) => createMapScene({ canvas: mapCanvas.current!, onFrame: () => undefined, onReady: () => undefined, onArrive: () => undefined }))
+        .then(resolve, reject);
+    });
+    Promise.all([import("@/lib/descent/scene").then(({ createDescentScene }) => createDescentScene(canvas.current!)), island])
+      .then(([ready, land]) => {
+        if (isCancelled) return void (ready.dispose(), land.dispose());
         created = ready;
+        built = land;
         scene.current = ready;
+        map.current = land;
         setIsReady(true);
       })
       // Without WebGL the same story is told with still pictures.
@@ -100,7 +105,9 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
       isCancelled = true;
       window.removeEventListener("resize", resize);
       created?.dispose();
+      built?.dispose();
       scene.current = null;
+      map.current = null;
       setIsReady(false);
     };
   }, []);
@@ -148,6 +155,10 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
   useEffect(() => {
     if (!isReady || (phase !== "descent" && phase !== "rising")) return;
     const stage = scene.current!;
+    const land = map.current!;
+    const sheet = canvas.current!;
+    land.sleep(false);
+    if (phase === "rising") land.scrub(null, 0);
     const began = performance.now();
     let last = began;
     let frame = 0;
@@ -164,10 +175,18 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
         smooth.current?.raf(now);
         asked = positionAt(screens);
         shown.current = follow(shown.current, asked, elapsed);
-      } else if ((mapIsReady.current && since > LEAVE_SECONDS) || since > LEAVE_AT_MOST_SECONDS) {
+      } else if (since > LEAVE_SECONDS) {
         setPhase("map");
       }
-      stage.render({ p: shown.current, seconds: now / 1000, elapsed, pointer: pointer.current });
+      // From the air the map alone is seen; then the first photograph comes over it, and the map rests.
+      const landed = phase === "descent" ? landingAt(shown.current) : 1;
+      sheet.style.opacity = String(landed);
+      if (phase === "descent") {
+        if (landed < 1) land.scrub("plage", fallAt(shown.current));
+        else land.scrub(null, 0);
+        land.sleep(landed === 1);
+      }
+      if (landed > 0) stage.render({ p: shown.current, elapsed, pointer: pointer.current });
       // Read by the capture scripts, to know when a position has been reached.
       if (root.current) root.current.dataset.p = shown.current.toFixed(3);
 
@@ -195,6 +214,9 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
+      sheet.style.opacity = "";
+      land.scrub(null, 0);
+      land.sleep(false);
       setResting(null);
     };
   }, [phase, isReady]);
@@ -206,40 +228,6 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
     window.addEventListener("pointermove", move);
     return () => window.removeEventListener("pointermove", move);
   }, []);
-
-  // The island is fetched during the descent and built during the rise.
-  useEffect(() => {
-    if (seen < 3) return;
-    void import("@/lib/map3d/scene");
-    for (const file of ["terrain-4096.jpg", "shade-dusk.jpg", "coast.png"]) new Image().src = `/map/${file}`;
-  }, [seen]);
-
-  const wantsMap = phase === "rising" || phase === "map" || phase === "entering";
-  useEffect(() => {
-    if (!wantsMap) return;
-    let isCancelled = false;
-    let created: MapScene | null = null;
-    const ready = () => {
-      mapIsReady.current = true;
-      if (!isCancelled) setIsMapReady(true);
-    };
-    import("@/lib/map3d/scene")
-      .then(({ createMapScene }) => createMapScene({ canvas: mapCanvas.current!, onFrame: () => undefined, onReady: ready, onArrive: () => undefined }))
-      .then((built) => {
-        if (isCancelled) return built.dispose();
-        created = built;
-        map.current = built;
-      })
-      // Without the island the choice of an apartment still works.
-      .catch(ready);
-    return () => {
-      isCancelled = true;
-      created?.dispose();
-      map.current = null;
-      mapIsReady.current = false;
-      setIsMapReady(false);
-    };
-  }, [wantsMap]);
 
   // A word wider than the screen (on a narrow phone) brings its sentence down to the size that holds it.
   useLayoutEffect(() => {
@@ -323,7 +311,7 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
     <div ref={root} className={`descent ${face.variable}`} data-live="" data-phase={phase} data-ink={text.steps[step].isPale && isFalling ? "dark" : "pale"} data-step={step}>
       {/* The tall page exists only while the scroll drives the descent: elsewhere the page stands at its top. */}
       {phase === "descent" && <div className="descent-track" style={{ height: `${PAGE_SCREENS * 100}vh` }} />}
-      <canvas ref={mapCanvas} className="descent-map" data-ready={isMapReady || undefined} aria-hidden="true" />
+      <canvas ref={mapCanvas} className="descent-map" aria-hidden="true" />
       <canvas ref={canvas} className="descent-stage" aria-hidden="true" />
 
       {/* The whole story, for a screen reader: what is on screen below only lights its words one by one. */}

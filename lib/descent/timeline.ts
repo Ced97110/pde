@@ -2,7 +2,7 @@
 // No three.js here, so that the rhythm can be tested alone.
 
 export const STEPS = 11;
-// The first steps are seen from the air; the others are photographs taken on the ground.
+// The first steps are seen from the air, on the island's own map; the others are photographs taken on the ground.
 export const AIR_STEPS = 2;
 // Screens of scrolling: a still start, then for each passage a movement and a stop.
 export const LEAD = 0.6;
@@ -53,34 +53,9 @@ export function restingStep(shown: number, asked: number): number | null {
   return Math.abs(shown - step) < 0.02 && Math.abs(asked - step) < 0.03 ? step : null;
 }
 
-// Heights of the eye over the beach, in kilometres, for the steps seen from the air. Between two steps the
-// height changes by multiplication: each instant brings the same share closer.
-export const DISTANCES = [150, 3.4];
-export function distanceAt(position: number): number {
-  const at = clamp(position, 0, DISTANCES.length - 1);
-  const step = Math.min(DISTANCES.length - 2, Math.floor(at));
-  return DISTANCES[step] * (DISTANCES[step + 1] / DISTANCES[step]) ** (at - step);
-}
-
-// The look goes from straight down in altitude towards the horizon as the ground comes. Radians.
-export const PITCHES = [1.42, 1.15, 0.07];
-export function pitchAt(position: number): number {
-  const at = clamp(position, 0, PITCHES.length - 1);
-  const step = Math.min(PITCHES.length - 2, Math.floor(at));
-  return mix(PITCHES[step], PITCHES[step + 1], ease(at - step));
-}
-
-export interface Passage {
-  // The scenery drawn: from the air to the ground it changes in the middle of the passage, under the cover.
-  scenery: number;
-  // The passage under way and how much its cover hides, 0 to 1.
-  cover: number;
-  passage: number;
-  share: number;
-}
-export function passageAt(position: number): Passage {
-  const passage = Math.min(STEPS - 2, Math.floor(position));
-  const share = position - passage;
-  const cover = smoothstep(0.26, 0.45, share) * (1 - smoothstep(0.55, 0.76, share));
-  return { scenery: share < 0.5 ? passage : passage + 1, cover, passage, share };
-}
+// From the air to the ground: the share of the first photograph over the island's map, at position p.
+// It comes once the map has stopped over the beach, and is whole well before the next stop.
+export const LANDING = [AIR_STEPS - 0.7, AIR_STEPS - 0.3];
+export const landingAt = (position: number) => smoothstep(LANDING[0], LANDING[1], position);
+// How far the map has fallen from the whole island to the beach, 0 to 1.
+export const fallAt = (position: number) => clamp(position / (AIR_STEPS - 1));

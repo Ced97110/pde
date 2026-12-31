@@ -10,6 +10,10 @@ Lire d'abord : `AGENTS.md`, puis les trois sections « The opening » à la fin 
 4. Il a envoyé 20 photos « pour intégrer dans notre plan actuel comme matériel ».
 5. « je dois tester », puis « je ne vois pas les photos que je viens de partager avec toi » : il regardait l'aperçu, où elles n'étaient pas encore. Elles y sont maintenant. **Il n'a pas encore dit ce qu'il pense de la nouvelle page.**
 
+## Dernier état (31/12, cinquième passe — lire STATUS « fifth pass »)
+- Le propriétaire : « tire parti de la carte qui existe déjà », plus de bulle (l'éclat du soleil), de nuage ni de « coquillages » (les flocons de nuage). Fait : les deux écrans aériens sont la carte 3D existante, dont le défilement mène la plongée jusqu'à la plage ; puis les photos. Plus rien de calculé sauf la nuit. Images : `_ref/descente/carte-ordinateur.jpg`, `carte-telephone.jpg`. Les lignes ci-dessous qui parlent de vue aérienne, de nuages ou d'éclat du soleil sont périmées.
+- Il n'a pas encore vu cette version.
+
 ## Où en est la page
 - Adresse : `/fr/descente` et `/en/descente`. La page d'accueil n'est pas touchée, aucun lien n'y mène.
 - 11 écrans, ses mots en grand sur ses photos : du ciel (l'archipel), la plage du bourg vue d'en haut, le matin, le lagon, la plage, la base nautique, les restaurants, le marché, l'allée (« Directement sur la plage »), le coucher de soleil sur la Basse-Terre, la nuit. Puis la carte 3D au crépuscule et le choix d'un appartement.

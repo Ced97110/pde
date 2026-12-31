@@ -1424,8 +1424,7 @@ html.descent-locked {
   background: var(--d-ink);
 }
 
-.descent[data-phase="map"],
-.descent[data-phase="entering"] {
+.descent[data-phase] {
   background: var(--sea);
 }
 
@@ -1442,26 +1441,24 @@ html.descent-locked {
 
 .descent-map {
   z-index: 1;
-  visibility: hidden;
+  touch-action: pan-y;
 }
 
-.descent:is([data-phase="map"], [data-phase="entering"]) .descent-map[data-ready] {
-  visibility: visible;
-}
-
+/* The photographs lie over the map; from the air they are clear, and the scroll brings them in. */
 .descent-stage {
   z-index: 2;
   touch-action: pan-y;
-  transition:
-    opacity 1.4s ease,
-    transform 1.6s ease;
 }
 
-/* The clouds part on the island. */
+.descent[data-phase="card"] .descent-stage {
+  opacity: 0;
+}
+
+/* The night gives way to the island. */
 .descent:is([data-phase="map"], [data-phase="entering"]) .descent-stage {
   opacity: 0;
-  transform: scale(1.25);
   pointer-events: none;
+  transition: opacity 1.4s ease;
 }
 
 /* A dark slope behind the text when the scenery is dark; none when the ink is dark on a pale ground. */

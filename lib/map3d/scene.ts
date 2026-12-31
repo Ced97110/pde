@@ -55,6 +55,8 @@ const RETURN_SECONDS = 1.4;
 const WIDEST_TURN = Math.PI / 3;
 // The haze stays a little longer over a place whose fine picture is still loading, but not for ever.
 const LATE_SECONDS = 1.5;
+// Of a fall led by hand, the share spent rising over the place before going down.
+const SCRUB_LIFT = 0.2;
 
 export interface MarkerPosition {
   x: number;
@@ -70,6 +72,11 @@ export interface MapScene {
   cover(top: number): void;
   // For pictures and checks only: every dive stops at this share of the fall until null lets it go on.
   hold(progress: number | null): void;
+  // The fall on a place led by hand (the opening leads it with the scroll): 0 is the whole island, 1 the place.
+  // No optics and no ring: only the eye moves. A null id gives the view back to the map.
+  scrub(id: string | null, share: number): void;
+  // Stops drawing while something else covers the map.
+  sleep(isAsleep: boolean): void;
   state(): "moving" | "held" | "resting";
   dispose(): void;
 }
@@ -585,6 +592,8 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   let late = 0;
   let cardTop = 0;
   let held: number | null = null;
+  let scrubbed: { id: string; share: number } | null = null;
+  let isAsleep = false;
   let isHeld = false;
   // Under reduced motion the view is simply where it should be.
   let isEased = false;
@@ -693,7 +702,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
 
   const tick = (time: number) => {
     frame = 0;
-    if (isDisposed) return;
+    if (isDisposed || isAsleep) return;
     // With nothing but the traffic moving, 30 pictures a second are enough.
     if (isLive && isSettled && time - previous < 30) return request();
     const elapsed = Math.min(Math.max(time - previous, 0) / 1000, 0.05);
@@ -702,7 +711,15 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
     const fade = Math.exp(-elapsed * 8);
     isHeld = false;
 
-    if (flight && selected && flight.isGlide) {
+    if (scrubbed) {
+      // The same path as a dive, first up over the place and then down, at the pace of the hand.
+      const end = placePose(scrubbed.id);
+      const top = topPose(end);
+      const progress = (scrubbed.share - SCRUB_LIFT) / (1 - SCRUB_LIFT);
+      pose = progress > 0 ? fallPose(top, end, Math.min(progress, 1)) : mixPose({ ...overview }, top, smoothstep(0, SCRUB_LIFT, scrubbed.share));
+      optics = NO_OPTICS;
+      ring = late = 0;
+    } else if (flight && selected && flight.isGlide) {
       // Between two neighbours the camera stays low and slides from one to the other, with no optics.
       const seconds = (time - flight.start) / 1000;
       const progress = isOnScreen ? smoothstep(0, GLIDE_SECONDS, seconds) : 1;
@@ -884,6 +901,25 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
     cover(top) {
       cardTop = top;
       request();
+    },
+    scrub(id, share) {
+      if (id && anchors.has(id)) {
+        if (!scrubbed) sharpen(id);
+        scrubbed = { id, share };
+        flight = null;
+        isEased = false;
+      } else if (scrubbed) {
+        scrubbed = null;
+        pose = restPose();
+      }
+      request();
+    },
+    sleep(asleep) {
+      // Asked at every picture by the opening: only a change counts, or the clock below would never advance.
+      if (asleep === isAsleep) return;
+      isAsleep = asleep;
+      previous = performance.now();
+      if (!asleep) request();
     },
     hold(progress) {
       held = progress;

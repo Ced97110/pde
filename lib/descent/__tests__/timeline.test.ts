@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DISTANCES, EXIT, HOLD, LEAD, MOVE, PAGE_SCREENS, PASSAGE, STEPS, TOP_SPEED, distanceAt, follow, passageAt, positionAt, restingStep, screensFor } from "../timeline";
+import { AIR_STEPS, EXIT, HOLD, LEAD, MOVE, PAGE_SCREENS, PASSAGE, STEPS, TOP_SPEED, fallAt, follow, landingAt, positionAt, restingStep, screensFor } from "../timeline";
 
 describe("the rhythm of the descent", () => {
   it("makes a page of 22.2 screens for eleven steps", () => {
@@ -38,22 +38,12 @@ describe("the rhythm of the descent", () => {
     expect(shown).toBe(10);
   });
 
-  it("brings the same share closer at every instant", () => {
-    expect(distanceAt(0)).toBe(DISTANCES[0]);
-    expect(distanceAt(0.5) / distanceAt(0.25)).toBeCloseTo(distanceAt(0.75) / distanceAt(0.5));
-    expect(distanceAt(STEPS - 1)).toBeCloseTo(DISTANCES[DISTANCES.length - 1]);
-  });
-
-  it("changes the scenery only under a full cover", () => {
-    for (let passage = 0; passage < STEPS - 1; passage += 1) {
-      expect(passageAt(passage + 0.499).scenery).toBe(passage);
-      expect(passageAt(passage + 0.501).scenery).toBe(passage + 1);
-      expect(passageAt(passage + 0.5).cover).toBe(1);
-      expect(passageAt(passage + 0.46).cover).toBe(1);
-      expect(passageAt(passage + 0.54).cover).toBe(1);
-      expect(passageAt(passage + 0.2).cover).toBe(0);
-      expect(passageAt(passage + 0.8).cover).toBe(0);
-    }
+  it("falls on the map from the whole island to the beach, and lands on the first photograph only once the map has stopped", () => {
+    expect(fallAt(0)).toBe(0);
+    expect(fallAt(AIR_STEPS - 1)).toBe(1);
+    expect(landingAt(AIR_STEPS - 1)).toBe(0);
+    expect(landingAt(AIR_STEPS - 0.5)).toBeCloseTo(0.5);
+    expect(landingAt(AIR_STEPS)).toBe(1);
   });
 
   it("shows a text only at rest", () => {
