@@ -34,9 +34,9 @@ export const PHOTO_FRAGMENT = /* glsl */ `
   }
 
   void main() {
-    // The next one comes down over the first like daylight, from the top of the frame.
+    // A plain dissolve, short and even over the whole frame, while the eye keeps moving in.
     vec3 first = shot(uPhoto, uA, uNight.x);
-    float k = smoothstep(0.0, 1.0, clamp(uBlend * 1.5 - (1.0 - vUv.y) * 0.5, 0.0, 1.0));
+    float k = uBlend;
     gl_FragColor = vec4(k > 0.0 ? mix(first, shot(uPhotoB, uB, uNight.y), k) : first, 1.0);
   }
 `;

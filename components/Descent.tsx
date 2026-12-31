@@ -8,7 +8,7 @@ import type { Locale } from "@/content/dictionaries";
 import { locales } from "@/content/dictionaries";
 import { descent, unitColours } from "@/content/descent";
 import type { DescentScene } from "@/lib/descent/scene";
-import { EXIT, PAGE_SCREENS, STEPS, fallAt, follow, landingAt, positionAt, restingStep, screensFor } from "@/lib/descent/timeline";
+import { EXIT, PAGE_SCREENS, STEPS, fallAt, filmSpeed, follow, landingAt, positionAt, restingStep, screensFor } from "@/lib/descent/timeline";
 import type { MapScene } from "@/lib/map3d/scene";
 
 // One face for the whole opening, in three weights.
@@ -18,6 +18,8 @@ type Phase = "card" | "descent" | "rising" | "map" | "entering" | "stills";
 
 // Night has fallen on the last step: it gives way to the island at dusk once the island is ready.
 const LEAVE_SECONDS = 1.2;
+// The film waits this long after the visitor has scrolled by hand.
+const HANDS_OFF_SECONDS = 4;
 const FLIGHT_SECONDS = 4.6;
 const SHORT_FLIGHT_SECONDS = 0.8;
 const WORDS_A_SECOND = 3;
@@ -57,6 +59,12 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
   // The card stays a moment over the scene it gives way to.
   const [isLeavingCard, setIsLeavingCard] = useState(false);
   const [isReminded, setIsReminded] = useState(false);
+  // After the landing the photographs play by themselves; the visitor can stop the film.
+  const [isPaused, setIsPaused] = useState(false);
+  const [isFilm, setIsFilm] = useState(false);
+  const paused = useRef(false);
+  const handsOffAt = useRef(0);
+  const wantsLead = useRef(false);
   const [veil, setVeil] = useState<{ colour: string; state: "in" | "out"; seconds: number } | null>(null);
 
   const root = useRef<HTMLDivElement>(null);
@@ -164,6 +172,15 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
     let frame = 0;
     let rested: number | null = null;
     let nearest = -1;
+    let reel = -1;
+    let wasFilm = false;
+    // A hand on the page stops the film for a few seconds.
+    const lead = () => (handsOffAt.current = performance.now() + HANDS_OFF_SECONDS * 1000);
+    const keys = (event: KeyboardEvent) => /^(Arrow|Page|Home|End| )/.test(event.key) && lead();
+    window.addEventListener("wheel", lead, { passive: true });
+    window.addEventListener("touchstart", lead, { passive: true });
+    window.addEventListener("touchmove", lead, { passive: true });
+    window.addEventListener("keydown", keys);
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
       const elapsed = Math.min(0.1, (now - last) / 1000);
@@ -173,6 +190,18 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
       let asked = shown.current;
       if (phase === "descent") {
         smooth.current?.raf(now);
+        if (wantsLead.current) {
+          wantsLead.current = false;
+          lead();
+        }
+        // The film: the page scrolls by itself, unless the visitor has just taken the lead.
+        const speed = paused.current || now < handsOffAt.current || !smooth.current ? 0 : filmSpeed(screens, (index) => text.steps[index].text.split(" ").length);
+        if (speed) {
+          reel = Math.abs(reel - screens) < 0.05 ? reel + speed * elapsed : screens + speed * elapsed;
+          scrollToScreens(reel, true);
+        }
+        const inFilm = filmSpeed(screens, () => 3) > 0;
+        if (inFilm !== wasFilm) setIsFilm((wasFilm = inFilm));
         asked = positionAt(screens);
         shown.current = follow(shown.current, asked, elapsed);
       } else if (since > LEAVE_SECONDS) {
@@ -214,12 +243,17 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
+      window.removeEventListener("wheel", lead);
+      window.removeEventListener("touchstart", lead);
+      window.removeEventListener("touchmove", lead);
+      window.removeEventListener("keydown", keys);
+      setIsFilm(false);
       sheet.style.opacity = "";
       land.scrub(null, 0);
       land.sleep(false);
       setResting(null);
     };
-  }, [phase, isReady]);
+  }, [phase, isReady, text]);
 
   useEffect(() => {
     const move = (event: PointerEvent) => {
@@ -257,7 +291,15 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
     setPhase(hasFailed ? "stills" : "descent");
   };
 
-  const goTo = (target: number) => scrollToScreens(screensFor(target), false);
+  const goTo = (target: number) => {
+    wantsLead.current = true;
+    scrollToScreens(screensFor(target), false);
+  };
+  const togglePause = () => {
+    paused.current = !paused.current;
+    handsOffAt.current = 0;
+    setIsPaused(paused.current);
+  };
 
   const enter = (slug: string) => {
     const colour = unitColours[slug];
@@ -382,6 +424,11 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
           {siteName}
         </Link>
         <div className="descent-top-side">
+          {phase === "descent" && isFilm && (
+            <button type="button" className="descent-pill" aria-pressed={isPaused} onClick={togglePause}>
+              {isPaused ? text.play : text.pause}
+            </button>
+          )}
           {phase === "map" && (
             <button type="button" className="descent-pill" onClick={again}>
               {text.again}

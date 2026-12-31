@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AIR_STEPS, EXIT, HOLD, LEAD, MOVE, PAGE_SCREENS, PASSAGE, STEPS, TOP_SPEED, fallAt, follow, landingAt, positionAt, restingStep, screensFor } from "../timeline";
+import { AIR_STEPS, EXIT, HOLD, LEAD, MOVE, PAGE_SCREENS, PASSAGE, STEPS, TOP_SPEED, FILM_FROM, FILM_MOVE, fallAt, filmSpeed, follow, landingAt, positionAt, restingStep, screensFor } from "../timeline";
 
 describe("the rhythm of the descent", () => {
   it("makes a page of 22.2 screens for eleven steps", () => {
@@ -44,6 +44,19 @@ describe("the rhythm of the descent", () => {
     expect(landingAt(AIR_STEPS - 1)).toBe(0);
     expect(landingAt(AIR_STEPS - 0.5)).toBeCloseTo(0.5);
     expect(landingAt(AIR_STEPS)).toBe(1);
+  });
+
+  it("plays the photographs by themselves after the landing, and gives each sentence the time to be read", () => {
+    const words = () => 6;
+    expect(filmSpeed(0, words)).toBe(0);
+    expect(filmSpeed(FILM_FROM - 0.1, words)).toBe(0);
+    expect(filmSpeed(FILM_FROM + 0.1, words)).toBeCloseTo(HOLD / 5);
+    expect(filmSpeed(FILM_FROM + HOLD + 0.1, words)).toBeCloseTo(MOVE / FILM_MOVE);
+    expect(filmSpeed(screensFor(STEPS - 1), words)).toBe(0);
+    // A step a passage never passes the speed that the eye can follow.
+    expect(1 / FILM_MOVE).toBeLessThan(TOP_SPEED);
+    expect(landingAt(1)).toBe(0);
+    expect(fallAt(1.5)).toBeGreaterThan(1);
   });
 
   it("shows a text only at rest", () => {

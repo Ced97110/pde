@@ -717,6 +717,8 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
       const top = topPose(end);
       const progress = (scrubbed.share - SCRUB_LIFT) / (1 - SCRUB_LIFT);
       pose = progress > 0 ? fallPose(top, end, Math.min(progress, 1)) : mixPose({ ...overview }, top, smoothstep(0, SCRUB_LIFT, scrubbed.share));
+      // Past the place the eye keeps coming closer, for whatever covers the map next.
+      if (scrubbed.share > 1) pose.distance *= 0.5 ** (scrubbed.share - 1);
       optics = NO_OPTICS;
       ring = late = 0;
     } else if (flight && selected && flight.isGlide) {

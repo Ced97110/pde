@@ -99,7 +99,7 @@ export async function createDescentScene(canvas: HTMLCanvasElement): Promise<Des
     uniforms.uPhotoB.value = photos[b];
     uniforms.uA.value.set(frames[a].aspect, ...frames[a].focus, ZOOM * Math.exp(PUSH * (p - low)));
     uniforms.uB.value.set(frames[b].aspect, ...frames[b].focus, ZOOM * Math.exp(PUSH * (p - low - 1)));
-    uniforms.uBlend.value = smoothstep(0.3, 0.7, p - low);
+    uniforms.uBlend.value = smoothstep(0.36, 0.64, p - low);
     uniforms.uNight.value.set(SHOTS[a].night ?? 0, SHOTS[b].night ?? 0);
     uniforms.uShift.value.set(eased.x * 0.006, eased.y * -0.004);
     renderer.render(pass, flat);

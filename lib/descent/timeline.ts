@@ -58,4 +58,18 @@ export function restingStep(shown: number, asked: number): number | null {
 export const LANDING = [AIR_STEPS - 0.7, AIR_STEPS - 0.3];
 export const landingAt = (position: number) => smoothstep(LANDING[0], LANDING[1], position);
 // How far the map has fallen from the whole island to the beach, 0 to 1.
-export const fallAt = (position: number) => clamp(position / (AIR_STEPS - 1));
+// Past 1 the eye keeps coming down while the first photograph arrives, so that nothing stands still.
+export const fallAt = (position: number) => clamp(position, 0, LANDING[1]) / (AIR_STEPS - 1);
+
+// After the landing the photographs play by themselves, like a film: so many screens of scroll a second.
+// A passage takes FILM_MOVE seconds; a stop lasts long enough to read its sentence.
+export const FILM_MOVE = 2.8;
+export const FILM_FROM = LEAD + PASSAGE * (AIR_STEPS - 2) + MOVE;
+export const FILM_TO = LEAD + PASSAGE * (STEPS - 2) + MOVE + HOLD / 2;
+export function filmSpeed(screens: number, words: (step: number) => number): number {
+  if (screens < FILM_FROM || screens >= FILM_TO) return 0;
+  const along = screens - LEAD;
+  const passage = Math.floor(along / PASSAGE);
+  if (along - passage * PASSAGE < MOVE) return MOVE / FILM_MOVE;
+  return HOLD / (1.6 + words(passage + 1) / 3 + 1.4);
+}

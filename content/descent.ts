@@ -27,6 +27,8 @@ export interface DescentText {
   enter: string;
   wholeSite: string;
   again: string;
+  pause: string;
+  play: string;
 }
 
 const shot = (name: string) => `/images/descente/${name}.jpg`;
@@ -62,6 +64,8 @@ export const descent: Record<Locale, DescentText> = {
     enter: "Entrer",
     wholeSite: "Toute la résidence",
     again: "Revoir la descente",
+    pause: "Pause",
+    play: "Lecture",
   },
   en: {
     language: "English",
@@ -91,6 +95,8 @@ export const descent: Record<Locale, DescentText> = {
     enter: "Enter",
     wholeSite: "The whole residence",
     again: "Watch the descent again",
+    pause: "Pause",
+    play: "Play",
   },
 };
 

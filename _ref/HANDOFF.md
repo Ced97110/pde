@@ -12,6 +12,7 @@ Lire d'abord : `AGENTS.md`, puis les trois sections « The opening » à la fin 
 
 ## Dernier état (31/12, cinquième passe — lire STATUS « fifth pass »)
 - Le propriétaire : « tire parti de la carte qui existe déjà », plus de bulle (l'éclat du soleil), de nuage ni de « coquillages » (les flocons de nuage). Fait : les deux écrans aériens sont la carte 3D existante, dont le défilement mène la plongée jusqu'à la plage ; puis les photos. Plus rien de calculé sauf la nuit. Images : `_ref/descente/carte-ordinateur.jpg`, `carte-telephone.jpg`. Les lignes ci-dessous qui parlent de vue aérienne, de nuages ou d'éclat du soleil sont périmées.
+- Ensuite il a demandé une vidéo Veo, puis l'a refusée : « des vraies vidéos, pas des vidéos IA », et a choisi un film monté avec ses photos. Fait : après l'atterrissage la page défile seule (bouton Pause, un geste suspend 4 s), fondu simple entre photos. Le dossier `_ref/descente/veo/` est abandonné. Détail : STATUS, dernière section.
 - Il n'a pas encore vu cette version.
 
 ## Où en est la page
