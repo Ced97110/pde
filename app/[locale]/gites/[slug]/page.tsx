@@ -7,7 +7,6 @@ import { getDictionary, isLocale, locales } from "@/content/dictionaries";
 import type { Locale } from "@/content/dictionaries";
 import { lowestWeeklyRate } from "@/content/pricing";
 import { units, getUnitBySlug } from "@/content/units";
-import { Arrival } from "@/components/Arrival";
 import { Gallery } from "@/components/Gallery";
 import { UnitCard } from "@/components/UnitCard";
 
@@ -142,7 +141,6 @@ export default async function UnitPage({ params }: PageProps<"/[locale]/gites/[s
           {dict.nav.book}
         </Link>
       </div>
-      <Arrival />
     </>
   );
 }

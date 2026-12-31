@@ -365,3 +365,11 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - The owner, after the rush came back: "l'effet avec les nuages a disparu également." Read as: he wants the clouds crossed during the fall again. What he had called dated was the cloud "au centre de l'écran" of the old aerial shader (a white cover), not these.
 - Done: in the fall led by the opening, `clouds` of the map's own dive optics is no longer forced to 0 (`lib/map3d/scene.ts`, scrub branch); like the rest of the rush it follows the pace and clears at rest. Still no ring of light.
 - Checked: tsc, pictures of the fall in movement at 1440x900 and 390x844 (`_ref/descente/nuages.jpg`). Not checked: a real graphics card.
+
+## The opening is withdrawn (2026-12-31)
+- The owner, after the last trials: "au final on ne gardera que la carte topographique dans une section", and chose to remove the opening.
+- Done: the page `/descente` and everything made for it are removed (route, `components/Descent.tsx`, `components/Arrival.tsx`, `lib/descent`, `content/descent.ts`, `e2e/descent.spec.ts`, the `.descent` block of `app/globals.css`, `public/images/descente/`), and the four files it had touched are back to what `main` holds (`lib/map3d/scene.ts` without `scrub`, `sleep`, `isFacing`; `components/Header.tsx`; the apartment page; `globals.css`). The code of the branch is now identical to `main`: `git diff origin/main -- . ':(exclude)_ref'` is empty. The map stays as it is in its section of the home page.
+- To get the opening back: the last commit that holds it is f4d34bf on `claude/practical-archimedes-mv9ult`.
+- Kept in `_ref/descente/` as a record: the pictures of each trial, the owner's 19 photographs (`materiel/`, origin and licence still unknown: do not publish them), the abandoned Veo plan.
+- All the sections above named "The opening" describe code that no longer exists; the traps they record about the map's scene, Lenis and `scroll-behavior: smooth` stay true.
+- Checked: tsc; the empty diff against `main`. No test run: the code is the one `main` already holds.

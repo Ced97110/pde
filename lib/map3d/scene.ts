@@ -55,10 +55,6 @@ const RETURN_SECONDS = 1.4;
 const WIDEST_TURN = Math.PI / 3;
 // The haze stays a little longer over a place whose fine picture is still loading, but not for ever.
 const LATE_SECONDS = 1.5;
-// Of a fall led by hand, the share spent rising over the place before going down.
-const SCRUB_LIFT = 0.2;
-// The share of that fall covered in a second for its rush to show whole.
-const SCRUB_PACE = 0.3;
 
 export interface MarkerPosition {
   x: number;
@@ -74,11 +70,6 @@ export interface MapScene {
   cover(top: number): void;
   // For pictures and checks only: every dive stops at this share of the fall until null lets it go on.
   hold(progress: number | null): void;
-  // The fall on a place led by hand (the opening leads it with the scroll): 0 is the whole island, 1 the place.
-  // No optics and no ring: only the eye moves. A null id gives the view back to the map.
-  scrub(id: string | null, share: number): void;
-  // Stops drawing while something else covers the map.
-  sleep(isAsleep: boolean): void;
   state(): "moving" | "held" | "resting";
   dispose(): void;
 }
@@ -89,8 +80,6 @@ interface Options {
   onReady(): void;
   // The camera has reached the place.
   onArrive(id: string): void;
-  // The whole island seen from straight above, north up, in the middle of the canvas (the opening asks for it).
-  isFacing?: boolean;
 }
 
 const worldX = (longitude: number) => ((longitude - MAP_BOUNDS.west) / (MAP_BOUNDS.east - MAP_BOUNDS.west) - 0.5) * WIDTH;
@@ -258,7 +247,7 @@ const EDGES_FRAGMENT = /* glsl */ `
   }
 `;
 
-export async function createMapScene({ canvas, onFrame, onReady, onArrive, isFacing = false }: Options): Promise<MapScene> {
+export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Options): Promise<MapScene> {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, stencil: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const isSmall = window.innerWidth < 768;
@@ -555,15 +544,13 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive, isFac
   const frameOverview = (width: number, height: number, covered: number) => {
     const isUpright = width < height;
     // Upright screens look down more steeply, so the islands take more of the height.
-    const tilt = THREE.MathUtils.degToRad(isFacing ? 90 : isUpright ? 56 : 45);
-    const away = isFacing ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0.03, Math.sin(tilt), Math.cos(tilt)).normalize();
+    const tilt = THREE.MathUtils.degToRad(isUpright ? 56 : 45);
+    const away = new THREE.Vector3(0.03, Math.sin(tilt), Math.cos(tilt)).normalize();
     const outline = (width < 768 ? MAIN_OUTLINE : [...MAIN_OUTLINE, ...OTHER_ISLANDS]).map(([latitude, longitude]) => point(latitude, longitude));
-    const side = isUpright ? (isFacing ? 28 : 14) : 48;
+    const side = isUpright ? 14 : 48;
     const margin = isUpright ? 24 : 36;
     const probe = new THREE.PerspectiveCamera(ISLAND_FOV, width / height, camera.near, camera.far);
     probe.setViewOffset(width, height, 0, covered / 2, width, height);
-    // Looking straight down, north is at the top of the picture.
-    if (isFacing) probe.up.set(0, 0, -1);
     const centre = new THREE.Vector3(-3, 0, 6);
     let distance = 150;
     for (let pass = 0; pass < 16; pass++) {
@@ -582,9 +569,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive, isFac
       centre.z += ((middle.y - (height - covered) / 2) * perPixel) / Math.sin(tilt);
       distance *= Math.max(size.x / (width - 2 * side), size.y / (height - covered - 2 * margin));
     }
-    Object.assign(overview, { x: centre.x, y: centre.y, z: centre.z, distance, pitch: Math.asin(away.y), azimuth: isFacing ? 0 : Math.atan2(away.x, away.z) });
-    // Facing, nothing is kept free at the foot of the canvas: the picture is centred in all of it.
-    overview.top = isFacing ? Math.min(COVERED, height * 0.2) : 0;
+    Object.assign(overview, { x: centre.x, y: centre.y, z: centre.z, distance, pitch: Math.asin(away.y), azimuth: Math.atan2(away.x, away.z) });
   };
 
   let selected: string | null = null;
@@ -600,8 +585,6 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive, isFac
   let late = 0;
   let cardTop = 0;
   let held: number | null = null;
-  let scrubbed: { id: string; share: number; before: number; rush: number } | null = null;
-  let isAsleep = false;
   let isHeld = false;
   // Under reduced motion the view is simply where it should be.
   let isEased = false;
@@ -664,7 +647,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive, isFac
     resolution.set(width, height + above);
     const scale = renderer.getPixelRatio();
     edges.value.set(Math.max(above, 1), STRIP, STRIP + EMERGENCE, height + above).multiplyScalar(scale);
-    frameOverview(width, height, isFacing ? 0 : covered);
+    frameOverview(width, height, covered);
     request();
   };
 
@@ -710,7 +693,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive, isFac
 
   const tick = (time: number) => {
     frame = 0;
-    if (isDisposed || isAsleep) return;
+    if (isDisposed) return;
     // With nothing but the traffic moving, 30 pictures a second are enough.
     if (isLive && isSettled && time - previous < 30) return request();
     const elapsed = Math.min(Math.max(time - previous, 0) / 1000, 0.05);
@@ -719,33 +702,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive, isFac
     const fade = Math.exp(-elapsed * 8);
     isHeld = false;
 
-    if (scrubbed) {
-      // The same path as a dive, first up over the place and then down, at the pace of the hand.
-      const end = placePose(scrubbed.id);
-      const top = topPose(end);
-      const progress = (scrubbed.share - SCRUB_LIFT) / (1 - SCRUB_LIFT);
-      pose = progress > 0 ? fallPose(top, end, Math.min(progress, 1)) : mixPose({ ...overview }, top, smoothstep(0, SCRUB_LIFT, scrubbed.share));
-      // Past the place the fall does not stop: the eye goes on down to the sea in front of the beach, faster and faster.
-      const beyond = Math.max(scrubbed.share - 1, 0);
-      if (beyond) {
-        // The aim leaves the shore for open water, 1.6 km out, and the eye comes within a kilometre of it.
-        const out = smoothstep(0, 0.45, beyond);
-        pose.distance *= 0.03 ** beyond;
-        pose.z += 1.6 * out;
-        pose.pitch = mix(pose.pitch, 1.35, out);
-      }
-      // The rush of the fall (blur, fringe, dark edges, blue air, haze) shows as long as the hand keeps it going,
-      // and clears when it stops. The clouds crossed on the way down are the dive's own; no ring.
-      const pace = elapsed > 0 ? Math.abs(scrubbed.share - scrubbed.before) / elapsed / SCRUB_PACE : 0;
-      scrubbed.rush = mix(scrubbed.rush, Math.min(pace, 1), 1 - Math.exp(-elapsed * 5));
-      scrubbed.before = scrubbed.share;
-      const full = opticsAt(THREE.MathUtils.clamp(progress, 0, 1));
-      const rush = scrubbed.rush < 0.004 ? 0 : scrubbed.rush;
-      // Towards the water the streaks come back, stronger than on the way down.
-      const plunge = Math.min(beyond * 3, 1);
-      optics = { blur: Math.max(full.blur, plunge) * rush, fringe: Math.max(full.fringe, plunge * 0.6) * rush, vignette: Math.max(full.vignette, plunge * 0.7) * rush, veil: full.veil * rush * 0.6, clouds: full.clouds * rush, haze: full.haze * rush };
-      ring = late = 0;
-    } else if (flight && selected && flight.isGlide) {
+    if (flight && selected && flight.isGlide) {
       // Between two neighbours the camera stays low and slides from one to the other, with no optics.
       const seconds = (time - flight.start) / 1000;
       const progress = isOnScreen ? smoothstep(0, GLIDE_SECONDS, seconds) : 1;
@@ -927,26 +884,6 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive, isFac
     cover(top) {
       cardTop = top;
       request();
-    },
-    scrub(id, share) {
-      if (id && anchors.has(id)) {
-        if (!scrubbed) sharpen(id);
-        scrubbed = { id, share, before: scrubbed?.before ?? share, rush: scrubbed?.rush ?? 0 };
-        flight = null;
-        isEased = false;
-      } else if (scrubbed) {
-        scrubbed = null;
-        optics = NO_OPTICS;
-        pose = restPose();
-      }
-      request();
-    },
-    sleep(asleep) {
-      // Asked at every picture by the opening: only a change counts, or the clock below would never advance.
-      if (asleep === isAsleep) return;
-      isAsleep = asleep;
-      previous = performance.now();
-      if (!asleep) request();
     },
     hold(progress) {
       held = progress;

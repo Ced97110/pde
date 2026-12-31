@@ -1,3 +1,11 @@
+# Passation — 31/12/2026, fin de journée : l'ouverture est retirée
+
+Le propriétaire a essayé plusieurs versions de la page d'ouverture `/descente` (chute sur la carte, film de photos), puis a décidé : « au final on ne gardera que la carte topographique dans une section ». La page et tout son code sont supprimés ; le code de la branche `claude/practical-archimedes-mv9ult` est identique à `main` (seul `_ref/` diffère). La carte reste dans sa section de la page d'accueil. Pour retrouver l'ouverture : commit f4d34bf. Détail : dernière section de `_ref/STATUS.md`.
+**Tout ce qui suit dans la première passation ci-dessous (« une journée à Sainte-Anne ») est périmé** ; la seconde (carte, nom, logo) reste valable, avec ses questions ouvertes.
+Toujours sans réponse : l'origine des 19 photos envoyées (`_ref/descente/materiel/`), à ne pas publier.
+
+---
+
 # Passation — page d'ouverture `/descente` : une journée à Sainte-Anne (31/12/2026, fin de session)
 
 Branche : `claude/practical-archimedes-mv9ult`, tout est poussé. **Ne pas pousser sur `main` sans l'accord explicite du propriétaire. Pas de PR sans demande.** Chaque envoi lance trois constructions Vercel : grouper les envois.
