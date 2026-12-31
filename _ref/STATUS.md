@@ -297,3 +297,9 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Checked: tsc, eslint, 8 unit tests, 3 e2e tests, pictures of the 11 steps and of 3 dissolves at 1440x900 and 390x844 (`_ref/descente/ordinateur.jpg`, `telephone.jpg`), three steps at 360x740.
 - Not checked: a real graphics card or phone (smoothness never measured); the stills page without WebGL; reduced motion; the English page; the return from an apartment.
 - Weak points seen: the dissolve shows both pictures at once for a moment (double exposure); the night is a darkened day picture; 11 full textures are loaded before the start button wakes (about 3 MB).
+
+## The opening, fourth pass: the four paths never checked (2026-12-31, new session)
+- Checked on the built site (software rendering): the stills page without WebGL at 1440 and 390 px (11 sections, 11 pictures answer 200, site header hidden); reduced motion in French (steps 0, 4, 8, 10, island, apartment in 0.9 s, back); `/en/descente` at 1440 and 390 px (card, the same steps, island, apartment, back). No page error in any run. After the browser's back button: phase `map`, apartments offered, no colour left on screen, header hidden. Pictures: `_ref/descente/verifs-telephone.jpg`.
+- Problem: without WebGL on a phone, three sentences ran past the right edge ("Langoustes,", "Directement", "grenouilles."). Cause: the rule that brings down a sentence with a word wider than the screen measured only the one moving sentence, not the eleven of the stills page. Fix: the same measure on every `.descent-line` when the phase is `stills` (`components/Descent.tsx`). Checked at 390 and 360 px: none overflows.
+- Seen, left as is: in English, step 0 reads "Résidence Les Eaux Bleues." (the name, not translated).
+- Still not checked: a real graphics card, a real phone, Safari, Firefox.

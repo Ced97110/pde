@@ -29,7 +29,7 @@ Lire d'abord : `AGENTS.md`, puis les trois sections « The opening » à la fin 
 - Sur téléphone, une phrase dont un mot dépasse l'écran (« Directement », « Langoustes ») est réduite à la taille qui tient ; le propriétaire avait demandé de ne pas réduire le facteur 5 sans lui demander : le lui dire.
 - Les 11 photos sont chargées avant que « Commencer » se réveille (environ 3 Mo).
 - Textes de la session, à relire par lui : la deuxième ligne du carton (« Du ciel jusqu'à votre porte, puis une journée à Sainte-Anne. »), tout l'anglais, les trois couleurs d'appartement (`unitColours`).
-- Jamais vérifiés sur cette version : la page sans WebGL (images fixes), le mouvement réduit, `/en/descente`, le retour depuis un appartement.
+- Vérifiés le 31/12 (session suivante, détail dans STATUS « fourth pass ») : la page sans WebGL, le mouvement réduit, `/en/descente`, le retour depuis un appartement. Un défaut corrigé : sans WebGL sur téléphone, trois phrases dépassaient l'écran.
 - Trois photos reçues pourraient remplir les fiches de la carte sans vraie photo : `14-soufriere`, `02-eglise` ou `10-place-bourg` (bourg), `18-grande-vigie`.
 
 ## Pièges (détail dans STATUS)

@@ -243,10 +243,12 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
 
   // A word wider than the screen (on a narrow phone) brings its sentence down to the size that holds it.
   useLayoutEffect(() => {
-    const element = line.current;
-    if (!element) return;
-    element.style.fontSize = "";
-    if (element.scrollWidth > element.clientWidth) element.style.fontSize = `${(parseFloat(getComputedStyle(element).fontSize) * element.clientWidth * 0.98) / element.scrollWidth}px`;
+    // The still pictures show every sentence at once.
+    const elements = phase === "stills" ? [...(root.current?.querySelectorAll<HTMLElement>(".descent-line") ?? [])] : line.current ? [line.current] : [];
+    for (const element of elements) {
+      element.style.fontSize = "";
+      if (element.scrollWidth > element.clientWidth) element.style.fontSize = `${(parseFloat(getComputedStyle(element).fontSize) * element.clientWidth * 0.98) / element.scrollWidth}px`;
+    }
   }, [told, phase]);
 
   // A reminder, five seconds after the last word, for a visitor who has stopped.
