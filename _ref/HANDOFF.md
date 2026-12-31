@@ -1,3 +1,51 @@
+# Passation — page d'ouverture « la descente » (31/12/2026)
+
+Branche : `claude/practical-archimedes-mv9ult`, commit `dd92fb9` et suivants. **Ne pas pousser sur `main` sans l'accord explicite du propriétaire. Pas de PR sans demande.** Chaque envoi lance trois constructions Vercel : grouper les envois.
+Lire d'abord : `AGENTS.md`, puis la section « The opening » à la fin de `_ref/STATUS.md` (problèmes rencontrés, causes, solutions), puis les images `_ref/descente/ordinateur.jpg` et `telephone.jpg` (l'état que le propriétaire a jugé).
+
+## Où en est la page
+- Adresse : `/fr/descente` et `/en/descente`. La page d'accueil n'est pas touchée, aucun lien n'y mène encore.
+- Sujet choisi par le propriétaire : l'eau, du ciel au lagon, en 7 étapes (soleil, nuage, goutte, aube, sous la surface, fond, étoile de mer). Pile : Next.js 16 + three.js.
+- Tout se calcule à partir d'une position p (0 à 6). Fichiers :
+  - `lib/descent/timeline.ts` : tout le rythme, sans three.js, 7 tests.
+  - `lib/descent/shaders.ts`, `lib/descent/scene.ts` : la scène (un décor plein écran par étape, l'objet au centre, les éléments proches, les caches).
+  - `lib/descent/sound.ts` : sons fabriqués par le code (**à retirer**, voir retour 2).
+  - `content/descent.ts` : textes FR/EN, couleurs des appartements.
+  - `components/Descent.tsx`, `components/Arrival.tsx`, bloc `.descent` à la fin de `app/globals.css`, `e2e/descent.spec.ts`.
+- La sortie marche : « Voir l'île » → remontée 7 s → carte 3D existante (`lib/map3d`, non modifiée) → pastille d'un appartement → couleur → page de l'appartement → retour navigateur.
+
+## Les retours du propriétaire (31/12/2026), dans ses mots résumés, à traiter dans cet ordre
+1. **Après l'étoile de mer, la chaîne s'arrête et on ne sait pas quoi faire.** Aujourd'hui la suite est une petite pastille « Voir l'île » en haut à droite, qui n'apparaît qu'à la dernière étape : elle ne se voit pas. Mon interprétation : la suite doit s'enchaîner d'elle-même ou être montrée au centre, là où l'œil est déjà (continuer à défiler doit mener à la carte, ou un appel clair près de l'étoile).
+2. **Enlever les options de son.** Retirer le choix « avec / sans le son » de l'entrée, la pastille « Son », et `lib/descent/sound.ts` s'il ne sert plus. À confirmer d'un mot avec lui : pas de son du tout, ou son sans réglage (je comprends : pas de son).
+3. **La première peinture ne doit pas être vide.** Aujourd'hui le premier écran est un aplat sombre avec quatre pastilles, puis un carton sombre. Dès la première image servie (avant JavaScript), il faut quelque chose à voir : une photo du site ou la première image de la scène, déjà dans le HTML.
+4. **Le texte de chaque étape doit être 5 fois plus grand.** Aujourd'hui `.descent-text` fait 1,125 rem (0,9375 rem sur téléphone). Cinq fois plus grand ne tient plus en bas à gauche à côté de l'objet : la mise en page est à repenser (moins de mots, texte en grand titre, place de l'objet), sans que le texte recouvre l'objet. Ne pas réduire le facteur sans le lui demander.
+5. **Tirer parti des photos du site dans les animations.** Il demande d'abord une recherche : comment intégrer les images disponibles de façon gracieuse et cohérente dans la chaîne d'écrans. Aujourd'hui seules 4 photos servent (vues aériennes, `aube/paysage.jpg`, sable de `gallery/2026-12-29-2.jpg`, coquillage, étoile) et les étapes 5 à 7 sont presque entièrement calculées. Inventaire : `public/images/aube/` (4), `hero/` (2), `gallery/` (45, dont l'allée, la maison, les terrasses, la plage), `decor/` (2), `public/map/` (vues aériennes jusqu'à 8192 px, relief IGN, photos des lieux — celles-ci ont des crédits Wikimedia, voir `content/placeCards.ts`). Les photos d'intérieur et de la maison ne servent pas du tout : la descente pourrait finir à la résidence.
+6. **Le rendu manque de délicatesse, il reste grossier.** Il demande de démarrer un **3D motion engineer** et un **creative technologist / développeur WebGL-WebGPU-Three.js-Blender**.
+7. **60 images par seconde et plus, de manière efficiente, de rigueur.** Jamais mesuré : tout a tourné en rendu logiciel (quelques images par seconde). Coûts connus : deux passes plein écran par image (décor + cache), une troisième pour le cœur de la goutte, bruit fbm à 5 octaves évalué plusieurs fois par pixel, carte 3D chargée en plus pendant la remontée.
+8. **Le jugement d'un artiste d'environnement 3D / spécialiste de photogrammétrie** pour raffiner les textures et optimiser les maillages des villes et des reliefs. Aujourd'hui la descente n'a aucun maillage de relief : les étapes 1 à 3 sont un plan photographié vu par lancer de rayon. Le relief IGN (RGE ALTI, `public/map/relief*.bin`, `terrain-4096.jpg`) et le modèle de surface avec toits et arbres (couche IGN MNS, voir STATUS « Not done ») existent et ne sont pas utilisés ici.
+9. **Ces agents doivent collaborer comme dans un grand studio (Google, Walt Disney). Des tâches d'une profondeur abyssale, pas en largeur.**
+
+## Comment organiser la session suivante (proposition, à valider par lui)
+- Peu d'agents, chacun sur une seule question creusée jusqu'au bout, et qui se relisent entre eux sur des images rendues, pas sur du texte. Quatre agents à la fois au plus (la machine ne suit pas au-delà).
+- Ordre proposé : (a) la recherche du retour 5, qui décide de la chaîne d'écrans et donc de tout le reste ; (b) l'artiste d'environnement sur le relief et les textures des étapes aériennes ; (c) le creative technologist sur le rendu de l'eau et des transitions ; (d) le motion engineer sur les courbes, le rythme et la mesure des 60 images par seconde. Les retours 1 à 4 sont de l'interface : la session principale peut les faire elle-même, tôt.
+- Règles du propriétaire sur les sous-agents, telles qu'il les a données dans d'autres projets (à lui reconfirmer pour celui-ci) : l'exécution courante à Sonnet, les animations et le dessin à Opus, la session principale supervise et regarde elle-même les images ; ne jamais relancer un test déjà passé ; un seul contrôle indépendant par travail, après avoir tout prouvé soi-même.
+- Ce qu'il a dit pendant cette session et qui reste vrai : « Il faut utiliser les photos du site » ; « Si tu ajoutes des éléments ils doivent être réalistes ».
+
+## Pièges connus (détail dans STATUS)
+- Next garde la page quittée cachée dans le document : toute règle `body:has(...)` reste vraie après une navigation. La descente porte `data-live`, retiré quand elle est cachée.
+- La haute page de défilement n'existe que pendant la descente ; sinon la page suivante arrive défilée.
+- Captures en rendu logiciel : une capture prend des secondes, donc mesurer les durées dans la page, pas autour des captures. Attendre que `data-p` sur `.descent` ait atteint la position voulue.
+- Pour mesurer les 60 images par seconde il faut une vraie carte graphique : la session cloud n'en a pas. Demander au propriétaire d'ouvrir l'aperçu Vercel et de lire un compteur affiché à l'écran, ou attacher son ordinateur.
+- Tests : `pnpm exec playwright test -c pw.local.config.ts e2e/descent.spec.ts --trace off`. Le test « has no orange or beige button » de `/fr/contact` est instable depuis avant ce travail.
+- Les règles de style du site (pas de dégradé, pas de pastille) ne s'appliquent pas à `/descente`, qui a les siennes (Figtree, #002b38, #f0f0ec, #ffe787 pour le seul bouton du menu).
+
+## Questions restées sans réponse
+- La descente remplace-t-elle la page d'accueil ?
+- Les textes (écrits par la session) et les trois couleurs d'appartement (choisies par la session) sont à relire par lui.
+- Le coquillage et l'étoile de mer sont des images que Canva marque comme générées par IA.
+
+---
+
 # Passation — site Les Eaux Bleues : carte, nom, logo (30/12/2026, soir)
 
 Branche : `claude/busy-fermat-w2yfpj` (dernier état poussé). **Ne pas pousser sur `main` sans l'accord explicite du propriétaire. Pas de PR sans demande.**
