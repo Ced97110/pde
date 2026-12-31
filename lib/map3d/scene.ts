@@ -728,9 +728,11 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive, isFac
       // Past the place the fall does not stop: the eye goes on down to the sea in front of the beach, faster and faster.
       const beyond = Math.max(scrubbed.share - 1, 0);
       if (beyond) {
-        pose.distance *= 0.08 ** beyond;
-        pose.z += 0.5 * Math.min(beyond * 2, 1);
-        pose.pitch = mix(pose.pitch, 1.2, Math.min(beyond * 2, 1));
+        // The aim leaves the shore for open water, 1.6 km out, and the eye comes within a kilometre of it.
+        const out = smoothstep(0, 0.45, beyond);
+        pose.distance *= 0.03 ** beyond;
+        pose.z += 1.6 * out;
+        pose.pitch = mix(pose.pitch, 1.35, out);
       }
       // The rush of the fall (blur, fringe, dark edges, blue air, haze) shows as long as the hand keeps it going,
       // and clears when it stops. No cloud and no ring: the opening asked for none.

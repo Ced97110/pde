@@ -34,8 +34,11 @@ export const PHOTO_FRAGMENT = /* glsl */ `
     if (uBurst > 0.0) {
       // Streaks towards the middle, as the eye still rushes in.
       vec2 pull = (centre - at) * uBurst * 0.55;
-      for (int i = 1; i < 10; i++) col += texture2D(map, at + pull * float(i) / 9.0).rgb;
-      col /= 10.0;
+      // Each pixel starts its samples a little further or nearer, or the streaks would show as stripes.
+      float start = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+      col = vec3(0.0);
+      for (int i = 0; i < 16; i++) col += texture2D(map, at + pull * (float(i) + start) / 16.0).rgb;
+      col /= 16.0;
     }
     float grey = dot(col, vec3(0.3, 0.59, 0.11));
     vec3 dark = mix(vec3(grey), col, 0.5) * vec3(0.13, 0.2, 0.36) + vec3(0.0, 0.012, 0.03);

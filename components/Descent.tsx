@@ -187,7 +187,8 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
           scrollToScreens(reel, true);
           wrote = window.scrollY;
         }
-        const inFilm = filmSpeed(screens, () => 3) > 0;
+        // No film for a visitor who asked for less motion, so no pause either.
+        const inFilm = !isCalm() && filmSpeed(screens, () => 3) > 0;
         if (inFilm !== wasFilm) setIsFilm((wasFilm = inFilm));
         asked = positionAt(screens);
         shown.current = follow(shown.current, asked, elapsed);
