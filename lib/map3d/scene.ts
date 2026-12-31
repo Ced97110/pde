@@ -57,6 +57,8 @@ const WIDEST_TURN = Math.PI / 3;
 const LATE_SECONDS = 1.5;
 // Of a fall led by hand, the share spent rising over the place before going down.
 const SCRUB_LIFT = 0.2;
+// The share of that fall covered in a second for its rush to show whole.
+const SCRUB_PACE = 0.3;
 
 export interface MarkerPosition {
   x: number;
@@ -87,6 +89,8 @@ interface Options {
   onReady(): void;
   // The camera has reached the place.
   onArrive(id: string): void;
+  // The whole island seen from straight above, north up, in the middle of the canvas (the opening asks for it).
+  isFacing?: boolean;
 }
 
 const worldX = (longitude: number) => ((longitude - MAP_BOUNDS.west) / (MAP_BOUNDS.east - MAP_BOUNDS.west) - 0.5) * WIDTH;
@@ -254,7 +258,7 @@ const EDGES_FRAGMENT = /* glsl */ `
   }
 `;
 
-export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Options): Promise<MapScene> {
+export async function createMapScene({ canvas, onFrame, onReady, onArrive, isFacing = false }: Options): Promise<MapScene> {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, stencil: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const isSmall = window.innerWidth < 768;
@@ -551,13 +555,15 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   const frameOverview = (width: number, height: number, covered: number) => {
     const isUpright = width < height;
     // Upright screens look down more steeply, so the islands take more of the height.
-    const tilt = THREE.MathUtils.degToRad(isUpright ? 56 : 45);
-    const away = new THREE.Vector3(0.03, Math.sin(tilt), Math.cos(tilt)).normalize();
+    const tilt = THREE.MathUtils.degToRad(isFacing ? 90 : isUpright ? 56 : 45);
+    const away = isFacing ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0.03, Math.sin(tilt), Math.cos(tilt)).normalize();
     const outline = (width < 768 ? MAIN_OUTLINE : [...MAIN_OUTLINE, ...OTHER_ISLANDS]).map(([latitude, longitude]) => point(latitude, longitude));
-    const side = isUpright ? 14 : 48;
+    const side = isUpright ? (isFacing ? 28 : 14) : 48;
     const margin = isUpright ? 24 : 36;
     const probe = new THREE.PerspectiveCamera(ISLAND_FOV, width / height, camera.near, camera.far);
     probe.setViewOffset(width, height, 0, covered / 2, width, height);
+    // Looking straight down, north is at the top of the picture.
+    if (isFacing) probe.up.set(0, 0, -1);
     const centre = new THREE.Vector3(-3, 0, 6);
     let distance = 150;
     for (let pass = 0; pass < 16; pass++) {
@@ -576,7 +582,9 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
       centre.z += ((middle.y - (height - covered) / 2) * perPixel) / Math.sin(tilt);
       distance *= Math.max(size.x / (width - 2 * side), size.y / (height - covered - 2 * margin));
     }
-    Object.assign(overview, { x: centre.x, y: centre.y, z: centre.z, distance, pitch: Math.asin(away.y), azimuth: Math.atan2(away.x, away.z) });
+    Object.assign(overview, { x: centre.x, y: centre.y, z: centre.z, distance, pitch: Math.asin(away.y), azimuth: isFacing ? 0 : Math.atan2(away.x, away.z) });
+    // Facing, nothing is kept free at the foot of the canvas: the picture is centred in all of it.
+    overview.top = isFacing ? Math.min(COVERED, height * 0.2) : 0;
   };
 
   let selected: string | null = null;
@@ -592,7 +600,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   let late = 0;
   let cardTop = 0;
   let held: number | null = null;
-  let scrubbed: { id: string; share: number } | null = null;
+  let scrubbed: { id: string; share: number; before: number; rush: number } | null = null;
   let isAsleep = false;
   let isHeld = false;
   // Under reduced motion the view is simply where it should be.
@@ -656,7 +664,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
     resolution.set(width, height + above);
     const scale = renderer.getPixelRatio();
     edges.value.set(Math.max(above, 1), STRIP, STRIP + EMERGENCE, height + above).multiplyScalar(scale);
-    frameOverview(width, height, covered);
+    frameOverview(width, height, isFacing ? 0 : covered);
     request();
   };
 
@@ -719,7 +727,14 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
       pose = progress > 0 ? fallPose(top, end, Math.min(progress, 1)) : mixPose({ ...overview }, top, smoothstep(0, SCRUB_LIFT, scrubbed.share));
       // Past the place the eye keeps coming closer, for whatever covers the map next.
       if (scrubbed.share > 1) pose.distance *= 0.5 ** (scrubbed.share - 1);
-      optics = NO_OPTICS;
+      // The rush of the fall (blur, fringe, dark edges, blue air, haze) shows as long as the hand keeps it going,
+      // and clears when it stops. No cloud and no ring: the opening asked for none.
+      const pace = elapsed > 0 ? Math.abs(scrubbed.share - scrubbed.before) / elapsed / SCRUB_PACE : 0;
+      scrubbed.rush = mix(scrubbed.rush, Math.min(pace, 1), 1 - Math.exp(-elapsed * 5));
+      scrubbed.before = scrubbed.share;
+      const full = opticsAt(THREE.MathUtils.clamp(progress, 0, 1));
+      const rush = scrubbed.rush < 0.004 ? 0 : scrubbed.rush;
+      optics = { blur: full.blur * rush, fringe: full.fringe * rush, vignette: full.vignette * rush, veil: full.veil * rush * 0.6, clouds: 0, haze: full.haze * rush };
       ring = late = 0;
     } else if (flight && selected && flight.isGlide) {
       // Between two neighbours the camera stays low and slides from one to the other, with no optics.
@@ -907,11 +922,12 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
     scrub(id, share) {
       if (id && anchors.has(id)) {
         if (!scrubbed) sharpen(id);
-        scrubbed = { id, share };
+        scrubbed = { id, share, before: scrubbed?.before ?? share, rush: scrubbed?.rush ?? 0 };
         flight = null;
         isEased = false;
       } else if (scrubbed) {
         scrubbed = null;
+        optics = NO_OPTICS;
         pose = restPose();
       }
       request();

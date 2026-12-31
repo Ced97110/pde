@@ -85,7 +85,7 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
     // The photographs, and under them the island's own map, which the descent comes down on.
     const island = new Promise<MapScene>((resolve, reject) => {
       import("@/lib/map3d/scene")
-        .then(({ createMapScene }) => createMapScene({ canvas: mapCanvas.current!, onFrame: () => undefined, onReady: () => undefined, onArrive: () => undefined }))
+        .then(({ createMapScene }) => createMapScene({ canvas: mapCanvas.current!, onFrame: () => undefined, onReady: () => undefined, onArrive: () => undefined, isFacing: true }))
         .then(resolve, reject);
     });
     Promise.all([import("@/lib/descent/scene").then(({ createDescentScene }) => createDescentScene(canvas.current!)), island])

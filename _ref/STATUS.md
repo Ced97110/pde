@@ -328,3 +328,10 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Trap for capture scripts: after the film has moved the page (Lenis `scrollTo` immediate), a bare `window.scrollTo` from a script is ignored; the wheel (`page.mouse.wheel`) and the rail work, as for a real visitor.
 - Checked: tsc, eslint, 8 unit tests, 3 e2e tests, the film from the landing to the night on both sizes, pause and play, the wheel going back up, the rail, pictures (`_ref/descente/film-ordinateur.jpg`).
 - Not checked: reduced motion and the stills page on this version; a touch gesture on a real phone; the feel of the pace on a real graphics card.
+
+## The opening: the map faces the visitor, and the rush of the fall is back (2026-12-31)
+- The owner: "la carte doit être centrée et positionnée de face à l'utilisateur", then "remets l'effet de la chute vertigineuse".
+- Facing: `createMapScene({ isFacing: true })`, asked by the opening only (the home page map keeps its 45° view). The whole island is seen from straight above, north up, centred in the whole canvas (nothing kept free at the foot; `overview.top` cancels the usual shift). `ouverture.jpg` and `ouverture-portrait.jpg` retaken.
+- The rush: during the fall led by the scroll, the optics of the map's own dive come back (blur from the centre, fringe, dark edges, blue air, haze), multiplied by how fast the hand moves (`SCRUB_PACE`, share of the fall a second), so they clear as soon as the fall stops. Still no cloud and no ring of light.
+- Checked: tsc, eslint, pictures of the fall at 1440x900 and 390x844 (`_ref/descente/chute-ordinateur.jpg`, `chute-telephone.jpg`). The e2e tests were not run again (what they hold did not change).
+- Seen: on a phone the centred island passes behind the first sentence (the south of Basse-Terre). The blur was only seen under software rendering; its cost on a real phone is not measured.
