@@ -735,7 +735,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive, isFac
         pose.pitch = mix(pose.pitch, 1.35, out);
       }
       // The rush of the fall (blur, fringe, dark edges, blue air, haze) shows as long as the hand keeps it going,
-      // and clears when it stops. No cloud and no ring: the opening asked for none.
+      // and clears when it stops. The clouds crossed on the way down are the dive's own; no ring.
       const pace = elapsed > 0 ? Math.abs(scrubbed.share - scrubbed.before) / elapsed / SCRUB_PACE : 0;
       scrubbed.rush = mix(scrubbed.rush, Math.min(pace, 1), 1 - Math.exp(-elapsed * 5));
       scrubbed.before = scrubbed.share;
@@ -743,7 +743,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive, isFac
       const rush = scrubbed.rush < 0.004 ? 0 : scrubbed.rush;
       // Towards the water the streaks come back, stronger than on the way down.
       const plunge = Math.min(beyond * 3, 1);
-      optics = { blur: Math.max(full.blur, plunge) * rush, fringe: Math.max(full.fringe, plunge * 0.6) * rush, vignette: Math.max(full.vignette, plunge * 0.7) * rush, veil: full.veil * rush * 0.6, clouds: 0, haze: full.haze * rush };
+      optics = { blur: Math.max(full.blur, plunge) * rush, fringe: Math.max(full.fringe, plunge * 0.6) * rush, vignette: Math.max(full.vignette, plunge * 0.7) * rush, veil: full.veil * rush * 0.6, clouds: full.clouds * rush, haze: full.haze * rush };
       ring = late = 0;
     } else if (flight && selected && flight.isGlide) {
       // Between two neighbours the camera stays low and slides from one to the other, with no optics.

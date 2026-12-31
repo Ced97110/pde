@@ -360,3 +360,8 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Found 3: the streaks of the arriving photograph showed as stripes (10 samples at fixed places). Fix: 16 samples, each pixel starting at a different place.
 - Confirmed: the first photograph and the falling map are on screen together from p = 0.72 to 0.84 (opacity 0.04, 0.31, 0.68, 0.95); under reduced motion the first move down opens the page and leaves the scroll to the visitor.
 - Not checked: the same instant in movement on a real graphics card; the e2e tests after these three fixes (none touches what they hold).
+
+## The opening: the clouds of the dive are back (2026-12-31)
+- The owner, after the rush came back: "l'effet avec les nuages a disparu également." Read as: he wants the clouds crossed during the fall again. What he had called dated was the cloud "au centre de l'écran" of the old aerial shader (a white cover), not these.
+- Done: in the fall led by the opening, `clouds` of the map's own dive optics is no longer forced to 0 (`lib/map3d/scene.ts`, scrub branch); like the rest of the rush it follows the pace and clears at rest. Still no ring of light.
+- Checked: tsc, pictures of the fall in movement at 1440x900 and 390x844 (`_ref/descente/nuages.jpg`). Not checked: a real graphics card.
