@@ -18,7 +18,7 @@ et a choisi de **retirer l'ouverture**. La page et tout son code sont supprimés
 - Les sections de `_ref/STATUS.md` intitulées « The opening… » décrivent du code qui n'existe plus. Leurs pièges restent vrais et utiles si on y revient (voir plus bas).
 
 ## À faire en premier
-1. Carte dans sa section : le propriétaire a demandé que les deux sections qui la bornent se fondent, sans couleur qui casse. Fait le 31/12 au soir pour le haut (photo → brume → mer) ; le bas se fondait déjà. Détail dans `_ref/STATUS.md`, section « Fondu des sections qui bornent la carte ». Attendre son retour sur les images.
+1. Carte dans sa section : le propriétaire a demandé que les deux sections qui la bornent se fondent, sans couleur qui casse. Fait le 31/12 au soir pour le haut, en deux tours (le second retire la brume mauve : photo → mer, un seul bleu ; `lib/map3d/scene.ts` aussi modifié) ; le bas se fondait déjà. Détail dans `_ref/STATUS.md`, section « Fondu des sections qui bornent la carte ». Attendre son retour sur les images.
 2. Les points ouverts de la carte, du nom et du logo : liste ci-dessous, inchangée.
 
 ## Pièges appris aujourd'hui (détail dans STATUS)

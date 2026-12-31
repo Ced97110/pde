@@ -997,20 +997,20 @@ body:has(.mobile-booking-bar) footer {
   overflow-x: clip;
 }
 
-/* The haze of the map rises over the foot of the photograph before it: the sand melts into the far haze, and the haze
-   into the sea, with no band of bare ground between them. The colour is the haze as the canvas draws it at its palest
-   (measured). It ends behind the canvas, which is opaque from the top of the view down. */
+/* The sea of the map rises over the foot of the photograph before it: the water of the beach melts into the open sea,
+   with no other colour between them. The map itself fades to this same sea in the distance (FAR in lib/map3d/scene.ts).
+   It ends behind the canvas, which is opaque from the top of the view down. */
 .island::before {
   content: "";
   position: absolute;
   inset-inline: 0;
   top: -25.5rem;
   height: 27.5rem;
-  background: linear-gradient(to bottom, rgb(90 79 101 / 0), rgb(108 94 112 / 0.55) 5rem, #5a4f65 10rem, #5a4f65 22.5rem, rgb(90 79 101 / 0));
+  background: linear-gradient(to bottom, rgb(7 43 77 / 0), rgb(7 43 77 / 0.55) 5rem, var(--sea) 10rem, var(--sea) 22.5rem, rgb(7 43 77 / 0));
   pointer-events: none;
 }
 
-/* The title is written on the haze that rises behind it: its ground no longer follows the page, so neither does its ink. */
+/* The title is written on the sea that rises behind it: its ground no longer follows the page, so neither does its ink. */
 .distances-title {
   position: relative;
   z-index: 1;

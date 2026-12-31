@@ -30,7 +30,7 @@ export function Nightfall() {
         { at: top - screen * 0.5, hour: HOURS.day },
         { at: bottom - screen, hour: HOURS.dusk },
         // The ground stays pale around the photograph: a dark ground would cut its sky out. It turns to the sea once
-        // the top of the photograph has left the screen; below it the haze of the map covers the ground (.island::before).
+        // the top of the photograph has left the screen; below it the sea of the map covers the ground (.island::before).
         { at: titleTop - screen * 1.05, hour: HOURS.lateDusk },
         { at: photoGone, hour: HOURS.lateDusk },
         { at: photoGone + screen * 0.3, hour: HOURS.sea },

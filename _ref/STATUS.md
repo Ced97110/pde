@@ -396,3 +396,13 @@ Demande du propriétaire : « Les sections bornant la carte topographique doiven
 ## Les 19 photos de `_ref/descente/materiel/` (31/12/2026)
 
 Le propriétaire a répondu : « Les 19 photos sont les miennes ». La réserve « origine et licence inconnues » est levée sur sa parole ; elles peuvent servir au site. Celle qui portait un filigrane Dreamstime n'avait pas été gardée et n'en fait pas partie.
+
+### Second tour, même soir : « une transition parfaite » — le mauve retiré
+
+Le propriétaire a vu l'aperçu du premier tour et redit : « les sections qui entourent la carte doivent avoir une transition parfaite avec elle ». Le premier tour avait étendu la brume mauve jusqu'à la photo : c'était encore une troisième couleur, étrangère à la photo (bleu, sable) comme à la mer de la carte.
+
+**Cause profonde** : le lointain de la carte se fondait dans une brume rose (`HAZE`, `lib/map3d/scene.ts`). Tant que le bord de la carte a une couleur à lui, aucun voisin ne peut s'y fondre parfaitement.
+
+**Solution** : le lointain se fond dans la mer elle-même (`FAR = "#0b2f47"`, rendu `#072b4d` mesuré, égal à `--sea`) : brouillard de distance et fond de scène. Le reflet rosé sur l'eau proche (`uHaze`, fresnel) est gardé. `.island::before` est maintenant de la couleur `--sea`. De l'eau de la plage à la mer de la carte : un seul bleu (mesuré : `#072b4d` continu sur 90 px au bord haut du canvas). Le test `melts the map into the page` attend de nouveau la mer au bord haut.
+
+**Limite** : les îles lointaines (La Désirade) sont un peu plus sombres qu'avant. Le propriétaire n'a pas encore vu ce second tour.

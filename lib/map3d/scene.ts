@@ -35,6 +35,8 @@ const FINE_GRID = 1024;
 // The colour of the open sea in the aerial pictures, and of the far haze.
 const PICTURE_SEA = "#0e344a";
 const HAZE = "#b58a86";
+// What far things fade to: the open sea as the page shows it around the map, so that the map has no edge of its own.
+const FAR = "#0b2f47";
 // The bottom of the map is covered by the strip of places and a small card.
 const COVERED = 130;
 // The strip of places stands on the bare page: above it the map comes up out of the page over this distance, in pixels.
@@ -121,6 +123,7 @@ const FRAGMENT = /* glsl */ `
   uniform sampler2D uShade;
   uniform vec3 uSun;
   uniform vec3 uHaze;
+  uniform vec3 uFar;
   uniform vec3 uPictureSea;
   uniform vec2 uSize;
   uniform vec2 uAir; // distance where the haze starts, and how far it takes to thicken
@@ -227,7 +230,7 @@ const FRAGMENT = /* glsl */ `
 
     // Air between the eye and the land: far things turn paler and bluer.
     float far = max(distance(cameraPosition, vWorld) - uAir.x, 0.0) / uAir.y;
-    colour = mix(colour, uHaze, 1.0 - exp(-pow(far, 1.4)));
+    colour = mix(colour, uFar, 1.0 - exp(-pow(far, 1.4)));
     gl_FragColor = vec4(colour, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -303,7 +306,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
     new THREE.Vector3(worldX(longitude), altitude(longitude, latitude) * EXAGGERATION + lift, worldZ(latitude));
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(HAZE);
+  scene.background = new THREE.Color(FAR);
 
   // Shared by every surface: change a value here and all of them follow.
   const shared = {
@@ -312,6 +315,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
     uShade: { value: shade },
     uSun: { value: new THREE.Vector3(0, 1, 0) },
     uHaze: { value: new THREE.Color(HAZE) },
+    uFar: { value: new THREE.Color(FAR) },
     uPictureSea: { value: new THREE.Color(PICTURE_SEA) },
     uSize: { value: new THREE.Vector2(WIDTH, DEPTH) },
     uAir: { value: new THREE.Vector2(100, 200) },
