@@ -1,76 +1,48 @@
-# Passation — 31/12/2026, fin de journée : l'ouverture est retirée
+# Passation — site Les Eaux Bleues (31/12/2026, fin de journée)
 
-Le propriétaire a essayé plusieurs versions de la page d'ouverture `/descente` (chute sur la carte, film de photos), puis a décidé : « au final on ne gardera que la carte topographique dans une section ». La page et tout son code sont supprimés ; le code de la branche `claude/practical-archimedes-mv9ult` est identique à `main` (seul `_ref/` diffère). La carte reste dans sa section de la page d'accueil. Pour retrouver l'ouverture : commit f4d34bf. Détail : dernière section de `_ref/STATUS.md`.
-**Tout ce qui suit dans la première passation ci-dessous (« une journée à Sainte-Anne ») est périmé** ; la seconde (carte, nom, logo) reste valable, avec ses questions ouvertes.
-Toujours sans réponse : l'origine des 19 photos envoyées (`_ref/descente/materiel/`), à ne pas publier.
+Branche de travail : `claude/practical-archimedes-mv9ult`, tout est poussé. **Son code est identique à `main`** ; seuls les documents de `_ref/` diffèrent (`git diff origin/main -- . ':(exclude)_ref'` est vide).
+**Ne pas pousser sur `main` sans l'accord explicite du propriétaire. Pas de PR sans demande.** Chaque envoi sur une branche lance trois constructions Vercel : grouper les envois.
+Lire d'abord : `AGENTS.md` (ce Next.js a des différences, lire `node_modules/next/dist/docs/` avant d'écrire du code), puis ce fichier, puis dans `_ref/STATUS.md` les sections dont on a besoin (journal des problèmes, causes, solutions).
 
----
+## Ce qui s'est passé aujourd'hui, en bref
+Le propriétaire a essayé une page d'ouverture `/descente` en six versions successives : descente sur une vue aérienne, puis sur la carte 3D existante ; film monté de ses photos (il a refusé une vidéo générée par IA : « des vraies vidéos, pas des vidéos IA ») ; carte de face ; hero avec photo et chute déclenchée au premier défilement ; chute jusqu'à la mer avec transition vers la première photo ; nuages remis. Puis il a tranché :
 
-# Passation — page d'ouverture `/descente` : une journée à Sainte-Anne (31/12/2026, fin de session)
+> « au final on ne gardera que la carte topographique dans une section »
 
-Branche : `claude/practical-archimedes-mv9ult`, tout est poussé. **Ne pas pousser sur `main` sans l'accord explicite du propriétaire. Pas de PR sans demande.** Chaque envoi lance trois constructions Vercel : grouper les envois.
-Lire d'abord : `AGENTS.md`, puis les trois sections « The opening » à la fin de `_ref/STATUS.md` (problèmes, causes, solutions), puis les images `_ref/descente/ordinateur.jpg` et `telephone.jpg` (la page telle qu'elle est).
+et a choisi de **retirer l'ouverture**. La page et tout son code sont supprimés. La carte reste telle quelle dans sa section de la page d'accueil (`components/IslandMap.tsx`, `lib/map3d/`).
 
-## Ce que le propriétaire a dit, dans l'ordre (ses mots)
-1. Neuf retours sur la première version (délicatesse, 60 images par seconde, photos du site, agents de studio…) : les quatre premiers sont faits, voir plus bas.
-2. « La bulle est ringarde. Cela manque de profondeur dans le message que nous essayons de transmettre. »
-3. Il a donné le message : sa proposition de valeur entière (« Résidence Les Eaux Bleues, Guadeloupe — Directement sur la plus belle plage de l'île… », le texte de `content/dictionaries/fr.ts`, avec « Ce qui vous attend » et « Les activités »).
-4. Il a envoyé 20 photos « pour intégrer dans notre plan actuel comme matériel ».
-5. « je dois tester », puis « je ne vois pas les photos que je viens de partager avec toi » : il regardait l'aperçu, où elles n'étaient pas encore. Elles y sont maintenant. **Il n'a pas encore dit ce qu'il pense de la nouvelle page.**
-
-## Dernier état (31/12, cinquième passe — lire STATUS « fifth pass »)
-- Le propriétaire : « tire parti de la carte qui existe déjà », plus de bulle (l'éclat du soleil), de nuage ni de « coquillages » (les flocons de nuage). Fait : les deux écrans aériens sont la carte 3D existante, dont le défilement mène la plongée jusqu'à la plage ; puis les photos. Plus rien de calculé sauf la nuit. Images : `_ref/descente/carte-ordinateur.jpg`, `carte-telephone.jpg`. Les lignes ci-dessous qui parlent de vue aérienne, de nuages ou d'éclat du soleil sont périmées.
-- Ensuite il a demandé une vidéo Veo, puis l'a refusée : « des vraies vidéos, pas des vidéos IA », et a choisi un film monté avec ses photos. Fait : après l'atterrissage la page défile seule (bouton Pause, un geste suspend 4 s), fondu simple entre photos. Le dossier `_ref/descente/veo/` est abandonné. Détail : STATUS, dernière section.
-- Puis : carte de face et centrée, effet de vitesse de la chute remis (sans nuage ni anneau) ; puis nouveau parcours « essayons » : hero avec une photo, le premier défilement déclenche la chute automatique jusqu'à l'atterrissage, puis le film. Lenis retiré. Il a dit qu'il donnera ses suggestions au fur et à mesure. Détail : trois dernières sections de STATUS.
-- Il n'a pas encore vu cette version.
-
-## Où en est la page
-- Adresse : `/fr/descente` et `/en/descente`. La page d'accueil n'est pas touchée, aucun lien n'y mène.
-- 11 écrans, ses mots en grand sur ses photos : du ciel (l'archipel), la plage du bourg vue d'en haut, le matin, le lagon, la plage, la base nautique, les restaurants, le marché, l'allée (« Directement sur la plage »), le coucher de soleil sur la Basse-Terre, la nuit. Puis la carte 3D au crépuscule et le choix d'un appartement.
-- Plus aucun objet inventé (bulle, goutte, coquillage, étoile, anneau, particules). Seuls calculs : l'éclat du soleil au premier écran, les nuages, la nuit (photo de la terrasse assombrie).
-- Fichiers : `lib/descent/timeline.ts` (rythme, 8 tests), `lib/descent/scene.ts` (`SHOTS` = les photos et leur point de cadrage, `ZOOM`, `PUSH`), `lib/descent/shaders.ts` (vue aérienne, `shot()` pour une photo, fondu, nuage et lumière), `content/descent.ts` (textes FR/EN), `components/Descent.tsx`, `components/Arrival.tsx`, bloc `.descent` à la fin de `app/globals.css`, `e2e/descent.spec.ts` (3 tests).
-- Photos : `public/images/descente/*.jpg` (1600 px), plus `ouverture.jpg` et `ouverture-portrait.jpg` (la première image de la scène, servie dans le HTML). Les 19 photos reçues sont entières dans `_ref/descente/materiel/`.
-- Faits des neuf premiers retours : la suite après le dernier écran (bouton « Voir l'île » au centre, et continuer à défiler y mène) ; le son retiré entièrement ; la première peinture non vide ; le texte cinq fois plus grand (5,625 rem, 4,6875 rem sur téléphone).
+## État exact
+- Rien de l'ouverture ne reste dans le code. Pour la retrouver : commit `f4d34bf` de cette branche (dernier état complet : hero, chute avec nuages et vitesse jusqu'à la mer, film de photos avec pause).
+- Gardé comme trace dans `_ref/descente/` : les images de chaque essai, le plan Veo abandonné (`veo/`), et les 19 photos envoyées par le propriétaire (`materiel/`).
+- **Ces 19 photos ne doivent pas être publiées** : leur origine et leur licence sont inconnues (question posée trois fois, sans réponse ; plusieurs ont l'allure de banque d'images, une portait un filigrane Dreamstime et n'a pas été gardée).
+- Les sections de `_ref/STATUS.md` intitulées « The opening… » décrivent du code qui n'existe plus. Leurs pièges restent vrais et utiles si on y revient (voir plus bas).
 
 ## À faire en premier
-1. **Lui demander son avis sur la nouvelle page** (aperçu Vercel de la branche, `/fr/descente`). C'est le premier essai sur du vrai matériel : rien n'a jamais tourné sur une vraie carte graphique ni un vrai téléphone.
-2. **Licence des photos** : question posée deux fois, sans réponse. Six photos de la page viennent de son envoi (lagon, plage, nautique, restaurants, marche, soir) ; plusieurs ont l'allure de banque d'images, certaines montrent des baigneurs. La 20e (panneau « Sainte-Anne ») portait un filigrane Dreamstime d'essai gratuit et n'a pas été gardée. Rien vers `main` avant sa réponse.
-3. Les retours encore ouverts, à reprendre sur la nouvelle chaîne : la délicatesse du rendu ; 60 images par seconde et plus, mesurées ; le relief IGN et les textures pour les deux écrans aériens ; des agents spécialisés (3D motion engineer, creative technologist WebGL/Three.js, artiste d'environnement/photogrammétrie) qui collaborent « comme dans un grand studio », sur des tâches en profondeur et non en largeur. Ils ne sont pas lancés : attendre son essai pour savoir quoi creuser.
+1. **Demander au propriétaire ce qu'il veut de la carte dans sa section**, s'il veut y changer quelque chose. Pendant les essais il a aimé : la carte vue de face et centrée, la chute vertigineuse avec nuages et effet de vitesse. Ces deux choses n'existent plus dans le code (elles étaient propres à l'ouverture) ; ne pas les remettre sans qu'il le demande. Question posée en fin de session, sans réponse : par « dans une section », pense-t-il à la section actuelle de la page d'accueil ou à un autre emplacement ?
+2. Les points ouverts de la carte, du nom et du logo : liste ci-dessous, inchangée.
 
-## Défauts connus de la page
-- Au milieu d'un fondu les deux photos se superposent (double exposition visible).
-- La nuit est une photo de jour assombrie : il n'y a pas de photo de nuit.
-- Sur téléphone, une phrase dont un mot dépasse l'écran (« Directement », « Langoustes ») est réduite à la taille qui tient ; le propriétaire avait demandé de ne pas réduire le facteur 5 sans lui demander : le lui dire.
-- Les 11 photos sont chargées avant que « Commencer » se réveille (environ 3 Mo).
-- Textes de la session, à relire par lui : la deuxième ligne du carton (« Du ciel jusqu'à votre porte, puis une journée à Sainte-Anne. »), tout l'anglais, les trois couleurs d'appartement (`unitColours`).
-- Vérifiés le 31/12 (session suivante, détail dans STATUS « fourth pass ») : la page sans WebGL, le mouvement réduit, `/en/descente`, le retour depuis un appartement. Un défaut corrigé : sans WebGL sur téléphone, trois phrases dépassaient l'écran.
-- Trois photos reçues pourraient remplir les fiches de la carte sans vraie photo : `14-soufriere`, `02-eglise` ou `10-place-bourg` (bourg), `18-grande-vigie`.
-
-## Pièges (détail dans STATUS)
-- `next start` ne sert pas un fichier ajouté à `public/` après son démarrage ; et un second `pnpm start` échoue en silence si le port est pris : arrêter `next-server` par son numéro (`pgrep -af next`) avant de relancer.
-- Après un script qui modifie plusieurs fichiers : `git status`, et vérifier que chaque repère de remplacement est unique.
-- Vue aérienne : le point « maison » est sous l'œil, pas là où il regarde ; `uAim` ramène la plage au centre.
-- Next garde la page quittée cachée dans le document : la descente porte `data-live`, retiré quand elle est cachée. La haute page de défilement n'existe que pendant la descente.
-- Captures en rendu logiciel : attendre que `data-p` sur `.descent` ait atteint la position (`screensFor` : 0 puis 0,6 + 2 × (étape − 1) + 1,65 écrans). Une vraie mesure de fluidité demande son ordinateur ou son téléphone.
-- Tests : `pnpm exec playwright test -c pw.local.config.ts e2e/descent.spec.ts --trace off`. Ne relancer que ce qui a changé. Le test « has no orange or beige button » de `/fr/contact` est instable depuis avant ce travail.
-- Les règles de style du site ne s'appliquent pas à `/descente` (Figtree, #002b38, #f0f0ec, #ffe787 pour le seul bouton du menu).
-- Je n'ai pas pu lire l'adresse de l'aperçu Vercel depuis la session : elle est dans son tableau de bord.
+## Pièges appris aujourd'hui (détail dans STATUS)
+- Carte 3D : une commande appelée à chaque image ne doit pas remettre l'horloge de la scène à zéro (`previous`), sinon une carte au repos ne se redessine plus.
+- Le site met `scroll-behavior: smooth` : dans un script de test, `window.scrollTo(0, y)` est un défilement doux, que tout autre défilement annule. Utiliser `window.scrollTo({ top, behavior: "instant" })` ou la molette (`page.mouse.wheel`).
+- Captures d'écran : ne jamais cacher avec `display: none` un élément qui donne sa hauteur à la page (le défilement retombe à 0) ; utiliser `visibility`.
+- `next start` ne sert pas un fichier ajouté à `public/` après son démarrage ; un second `pnpm start` échoue en silence si le port est pris : arrêter `next-server` par son numéro (`pgrep -f next-server`) avant de relancer.
+- Après avoir supprimé une route : `.next/types` garde ses types et `tsc` échoue ; reconstruire (`pnpm build`) les régénère.
+- Rendu logiciel de la session : une capture prend des secondes, donc un instant bref (une transition) ne se photographie pas en mouvement ; figer la position (mouvement réduit, défilement instantané) et photographier à l'arrêt. Aucune fluidité n'a jamais été mesurée sur un vrai appareil.
+- Un contrôle par une autre voie a trouvé trois erreurs dans un résultat déjà annoncé comme fait (la « chute jusqu'à la mer » n'atteignait pas la mer) : regarder le résultat figé, pas seulement en mouvement, avant de l'annoncer.
 
 ## Ses règles de travail (à respecter sans les lui redemander)
 - Répondre en français, court, avec des images du résultat ; chercher la cause en profondeur plutôt qu'ajouter en largeur.
+- Il avance par essais : « essayons cela et au fur et à mesure j'apporterai des suggestions ». Livrer vite une version qu'il peut voir, puis ajuster ; ne pas sur-construire avant son retour.
+- Pas d'image ni de vidéo générée par IA sur le site.
 - Sous-agents : exécution à Sonnet, animations et dessin à Opus, la session principale supervise et regarde elle-même les images ; quatre à la fois au plus ; un seul contrôle indépendant par travail, après avoir tout prouvé soi-même.
+- Ne pas relancer un test qui a déjà passé ; ne tester que ce qui a changé.
 - Écrire dans `_ref/STATUS.md` chaque problème, sa cause et sa solution avant de finir.
-
-## Questions restées sans réponse
-- D'où viennent les photos envoyées ?
-- La descente remplace-t-elle la page d'accueil ?
-- Garde-t-on onze écrans ?
 
 ---
 
-# Passation — site Les Eaux Bleues : carte, nom, logo (30/12/2026, soir)
+# Rappel — carte, nom, logo (écrit le 30/12/2026, toujours valable)
 
-Branche : `claude/busy-fermat-w2yfpj` (dernier état poussé). **Ne pas pousser sur `main` sans l'accord explicite du propriétaire. Pas de PR sans demande.**
+(Section écrite le 30/12 ; ce travail est depuis sur `main`. Toujours valable.)
 Lire d'abord `_ref/STATUS.md` (journal des problèmes, causes et solutions) et `AGENTS.md`.
 
 ## Où en est la carte
