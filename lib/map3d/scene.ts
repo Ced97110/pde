@@ -725,8 +725,13 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive, isFac
       const top = topPose(end);
       const progress = (scrubbed.share - SCRUB_LIFT) / (1 - SCRUB_LIFT);
       pose = progress > 0 ? fallPose(top, end, Math.min(progress, 1)) : mixPose({ ...overview }, top, smoothstep(0, SCRUB_LIFT, scrubbed.share));
-      // Past the place the eye keeps coming closer, for whatever covers the map next.
-      if (scrubbed.share > 1) pose.distance *= 0.5 ** (scrubbed.share - 1);
+      // Past the place the fall does not stop: the eye goes on down to the sea in front of the beach, faster and faster.
+      const beyond = Math.max(scrubbed.share - 1, 0);
+      if (beyond) {
+        pose.distance *= 0.08 ** beyond;
+        pose.z += 0.5 * Math.min(beyond * 2, 1);
+        pose.pitch = mix(pose.pitch, 1.2, Math.min(beyond * 2, 1));
+      }
       // The rush of the fall (blur, fringe, dark edges, blue air, haze) shows as long as the hand keeps it going,
       // and clears when it stops. No cloud and no ring: the opening asked for none.
       const pace = elapsed > 0 ? Math.abs(scrubbed.share - scrubbed.before) / elapsed / SCRUB_PACE : 0;
@@ -734,7 +739,9 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive, isFac
       scrubbed.before = scrubbed.share;
       const full = opticsAt(THREE.MathUtils.clamp(progress, 0, 1));
       const rush = scrubbed.rush < 0.004 ? 0 : scrubbed.rush;
-      optics = { blur: full.blur * rush, fringe: full.fringe * rush, vignette: full.vignette * rush, veil: full.veil * rush * 0.6, clouds: 0, haze: full.haze * rush };
+      // Towards the water the streaks come back, stronger than on the way down.
+      const plunge = Math.min(beyond * 3, 1);
+      optics = { blur: Math.max(full.blur, plunge) * rush, fringe: Math.max(full.fringe, plunge * 0.6) * rush, vignette: Math.max(full.vignette, plunge * 0.7) * rush, veil: full.veil * rush * 0.6, clouds: 0, haze: full.haze * rush };
       ring = late = 0;
     } else if (flight && selected && flight.isGlide) {
       // Between two neighbours the camera stays low and slides from one to the other, with no optics.

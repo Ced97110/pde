@@ -345,3 +345,10 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Checked: tsc, eslint, 8 unit tests, 3 e2e tests (the third now starts with the wheel), pictures (`_ref/descente/hero-ordinateur.jpg`, `hero-telephone.jpg`).
 - Not checked on this version: a real swipe on a phone, the keyboard start, reduced motion, the stills page, pause during the fall, the return from an apartment.
 - Seen: the first sentence ("Résidence Les Eaux Bleues.") no longer has a stop, the fall passes over it; the landing is on the town beach ("plage" on the map), no mark shows the residence itself.
+
+## The opening: the fall goes on down to the sea and the film bursts in (2026-12-31)
+- The owner: "la descente vertigineuse doit continuer jusqu'à la mer avec une transition emmêlée et rapide avec la vidéo, créant un effet de surprise inattendu."
+- Done: the stop over the town ("La plage du bourg, à Sainte-Anne.") is gone, with its sentence: 10 steps, a page of 20.2 screens. One passage now holds the whole fall: the whole island, the beach at p = 0.56 (`OVER_BEACH`), then on down to the water in front of it (the eye 12 times closer, looking down more steeply, streaks stronger than on the way down: `beyond` and `plunge` in the scrub of `lib/map3d/scene.ts`). From p = 0.7 to 0.86 (`LANDING`) the first photograph comes in over the falling map, itself seen from very close and in streaks towards its middle (`uBurst` in the photograph shader), and opens out to its normal frame by p = 1. The fall lasts 3 s (`FILM_FALL`).
+- Measured under software rendering on a 390 px screen: 3.4 s from the first scroll to the photograph, its sentence at about 4 s.
+- Checked: tsc, eslint, 8 unit tests, 3 e2e tests, pictures (`_ref/descente/mer-ordinateur.jpg`, `mer-telephone.jpg`; a screenshot takes too long under software rendering to catch the tangled instant itself more than once).
+- Not checked: the tangled instant on a real graphics card (this is where the effect lives or fails); the stills page now has 10 pictures; reduced motion.

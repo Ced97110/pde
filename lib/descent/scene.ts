@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { PHOTO_FRAGMENT, SCREEN_VERTEX } from "./shaders";
-import { AIR_STEPS, STEPS, clamp, smoothstep } from "./timeline";
+import { AIR_STEPS, STEPS, burstAt, clamp, smoothstep } from "./timeline";
 
 // The photographs of a day on the beach, each one melting into the next, computed from the position p.
 // The first steps, seen from the air, belong to the island's own map (lib/map3d), which shows under this canvas.
@@ -70,6 +70,7 @@ export async function createDescentScene(canvas: HTMLCanvasElement): Promise<Des
     uNight: { value: new THREE.Vector2() },
     uAspect: { value: 1 },
     uShift: { value: new THREE.Vector2() },
+    uBurst: { value: 0 },
   };
   const pass = new THREE.Scene();
   const sheet = new THREE.Mesh(screen, new THREE.ShaderMaterial({ uniforms, vertexShader: SCREEN_VERTEX, fragmentShader: PHOTO_FRAGMENT, depthTest: false, depthWrite: false }));
@@ -97,7 +98,10 @@ export async function createDescentScene(canvas: HTMLCanvasElement): Promise<Des
     const [a, b] = [low - AIR_STEPS, low - AIR_STEPS + 1];
     uniforms.uPhoto.value = photos[a];
     uniforms.uPhotoB.value = photos[b];
-    uniforms.uA.value.set(frames[a].aspect, ...frames[a].focus, ZOOM * Math.exp(PUSH * (p - low)));
+    // On arrival the eye is still rushing: the photograph is first seen from very close, in streaks, and opens out.
+    const burst = p < AIR_STEPS ? burstAt(p) : 0;
+    uniforms.uBurst.value = burst * burst;
+    uniforms.uA.value.set(frames[a].aspect, ...frames[a].focus, ZOOM * Math.exp(PUSH * (p - low)) * (1 + 1.6 * burst * burst));
     uniforms.uB.value.set(frames[b].aspect, ...frames[b].focus, ZOOM * Math.exp(PUSH * (p - low - 1)));
     uniforms.uBlend.value = smoothstep(0.36, 0.64, p - low);
     uniforms.uNight.value.set(SHOTS[a].night ?? 0, SHOTS[b].night ?? 0);

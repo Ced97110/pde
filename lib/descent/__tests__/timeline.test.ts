@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { AIR_STEPS, EXIT, HOLD, LEAD, MOVE, PAGE_SCREENS, PASSAGE, STEPS, TOP_SPEED, FILM_FALL, FILM_FROM, FILM_MOVE, fallAt, filmSpeed, follow, landingAt, positionAt, restingStep, screensFor } from "../timeline";
+import { EXIT, LANDING, OVER_BEACH, burstAt, HOLD, LEAD, MOVE, PAGE_SCREENS, PASSAGE, STEPS, TOP_SPEED, FILM_FALL, FILM_FROM, FILM_MOVE, fallAt, filmSpeed, follow, landingAt, positionAt, restingStep, screensFor } from "../timeline";
 
 describe("the rhythm of the descent", () => {
-  it("makes a page of 22.2 screens for eleven steps", () => {
-    expect(STEPS).toBe(11);
-    expect(PAGE_SCREENS).toBeCloseTo(22.2);
+  it("makes a page of 20.2 screens for ten steps", () => {
+    expect(STEPS).toBe(10);
+    expect(PAGE_SCREENS).toBeCloseTo(20.2);
   });
 
   it("stays on the first step, then moves for 1.3 screens and stops for 0.7", () => {
@@ -34,16 +34,21 @@ describe("the rhythm of the descent", () => {
       shown = next;
     }
     expect(shown).toBeLessThan(0.51);
-    for (let frame = 0; frame < 60 * 40; frame += 1) shown = follow(shown, 10, 1 / 60);
-    expect(shown).toBe(10);
+    for (let frame = 0; frame < 60 * 40; frame += 1) shown = follow(shown, STEPS - 1, 1 / 60);
+    expect(shown).toBe(STEPS - 1);
   });
 
-  it("falls on the map from the whole island to the beach, and lands on the first photograph only once the map has stopped", () => {
+  it("falls past the beach down to the sea, and tangles the first photograph into the rush", () => {
     expect(fallAt(0)).toBe(0);
-    expect(fallAt(AIR_STEPS - 1)).toBe(1);
-    expect(landingAt(AIR_STEPS - 1)).toBe(0);
-    expect(landingAt(AIR_STEPS - 0.5)).toBeCloseTo(0.5);
-    expect(landingAt(AIR_STEPS)).toBe(1);
+    expect(fallAt(OVER_BEACH)).toBeCloseTo(1);
+    expect(fallAt(1)).toBeGreaterThan(1.4);
+    // The photograph comes while the map is still falling, and is whole before the stop.
+    expect(landingAt(OVER_BEACH)).toBe(0);
+    expect(landingAt(LANDING[0] + 0.05)).toBeGreaterThan(0);
+    expect(fallAt(LANDING[0] + 0.05)).toBeGreaterThan(fallAt(LANDING[0]));
+    expect(landingAt(0.9)).toBe(1);
+    expect(burstAt(LANDING[0])).toBe(1);
+    expect(burstAt(1)).toBe(0);
   });
 
   it("plays the photographs by themselves after the landing, and gives each sentence the time to be read", () => {
@@ -56,8 +61,6 @@ describe("the rhythm of the descent", () => {
     expect(filmSpeed(screensFor(STEPS - 1), words)).toBe(0);
     // A step a passage never passes the speed that the eye can follow.
     expect(1 / FILM_MOVE).toBeLessThan(TOP_SPEED);
-    expect(landingAt(1)).toBe(0);
-    expect(fallAt(1.5)).toBeGreaterThan(1);
   });
 
   it("shows a text only at rest", () => {

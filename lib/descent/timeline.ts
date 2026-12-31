@@ -1,9 +1,9 @@
 // Everything the opening shows is a function of one position p: 0 at the first step, STEPS - 1 at the last.
 // No three.js here, so that the rhythm can be tested alone.
 
-export const STEPS = 11;
+export const STEPS = 10;
 // The first steps are seen from the air, on the island's own map; the others are photographs taken on the ground.
-export const AIR_STEPS = 2;
+export const AIR_STEPS = 1;
 // Screens of scrolling: a still start, then for each passage a movement and a stop.
 export const LEAD = 0.6;
 export const MOVE = 1.3;
@@ -12,7 +12,7 @@ export const PASSAGE = MOVE + HOLD;
 // After the last stop the page goes on a little: scrolling past EXIT leaves the lagoon for the island.
 export const TAIL = 0.6;
 export const EXIT = LEAD + PASSAGE * (STEPS - 1) + TAIL / 2;
-// The page is this many screens high (22.2 for eleven steps).
+// The page is this many screens high (20.2 for ten steps).
 export const PAGE_SCREENS = LEAD + PASSAGE * (STEPS - 1) + TAIL + 1;
 // About half a step a second: a great turn of the wheel never jumps a step.
 export const TOP_SPEED = 0.5;
@@ -53,21 +53,23 @@ export function restingStep(shown: number, asked: number): number | null {
   return Math.abs(shown - step) < 0.02 && Math.abs(asked - step) < 0.03 ? step : null;
 }
 
-// From the air to the ground: the share of the first photograph over the island's map, at position p.
-// It comes once the map has stopped over the beach, and is whole well before the next stop.
-export const LANDING = [AIR_STEPS - 0.7, AIR_STEPS - 0.3];
+// The fall does not stop on the land: it goes on down to the sea, and in its rush the first photograph
+// takes over. `LANDING` is the short stretch of position where the two are tangled together.
+export const LANDING = [0.7, 0.86];
 export const landingAt = (position: number) => smoothstep(LANDING[0], LANDING[1], position);
-// How far the map has fallen from the whole island to the beach, 0 to 1.
-// Past 1 the eye keeps coming down while the first photograph arrives, so that nothing stands still.
-export const fallAt = (position: number) => clamp(position, 0, LANDING[1]) / (AIR_STEPS - 1);
+// How far the map has fallen: 0 the whole island, 1 over the beach, more than 1 on the way down to the water.
+export const OVER_BEACH = 0.56;
+export const fallAt = (position: number) => clamp(position, 0, LANDING[1]) / OVER_BEACH;
+// The first photograph arrives in a burst (1 at its first instant, 0 once it has settled).
+export const burstAt = (position: number) => 1 - smoothstep(LANDING[0], 1, position);
 
 // After the landing the photographs play by themselves, like a film: so many screens of scroll a second.
 // A passage takes FILM_MOVE seconds; a stop lasts long enough to read its sentence.
 export const FILM_MOVE = 2.8;
 // Before that, the fall: from the first scroll the visitor is carried down to the landing, in FILM_FALL seconds.
-export const FILM_FALL = 3.4;
+export const FILM_FALL = 3;
 export const FILM_LEAD = 0.3;
-export const FILM_FROM = LEAD + PASSAGE * (AIR_STEPS - 2) + MOVE;
+export const FILM_FROM = LEAD + PASSAGE * (AIR_STEPS - 1) + MOVE;
 export const FILM_TO = LEAD + PASSAGE * (STEPS - 2) + MOVE + HOLD / 2;
 export function filmSpeed(screens: number, words: (step: number) => number): number {
   if (screens >= FILM_TO) return 0;

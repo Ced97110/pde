@@ -32,7 +32,7 @@ export interface DescentText {
 }
 
 const shot = (name: string) => `/images/descente/${name}.jpg`;
-const stills = ["/images/descente/ouverture.jpg", "/map/detail-plage.jpg", ...["matin", "lagon", "plage", "nautique", "restaurants", "marche", "allee", "soir", "nuit"].map(shot)];
+const stills = ["/images/descente/ouverture.jpg", ...["matin", "lagon", "plage", "nautique", "restaurants", "marche", "allee", "soir", "nuit"].map(shot)];
 const steps = (entries: Array<[string, string]>): DescentStep[] => entries.map(([name, text], index) => ({ name, text, still: stills[index], isPale: false }));
 
 export const descent: Record<Locale, DescentText> = {
@@ -47,7 +47,6 @@ export const descent: Record<Locale, DescentText> = {
     scroll: "Défilez pour continuer",
     steps: steps([
       ["Guadeloupe", "Résidence Les Eaux Bleues."],
-      ["Sainte-Anne", "La plage du bourg, à Sainte-Anne."],
       ["Le matin", "Nager au lever du soleil."],
       ["Le lagon", "Une eau turquoise protégée par la barrière de corail."],
       ["La plage", "La plus belle plage de l’île."],
@@ -78,7 +77,6 @@ export const descent: Record<Locale, DescentText> = {
     scroll: "Scroll to go on",
     steps: steps([
       ["Guadeloupe", "Résidence Les Eaux Bleues."],
-      ["Sainte-Anne", "The town beach of Sainte-Anne."],
       ["Morning", "A swim at sunrise."],
       ["The lagoon", "Turquoise water sheltered by the coral reef."],
       ["The beach", "The finest beach on the island."],
