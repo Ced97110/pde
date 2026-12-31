@@ -1472,10 +1472,9 @@ html.descent-locked {
 .descent-shade {
   position: fixed;
   z-index: 3;
-  inset: auto auto 0 0;
-  width: min(60rem, 100vw);
-  height: 70svh;
-  background: radial-gradient(ellipse 100% 100% at 0% 100%, rgb(0 43 56 / 0.85), rgb(0 43 56 / 0.45) 38%, transparent 70%);
+  inset: auto 0 0;
+  height: 56svh;
+  background: linear-gradient(to top, rgb(0 43 56 / 0.88), rgb(0 43 56 / 0.5) 55%, transparent);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.35s ease;
@@ -1488,7 +1487,7 @@ html.descent-locked {
 
 /* On a pale ground the ink turns dark, over a pale mist. */
 .descent[data-ink="dark"] .descent-shade {
-  background: radial-gradient(ellipse 100% 100% at 0% 100%, rgb(240 240 236 / 0.92), rgb(240 240 236 / 0.6) 38%, transparent 70%);
+  background: linear-gradient(to top, rgb(240 240 236 / 0.94), rgb(240 240 236 / 0.6) 55%, transparent);
 }
 
 .descent[data-ink="dark"] .descent-text {
@@ -1500,9 +1499,7 @@ html.descent-locked {
   z-index: 4;
   bottom: clamp(1.25rem, 5svh, 3rem);
   left: var(--d-margin);
-  width: min(24rem, 30vw);
-  font-size: 1.125rem;
-  line-height: 1.45;
+  width: min(58rem, 100vw - 2 * var(--d-margin) - 3rem);
   opacity: 0;
   filter: blur(6px);
   transform: translateY(14px);
@@ -1529,6 +1526,16 @@ html.descent-locked {
   text-transform: uppercase;
 }
 
+/* The sentence of a step, five times the size of running text (5 x 1.125rem; 5 x 0.9375rem on a phone).
+   It only gives way on a screen too low to hold both the sentence and the thing at the centre. */
+.descent-line {
+  font-size: min(5.625rem, 12.5svh);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
 .descent-word {
   opacity: 0.3;
   animation: descent-word 0.45s ease forwards;
@@ -1539,15 +1546,6 @@ html.descent-locked {
   to {
     opacity: 1;
   }
-}
-
-.descent-photo {
-  width: 5.5rem;
-  height: 5.5rem;
-  margin-bottom: 1rem;
-  border: 2px solid var(--d-paper);
-  border-radius: 50%;
-  object-fit: cover;
 }
 
 .descent-rail {
@@ -1684,15 +1682,17 @@ html.descent-locked {
   }
 }
 
-.descent-count {
+/* The way on, under the starfish. */
+.descent-next {
   position: fixed;
   z-index: 6;
-  right: var(--d-margin);
-  bottom: clamp(1.25rem, 5svh, 3rem);
-  font-size: clamp(3rem, 9vw, 7rem);
-  font-weight: 700;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
+  top: 50%;
+  left: 50%;
+  min-height: 3.25rem;
+  padding-inline: 1.6rem;
+  font-size: 1.0625rem;
+  transform: translate(-50%, 13.5rem);
+  animation: descent-in 0.8s ease 1.2s both;
 }
 
 .descent-card {
@@ -1703,19 +1703,43 @@ html.descent-locked {
   background: var(--d-ink);
 }
 
-.descent-gate {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+.descent-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.descent-gate > div {
+/* The words of the card stand on a dark slope, the picture stays clear above. */
+.descent-card::after {
+  position: absolute;
+  inset: 30% 0 0;
+  background: linear-gradient(to top, rgb(0 43 56 / 0.92), rgb(0 43 56 / 0.6) 50%, transparent);
+  content: "";
+}
+
+.descent-card[data-leaving] {
+  pointer-events: none;
+  animation: descent-veil-out 0.9s ease both;
+}
+
+.descent-choices {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  margin-top: 2rem;
+}
+
+.descent-choices > span {
+  display: flex;
   gap: 0.5rem;
 }
 
 .descent-intro {
+  position: relative;
+  z-index: 1;
   max-width: 34rem;
   font-size: 1.125rem;
   line-height: 1.45;
@@ -1731,10 +1755,6 @@ html.descent-locked {
   font-weight: 700;
   line-height: 1.02;
   letter-spacing: -0.02em;
-}
-
-.descent-intro .descent-pill {
-  margin-top: 2rem;
 }
 
 .descent-places {
@@ -1804,17 +1824,14 @@ html.descent-locked {
   .descent-text {
     right: var(--d-margin);
     width: auto;
-    font-size: 0.9375rem;
   }
 
-  .descent-shade {
-    width: 100vw;
-    height: 46svh;
-    background: linear-gradient(to top, rgb(0 43 56 / 0.88), rgb(0 43 56 / 0.5) 55%, transparent);
+  .descent-line {
+    font-size: min(4.6875rem, 9svh);
   }
 
-  .descent[data-ink="dark"] .descent-shade {
-    background: linear-gradient(to top, rgb(240 240 236 / 0.94), rgb(240 240 236 / 0.6) 55%, transparent);
+  .descent-next {
+    transform: translate(-50%, 9.5rem);
   }
 
   .descent-rail {
@@ -1837,12 +1854,6 @@ html.descent-locked {
   /* Over the island the name of the residence gives its place to the way back up. */
   .descent:is([data-phase="map"], [data-phase="entering"]) .descent-top > a {
     display: none;
-  }
-
-  .descent-photo {
-    width: 4rem;
-    height: 4rem;
-    margin-bottom: 0.5rem;
   }
 
   .descent-intro {

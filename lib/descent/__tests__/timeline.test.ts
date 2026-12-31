@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { DISTANCES, LEAD, MOVE, PAGE_SCREENS, PASSAGE, STEPS, TOP_SPEED, distanceAt, follow, passageAt, positionAt, restingStep, screensFor } from "../timeline";
+import { DISTANCES, EXIT, HOLD, LEAD, MOVE, PAGE_SCREENS, PASSAGE, STEPS, TOP_SPEED, distanceAt, follow, passageAt, positionAt, restingStep, screensFor } from "../timeline";
 
 describe("the rhythm of the descent", () => {
-  it("makes a page of 16.6 screens for seven steps", () => {
+  it("makes a page of 17.2 screens for seven steps", () => {
     expect(STEPS).toBe(7);
-    expect(PAGE_SCREENS).toBeCloseTo(16.6);
+    expect(PAGE_SCREENS).toBeCloseTo(17.2);
   });
 
   it("stays on the first step, then moves for 1.7 screens and stops for 0.8", () => {
@@ -14,6 +14,12 @@ describe("the rhythm of the descent", () => {
     expect(positionAt(LEAD + MOVE)).toBe(1);
     expect(positionAt(LEAD + PASSAGE - 0.01)).toBe(1);
     expect(positionAt(PAGE_SCREENS - 1)).toBe(STEPS - 1);
+  });
+
+  it("leaves for the island past the last stop, before the end of the page", () => {
+    expect(positionAt(EXIT)).toBe(STEPS - 1);
+    expect(EXIT).toBeGreaterThan(screensFor(STEPS - 1) + HOLD / 2);
+    expect(EXIT).toBeLessThan(PAGE_SCREENS - 1);
   });
 
   it("scrolls back to a step at rest", () => {

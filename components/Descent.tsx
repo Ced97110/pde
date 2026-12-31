@@ -8,16 +8,14 @@ import type { Locale } from "@/content/dictionaries";
 import { locales } from "@/content/dictionaries";
 import { descent, unitColours } from "@/content/descent";
 import type { DescentScene } from "@/lib/descent/scene";
-import type { DescentSound } from "@/lib/descent/sound";
-import { PAGE_SCREENS, STEPS, follow, mix, positionAt, restingStep, screensFor, smoothstep } from "@/lib/descent/timeline";
+import { EXIT, PAGE_SCREENS, STEPS, follow, mix, positionAt, restingStep, screensFor, smoothstep } from "@/lib/descent/timeline";
 import type { MapScene } from "@/lib/map3d/scene";
 
 // One face for the whole opening, in three weights.
 const face = Figtree({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-descent" });
 
-type Phase = "gate" | "card" | "gathering" | "descent" | "rising" | "map" | "entering" | "stills";
+type Phase = "card" | "descent" | "rising" | "map" | "entering" | "stills";
 
-const GATHER_SECONDS = 2.8;
 const RISE_SECONDS = 7;
 // The rise ends inside the cloud, where its cover is whole.
 const RISE_TO = 1.5;
@@ -32,6 +30,12 @@ export const ARRIVAL_KEY = "descent:arrival";
 
 const isCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+interface Smooth {
+  raf(time: number): void;
+  scrollTo(target: number, isImmediate?: boolean): void;
+  destroy(): void;
+}
+
 interface DescentProps {
   locale: Locale;
   siteName: string;
@@ -43,7 +47,7 @@ interface DescentProps {
 export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
   const text = descent[locale];
   const router = useRouter();
-  const [phase, setPhase] = useState<Phase>("gate");
+  const [phase, setPhase] = useState<Phase>("card");
   const [isReady, setIsReady] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
   const [resting, setResting] = useState<number | null>(null);
@@ -51,7 +55,8 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
   const [told, setTold] = useState({ step: 0, turn: 0 });
   const [step, setStep] = useState(0);
   const [seen, setSeen] = useState(0);
-  const [isMuted, setIsMuted] = useState(true);
+  // The card stays a moment over the scene it gives way to.
+  const [isLeavingCard, setIsLeavingCard] = useState(false);
   const [isReminded, setIsReminded] = useState(false);
   const [isMapReady, setIsMapReady] = useState(false);
   const [veil, setVeil] = useState<{ colour: string; state: "in" | "out"; seconds: number } | null>(null);
@@ -59,11 +64,9 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const mapCanvas = useRef<HTMLCanvasElement>(null);
-  const counter = useRef<HTMLSpanElement>(null);
   const scene = useRef<DescentScene | null>(null);
-  const sound = useRef<DescentSound | null>(null);
   const map = useRef<MapScene | null>(null);
-  const smooth = useRef<{ raf(time: number): void; scrollTo(target: number): void; destroy(): void } | null>(null);
+  const smooth = useRef<Smooth | null>(null);
   const shown = useRef(0);
   const pointer = useRef({ x: 0, y: 0 });
   const spin = useRef(0);
@@ -126,7 +129,7 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
     import("lenis").then(({ default: Lenis }) => {
       if (isCancelled) return;
       const lenis = new Lenis({ autoRaf: false });
-      smooth.current = { raf: (time) => lenis.raf(time), scrollTo: (target) => lenis.scrollTo(target), destroy: () => lenis.destroy() };
+      smooth.current = { raf: (time) => lenis.raf(time), scrollTo: (target, isImmediate) => lenis.scrollTo(target, { immediate: isImmediate }), destroy: () => lenis.destroy() };
     });
     return () => {
       isCancelled = true;
@@ -135,9 +138,15 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
     };
   }, [phase]);
 
+  const scrollToScreens = (screens: number, isImmediate: boolean) => {
+    const top = screens * window.innerHeight;
+    if (smooth.current) smooth.current.scrollTo(top, isImmediate);
+    else window.scrollTo({ top, behavior: isImmediate || isCalm() ? "instant" : "smooth" });
+  };
+
   // Every picture is computed from the position shown, which follows the scroll.
   useEffect(() => {
-    if (!isReady || (phase !== "gathering" && phase !== "descent" && phase !== "rising")) return;
+    if (!isReady || (phase !== "descent" && phase !== "rising")) return;
     const stage = scene.current!;
     const began = performance.now();
     const from = shown.current;
@@ -150,15 +159,11 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
       const elapsed = Math.min(0.1, (now - last) / 1000);
       const since = (now - began) / 1000;
       last = now;
-      let reveal = 1;
+      const screens = window.scrollY / window.innerHeight;
       let asked = shown.current;
-      if (phase === "gathering") {
-        reveal = Math.min(1, since / GATHER_SECONDS);
-        if (counter.current) counter.current.textContent = String(Math.round(smoothstep(0, 1, reveal) * 100));
-        if (reveal >= 1) setPhase("descent");
-      } else if (phase === "descent") {
+      if (phase === "descent") {
         smooth.current?.raf(now);
-        asked = positionAt(window.scrollY / window.innerHeight);
+        asked = positionAt(screens);
         shown.current = follow(shown.current, asked, elapsed);
       } else {
         const share = Math.min(1, since / RISE_SECONDS);
@@ -166,12 +171,17 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
         // The clouds open on the island once it is ready, or at the latest a few seconds later.
         if (share >= 1 && (mapIsReady.current || since > RISE_SECONDS + 4)) setPhase("map");
       }
-      stage.render({ p: shown.current, seconds: now / 1000, elapsed, pointer: pointer.current, reveal, spin: spin.current });
-      sound.current?.tune(shown.current);
+      stage.render({ p: shown.current, seconds: now / 1000, elapsed, pointer: pointer.current, reveal: 1, spin: spin.current });
       // Read by the capture scripts, to know when a position has been reached.
       if (root.current) root.current.dataset.p = shown.current.toFixed(3);
 
       const rest = phase === "descent" ? restingStep(shown.current, asked) : null;
+      // After the last step the scroll goes on, and leads up to the island. A visitor who had thrown the page
+      // to its end before the starfish arrived is put back on it first, so that it is seen.
+      if (rest === STEPS - 1 && screens >= EXIT) {
+        if (rested === rest) setPhase("rising");
+        else scrollToScreens(screensFor(STEPS - 1), true);
+      }
       if (rest !== rested) {
         rested = rest;
         setResting(rest);
@@ -237,7 +247,7 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
 
   // A reminder, five seconds after the last word, for a visitor who has stopped.
   useEffect(() => {
-    if (resting === null || resting >= STEPS - 1) return;
+    if (resting === null) return;
     const words = text.steps[resting].text.split(" ").length;
     const timer = setTimeout(() => setIsReminded(true), (ENTRANCE_SECONDS + words / WORDS_A_SECOND + REMIND_AFTER_SECONDS) * 1000);
     return () => {
@@ -246,37 +256,14 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
     };
   }, [resting, text]);
 
-  const choose = (withSound: boolean) => {
-    if (withSound) {
-      void import("@/lib/descent/sound").then(({ createDescentSound }) => {
-        sound.current = createDescentSound();
-        sound.current?.mute(false);
-        sound.current?.tune(shown.current);
-      });
-      setIsMuted(false);
-    }
-    setPhase("card");
-  };
-  useEffect(() => () => sound.current?.dispose(), []);
-
-  const toggleSound = async () => {
-    if (!sound.current) sound.current = (await import("@/lib/descent/sound")).createDescentSound();
-    sound.current?.mute(!isMuted);
-    sound.current?.tune(shown.current);
-    setIsMuted(!isMuted);
-  };
-
   const start = () => {
     window.scrollTo(0, 0);
     shown.current = 0;
-    setPhase(hasFailed ? "stills" : "gathering");
+    setIsLeavingCard(!hasFailed);
+    setPhase(hasFailed ? "stills" : "descent");
   };
 
-  const goTo = (target: number) => {
-    const top = screensFor(target) * window.innerHeight;
-    if (smooth.current) smooth.current.scrollTo(top);
-    else window.scrollTo({ top, behavior: isCalm() ? "instant" : "smooth" });
-  };
+  const goTo = (target: number) => scrollToScreens(screensFor(target), false);
 
   const enter = (slug: string) => {
     const colour = unitColours[slug];
@@ -318,7 +305,7 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
     target.addEventListener("pointercancel", stop);
   };
 
-  const isFalling = phase === "gathering" || phase === "descent" || phase === "rising";
+  const isFalling = phase === "descent" || phase === "rising";
   const isOverMap = phase === "map" || phase === "entering";
   const current = text.steps[told.step];
   const isLast = resting === STEPS - 1;
@@ -332,7 +319,7 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
             <div className="descent-shade" data-shown />
             <div className="descent-text" data-shown>
               <p className="descent-name">{entry.name}</p>
-              <p>{entry.text}</p>
+              <p className="descent-line">{entry.text}</p>
             </div>
           </section>
         ))}
@@ -349,7 +336,7 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
   return (
     <div ref={root} className={`descent ${face.variable}`} data-live="" data-phase={phase} data-ink={text.steps[step].isPale && isFalling ? "dark" : "pale"} data-step={step}>
       {/* The tall page exists only while the scroll drives the descent: elsewhere the page stands at its top. */}
-      {(phase === "gathering" || phase === "descent") && <div className="descent-track" style={{ height: `${PAGE_SCREENS * 100}vh` }} />}
+      {phase === "descent" && <div className="descent-track" style={{ height: `${PAGE_SCREENS * 100}vh` }} />}
       <canvas ref={mapCanvas} className="descent-map" data-ready={isMapReady || undefined} aria-hidden="true" />
       <canvas ref={canvas} className="descent-stage" data-grab={isLast || undefined} aria-hidden="true" onPointerDown={drag} />
 
@@ -368,12 +355,8 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
         <>
           <div className="descent-shade" data-shown={resting !== null || undefined} aria-hidden="true" />
           <div className="descent-text" data-shown={resting !== null || undefined} aria-hidden="true">
-            {told.step === STEPS - 1 && (
-              // eslint-disable-next-line @next/next/no-img-element -- a small round picture, already light
-              <img className="descent-photo" src="/images/aube/cocotier.jpg" alt="" width={160} height={160} />
-            )}
             <p className="descent-name">{current.name}</p>
-            <p key={told.turn}>
+            <p key={told.turn} className="descent-line">
               {current.text.split(" ").map((word, index) => (
                 <span key={index} className="descent-word" style={{ "--i": index } as CSSProperties}>
                   {word}{" "}
@@ -390,15 +373,18 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
             ))}
           </nav>
 
-          {isReminded && (
-            <button type="button" className="descent-remind descent-pill" onClick={() => setIsReminded(false)}>
-              {text.scroll}
+          {/* Under the starfish, where the eye already is: the way on. Scrolling further does the same. */}
+          {isLast ? (
+            <button type="button" className="descent-next descent-pill" onClick={() => setPhase("rising")}>
+              {text.toMap}
+              <span aria-hidden="true">↑</span>
             </button>
-          )}
-          {phase === "gathering" && (
-            <p className="descent-count" aria-hidden="true">
-              <span ref={counter}>0</span>
-            </p>
+          ) : (
+            isReminded && (
+              <button type="button" className="descent-remind descent-pill" onClick={() => setIsReminded(false)}>
+                {text.scroll}
+              </button>
+            )
           )}
         </>
       )}
@@ -422,55 +408,39 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
           {siteName}
         </Link>
         <div className="descent-top-side">
-          {isLast && (
-            <button type="button" className="descent-pill" onClick={() => setPhase("rising")}>
-              {text.toMap}
-            </button>
-          )}
           {phase === "map" && (
             <button type="button" className="descent-pill" onClick={again}>
               {text.again}
-            </button>
-          )}
-          {phase !== "gate" && (
-            <button type="button" className="descent-pill" aria-pressed={!isMuted} onClick={toggleSound}>
-              {isMuted ? text.soundOff : text.soundOn}
             </button>
           )}
           <div className="descent-menu">{menu}</div>
         </div>
       </div>
 
-      {(phase === "gate" || phase === "card") && (
-        <div className="descent-card">
-          {phase === "gate" ? (
-            <div className="descent-gate">
-              <div role="group" aria-label={text.chooseLanguage}>
+      {(phase === "card" || isLeavingCard) && (
+        <div className="descent-card" data-leaving={isLeavingCard || undefined} onAnimationEnd={(event) => event.target === event.currentTarget && setIsLeavingCard(false)}>
+          {/* The first picture of the scene, already in the page that the server sends. */}
+          <picture>
+            <source media="(orientation: portrait)" srcSet="/images/descente/ouverture-portrait.jpg" />
+            <img src="/images/descente/ouverture.jpg" alt="" fetchPriority="high" decoding="sync" />
+          </picture>
+          <div className="descent-intro">
+            <p className="descent-title">{text.title}</p>
+            <p>{text.from}</p>
+            <p>{text.to}</p>
+            <div className="descent-choices">
+              <button type="button" className="descent-pill" disabled={(!isReady && !hasFailed) || isLeavingCard} onClick={start}>
+                {isReady || hasFailed ? text.start : text.preparing}
+              </button>
+              <span role="group" aria-label={text.chooseLanguage}>
                 {locales.map((code) => (
                   <Link key={code} className="descent-pill" href={`/${code}/descente`} aria-current={code === locale ? "true" : undefined} lang={code}>
                     {descent[code].language}
                   </Link>
                 ))}
-              </div>
-              <div>
-                <button type="button" className="descent-pill" onClick={() => choose(true)}>
-                  {text.withSound}
-                </button>
-                <button type="button" className="descent-pill" onClick={() => choose(false)}>
-                  {text.withoutSound}
-                </button>
-              </div>
+              </span>
             </div>
-          ) : (
-            <div className="descent-intro">
-              <p className="descent-title">{text.title}</p>
-              <p>{text.from}</p>
-              <p>{text.to}</p>
-              <button type="button" className="descent-pill" disabled={!isReady && !hasFailed} onClick={start}>
-                {isReady || hasFailed ? text.start : text.preparing}
-              </button>
-            </div>
-          )}
+          </div>
         </div>
       )}
 

@@ -7,8 +7,11 @@ export const LEAD = 0.6;
 export const MOVE = 1.7;
 export const HOLD = 0.8;
 export const PASSAGE = MOVE + HOLD;
-// The page is this many screens high (16.6 for seven steps).
-export const PAGE_SCREENS = LEAD + PASSAGE * (STEPS - 1) + 1;
+// After the last stop the page goes on a little: scrolling past EXIT leaves the lagoon for the island.
+export const TAIL = 0.6;
+export const EXIT = LEAD + PASSAGE * (STEPS - 1) + TAIL / 2;
+// The page is this many screens high (17.2 for seven steps).
+export const PAGE_SCREENS = LEAD + PASSAGE * (STEPS - 1) + TAIL + 1;
 // About half a step a second: a great turn of the wheel never jumps a step.
 export const TOP_SPEED = 0.5;
 const CATCH_UP = 3.2;
@@ -77,6 +80,3 @@ export function passageAt(position: number): Passage {
   const cover = smoothstep(0.26, 0.45, share) * (1 - smoothstep(0.55, 0.76, share));
   return { scenery: share < 0.5 ? passage : passage + 1, cover, passage, share };
 }
-
-// How loud the sound of a step is: full on its step, silent one step away.
-export const loudness = (step: number, position: number) => clamp(1 - Math.abs(position - step));

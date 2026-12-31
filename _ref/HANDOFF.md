@@ -14,6 +14,9 @@ Lire d'abord : `AGENTS.md`, puis la section « The opening » à la fin de `_ref
   - `components/Descent.tsx`, `components/Arrival.tsx`, bloc `.descent` à la fin de `app/globals.css`, `e2e/descent.spec.ts`.
 - La sortie marche : « Voir l'île » → remontée 7 s → carte 3D existante (`lib/map3d`, non modifiée) → pastille d'un appartement → couleur → page de l'appartement → retour navigateur.
 
+## Mise à jour (31/12, plus tard)
+Retours 1 à 4 faits (détail : dernière section de `_ref/STATUS.md`). Restent 5 à 9. Nouveau retour, ses mots : « La bulle est ringarde. Cela manque de profondeur dans le message que nous essayons de transmettre. » Le message est à fixer avec lui avant de redessiner la chaîne d'écrans ; ne pas lancer les agents avant.
+
 ## Les retours du propriétaire (31/12/2026), dans ses mots résumés, à traiter dans cet ordre
 1. **Après l'étoile de mer, la chaîne s'arrête et on ne sait pas quoi faire.** Aujourd'hui la suite est une petite pastille « Voir l'île » en haut à droite, qui n'apparaît qu'à la dernière étape : elle ne se voit pas. Mon interprétation : la suite doit s'enchaîner d'elle-même ou être montrée au centre, là où l'œil est déjà (continuer à défiler doit mener à la carte, ou un appel clair près de l'étoile).
 2. **Enlever les options de son.** Retirer le choix « avec / sans le son » de l'entrée, la pastille « Son », et `lib/descent/sound.ts` s'il ne sert plus. À confirmer d'un mot avec lui : pas de son du tout, ou son sans réglage (je comprends : pas de son).
