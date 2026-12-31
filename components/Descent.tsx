@@ -8,7 +8,7 @@ import type { Locale } from "@/content/dictionaries";
 import { locales } from "@/content/dictionaries";
 import { descent, unitColours } from "@/content/descent";
 import type { DescentScene } from "@/lib/descent/scene";
-import { EXIT, PAGE_SCREENS, STEPS, fallAt, filmSpeed, follow, landingAt, positionAt, restingStep, screensFor } from "@/lib/descent/timeline";
+import { EXIT, PAGE_SCREENS, FILM_FROM, STEPS, fallAt, filmSpeed, follow, landingAt, positionAt, restingStep, screensFor } from "@/lib/descent/timeline";
 import type { MapScene } from "@/lib/map3d/scene";
 
 // One face for the whole opening, in three weights.
@@ -30,12 +30,6 @@ export const RETURN_KEY = "descent:return";
 export const ARRIVAL_KEY = "descent:arrival";
 
 const isCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-interface Smooth {
-  raf(time: number): void;
-  scrollTo(target: number, isImmediate?: boolean): void;
-  destroy(): void;
-}
 
 interface DescentProps {
   locale: Locale;
@@ -73,7 +67,6 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
   const line = useRef<HTMLParagraphElement>(null);
   const scene = useRef<DescentScene | null>(null);
   const map = useRef<MapScene | null>(null);
-  const smooth = useRef<Smooth | null>(null);
   const shown = useRef(0);
   const pointer = useRef({ x: 0, y: 0 });
 
@@ -138,25 +131,9 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
     return () => document.documentElement.classList.remove("descent-locked");
   }, [phase]);
 
-  useEffect(() => {
-    if (phase !== "descent" || isCalm()) return;
-    let isCancelled = false;
-    import("lenis").then(({ default: Lenis }) => {
-      if (isCancelled) return;
-      const lenis = new Lenis({ autoRaf: false });
-      smooth.current = { raf: (time) => lenis.raf(time), scrollTo: (target, isImmediate) => lenis.scrollTo(target, { immediate: isImmediate }), destroy: () => lenis.destroy() };
-    });
-    return () => {
-      isCancelled = true;
-      smooth.current?.destroy();
-      smooth.current = null;
-    };
-  }, [phase]);
-
   const scrollToScreens = (screens: number, isImmediate: boolean) => {
     const top = screens * window.innerHeight;
-    if (smooth.current) smooth.current.scrollTo(top, isImmediate);
-    else window.scrollTo({ top, behavior: isImmediate || isCalm() ? "instant" : "smooth" });
+    window.scrollTo({ top, behavior: isImmediate || isCalm() ? "instant" : "smooth" });
   };
 
   // Every picture is computed from the position shown, which follows the scroll.
@@ -173,6 +150,9 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
     let rested: number | null = null;
     let nearest = -1;
     let reel = -1;
+    // Where the film last left the page, and until when it gives way.
+    let wrote = -1;
+    let yieldUntil = 0;
     let wasFilm = false;
     // A hand on the page stops the film for a few seconds.
     const lead = () => (handsOffAt.current = performance.now() + HANDS_OFF_SECONDS * 1000);
@@ -189,16 +169,23 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
       const screens = window.scrollY / window.innerHeight;
       let asked = shown.current;
       if (phase === "descent") {
-        smooth.current?.raf(now);
         if (wantsLead.current) {
           wantsLead.current = false;
           lead();
         }
         // The film: the page scrolls by itself, unless the visitor has just taken the lead.
-        const speed = paused.current || now < handsOffAt.current || !smooth.current ? 0 : filmSpeed(screens, (index) => text.steps[index].text.split(" ").length);
+        // The fall itself is not held by the hand: the visitor is carried down.
+        // The page moved without the film and without a wheel, a finger or a key (the scroll bar, a jump): the film
+        // gives way at once, even during the fall, or it would cancel that move.
+        const isInput = now < handsOffAt.current - (HANDS_OFF_SECONDS - 0.3) * 1000;
+        if (wrote >= 0 && Math.abs(window.scrollY - wrote) > 1.5 && !isInput) yieldUntil = now + HANDS_OFF_SECONDS * 1000;
+        const isHeld = paused.current || now < yieldUntil || (now < handsOffAt.current && screens >= FILM_FROM);
+        const speed = isHeld || isCalm() ? 0 : filmSpeed(screens, (index) => text.steps[index].text.split(" ").length);
+        wrote = -1;
         if (speed) {
           reel = Math.abs(reel - screens) < 0.05 ? reel + speed * elapsed : screens + speed * elapsed;
           scrollToScreens(reel, true);
+          wrote = window.scrollY;
         }
         const inFilm = filmSpeed(screens, () => 3) > 0;
         if (inFilm !== wasFilm) setIsFilm((wasFilm = inFilm));
@@ -290,6 +277,33 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
     setIsLeavingCard(!hasFailed);
     setPhase(hasFailed ? "stills" : "descent");
   };
+
+  // On the hero, the first move down starts the fall; a move made before the scene is ready is remembered.
+  const wantsStart = useRef(false);
+  useEffect(() => {
+    if (phase !== "card") return;
+    const go = () => {
+      wantsStart.current = true;
+      if (isReady || hasFailed) start();
+    };
+    let touchedAt: number | null = null;
+    const wheel = (event: WheelEvent) => event.deltaY > 0 && go();
+    const keys = (event: KeyboardEvent) => ["ArrowDown", "PageDown", " "].includes(event.key) && !(event.target instanceof HTMLElement && event.target.closest("a, button")) && go();
+    const touch = (event: TouchEvent) => (touchedAt = event.touches[0].clientY);
+    const swipe = (event: TouchEvent) => touchedAt !== null && touchedAt - event.touches[0].clientY > 12 && go();
+    if (wantsStart.current && (isReady || hasFailed)) go();
+    window.addEventListener("wheel", wheel, { passive: true });
+    window.addEventListener("keydown", keys);
+    window.addEventListener("touchstart", touch, { passive: true });
+    window.addEventListener("touchmove", swipe, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", wheel);
+      window.removeEventListener("keydown", keys);
+      window.removeEventListener("touchstart", touch);
+      window.removeEventListener("touchmove", swipe);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `start` only reads what is listed here
+  }, [phase, isReady, hasFailed]);
 
   const goTo = (target: number) => {
     wantsLead.current = true;
@@ -441,17 +455,15 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
       {(phase === "card" || isLeavingCard) && (
         <div className="descent-card" data-leaving={isLeavingCard || undefined} onAnimationEnd={(event) => event.target === event.currentTarget && setIsLeavingCard(false)}>
           {/* The first picture of the scene, already in the page that the server sends. */}
-          <picture>
-            <source media="(orientation: portrait)" srcSet="/images/descente/ouverture-portrait.jpg" />
-            <img src="/images/descente/ouverture.jpg" alt="" fetchPriority="high" decoding="sync" />
-          </picture>
+          {/* eslint-disable-next-line @next/next/no-img-element -- one fixed file, already at the size shown */}
+          <img src="/images/hero/plage.jpg" alt="" fetchPriority="high" decoding="sync" />
           <div className="descent-intro">
             <p className="descent-title">{text.title}</p>
             <p>{text.from}</p>
             <p>{text.to}</p>
             <div className="descent-choices">
               <button type="button" className="descent-pill" disabled={(!isReady && !hasFailed) || isLeavingCard} onClick={start}>
-                {isReady || hasFailed ? text.start : text.preparing}
+                {isReady || hasFailed ? text.scroll : text.preparing}
               </button>
               <span role="group" aria-label={text.chooseLanguage}>
                 {locales.map((code) => (

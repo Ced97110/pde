@@ -24,19 +24,23 @@ test.describe("/fr/descente", () => {
 
   test("opens the scroll on a page of 22.2 screens, sets the text five times larger, and goes on to the island after the last step", async ({ page }) => {
     test.setTimeout(360_000);
-    await page.getByRole("button", { name: "Commencer" }).click({ timeout: 60_000 });
+    // The first move down starts the fall.
+    await expect(page.getByRole("button", { name: "Défilez pour continuer" })).toBeEnabled({ timeout: 60_000 });
+    await page.mouse.move(700, 450);
+    await page.mouse.wheel(0, 300);
     const descent = page.locator(".descent");
     await expect(descent).toHaveAttribute("data-phase", "descent");
     const screens = await page.evaluate(() => document.querySelector(".descent-track")!.getBoundingClientRect().height / window.innerHeight);
     expect(screens).toBeCloseTo(22.2, 1);
     await expect(page.locator(".descent-text[data-shown] .descent-line")).toHaveCSS("font-size", "90px");
 
+    // (A jump, as the scroll bar makes: the film gives way to it. A smooth scroll asked by a script would be cancelled by the film.)
     // Thrown to the end of the page: the last step is still shown first, with the way on.
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
     await expect(page.getByRole("button", { name: "Voir l’île" })).toBeVisible({ timeout: 300_000 });
     await expect(descent).toHaveAttribute("data-phase", "descent");
     // Scrolling on leaves for the island.
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
     await expect(descent).toHaveAttribute("data-phase", /rising|map/, { timeout: 30_000 });
   });
 });

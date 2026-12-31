@@ -64,10 +64,15 @@ export const fallAt = (position: number) => clamp(position, 0, LANDING[1]) / (AI
 // After the landing the photographs play by themselves, like a film: so many screens of scroll a second.
 // A passage takes FILM_MOVE seconds; a stop lasts long enough to read its sentence.
 export const FILM_MOVE = 2.8;
+// Before that, the fall: from the first scroll the visitor is carried down to the landing, in FILM_FALL seconds.
+export const FILM_FALL = 3.4;
+export const FILM_LEAD = 0.3;
 export const FILM_FROM = LEAD + PASSAGE * (AIR_STEPS - 2) + MOVE;
 export const FILM_TO = LEAD + PASSAGE * (STEPS - 2) + MOVE + HOLD / 2;
 export function filmSpeed(screens: number, words: (step: number) => number): number {
-  if (screens < FILM_FROM || screens >= FILM_TO) return 0;
+  if (screens >= FILM_TO) return 0;
+  if (screens < LEAD) return LEAD / FILM_LEAD;
+  if (screens < FILM_FROM) return (FILM_FROM - LEAD) / FILM_FALL;
   const along = screens - LEAD;
   const passage = Math.floor(along / PASSAGE);
   if (along - passage * PASSAGE < MOVE) return MOVE / FILM_MOVE;
