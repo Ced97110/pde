@@ -1,14 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { units } from "@/content/units";
 import { business } from "@/content/business";
 import type { Dictionary, Locale } from "@/content/dictionaries";
-import { Dropdown } from "./Dropdown";
 import { LocaleSwitcher } from "./LocaleSwitcher";
-import { RollingLabel } from "./RollingLabel";
-import { CueArrow } from "./CueArrow";
-import { HoverNav } from "./HoverNav";
+import { SiteMenu, type MenuEntry } from "./SiteMenu";
 
 interface HeaderProps {
   locale: Locale;
@@ -17,22 +13,13 @@ interface HeaderProps {
 
 export function Header({ locale, dict }: HeaderProps) {
   const base = `/${locale}`;
-  const contactHref = `${base}/contact`;
-  const beachHref = `${base}#plage`;
-  const unitCards = units.map((unit, index) => (
-    <Link
-      key={unit.slug}
-      href={`${base}/gites/${unit.slug}`}
-      className="menu-card"
-      style={{ "--card-index": index } as CSSProperties}
-    >
-      <span className="menu-card-photo">
-        <Image src={unit.photos[0]} alt="" fill sizes="(min-width: 1024px) 192px, 30vw" loading="eager" className="object-cover" />
-      </span>
-      <span className="label menu-card-name">{unit.name}</span>
-      <CueArrow className="menu-card-cue" />
-    </Link>
-  ));
+  // One column per apartment.
+  const entries: MenuEntry[] = units.map((unit) => ({
+    title: unit.name,
+    subtitle: `${unit.surfaceAreaM2} ${dict.units.surface} · ${unit.capacity} ${dict.units.capacity}`,
+    href: `${base}/gites/${unit.slug}`,
+    photo: unit.photos[0],
+  }));
 
   return (
     <header className="sticky top-0 z-50 h-20 border-b border-line bg-background">
@@ -45,47 +32,22 @@ export function Header({ locale, dict }: HeaderProps) {
           <Image src="/brand/logo-eaux-bleues.svg" alt="" width={64} height={64} className="header-logo" priority />
         </Link>
 
-        <div className="flex items-center justify-end gap-6">
-          <HoverNav className="label hidden items-center gap-6 lg:flex">
-            <Link href={beachHref} className="py-2">
-              <RollingLabel text={dict.nav.beach} />
-            </Link>
-            <Dropdown label={<RollingLabel text={dict.nav.units} />} openOnHover panelClassName="menu-gallery gap-3 p-3">
-              {unitCards}
-            </Dropdown>
-            <Link href={contactHref} className="py-2">
-              <RollingLabel text={dict.nav.contact} />
-            </Link>
-          </HoverNav>
-          <Dropdown
-            label={
-              <>
-                <span className="sr-only menu-when-closed">{dict.nav.menu}</span>
-                <span className="sr-only menu-when-open">{dict.nav.close}</span>
-                <span className="menu-bars" aria-hidden="true">
-                  <span />
-                  <span />
-                </span>
-              </>
-            }
-            variant="sheet"
-            panelClassName=""
-            className="lg:hidden"
-            summaryClassName="menu-toggle"
-          >
-            <div className="menu-sheet-inner">
-              <Link href={beachHref} className="menu-sheet-link title-type">
-                {dict.nav.beach}
-              </Link>
-              <div className="menu-sheet-units">
-                <p className="label text-muted">{dict.nav.units}</p>
-                <div className="menu-sheet-gallery">{unitCards}</div>
-              </div>
-              <Link href={contactHref} className="menu-sheet-link title-type">
-                {dict.nav.contact}
-              </Link>
-            </div>
-          </Dropdown>
+        <div>
+          <SiteMenu
+            entries={entries}
+            links={[
+              { label: dict.nav.beach, href: `${base}#plage` },
+              { label: dict.nav.gallery, href: `${base}/galerie` },
+              { label: dict.nav.pricing, href: `${base}/tarifs` },
+              { label: dict.nav.location, href: `${base}/situation` },
+              { label: dict.nav.reviews, href: `${base}/avis` },
+              { label: dict.nav.contact, href: `${base}/contact` },
+            ]}
+            book={{ label: dict.nav.book, href: `${base}/contact` }}
+            phone={{ label: business.contact.phoneDisplay, href: `tel:${business.contact.phone.replace(/\s/g, "")}` }}
+            address={`${business.address.street}, ${business.address.city}`}
+            labels={{ menu: dict.nav.menu, close: dict.nav.close }}
+          />
         </div>
       </div>
     </header>

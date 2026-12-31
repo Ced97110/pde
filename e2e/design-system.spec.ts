@@ -10,7 +10,10 @@ const BUTTON_FILLS = ["rgb(6, 42, 44)", "rgb(255, 255, 255)"];
 
 async function audit(page: Page) {
   return page.evaluate(() => {
-    const visible = [...document.querySelectorAll<HTMLElement>("body *")].filter((element) => {
+    // The full-screen menu, its button included, is the one place with its own rules: a gradient veil,
+    // pill and round controls, its own face, weights and sizes. Everything else keeps the site's.
+    const outsideMenu = (element: Element) => !element.closest(".site-menu, .menu-disc");
+    const visible = [...document.querySelectorAll<HTMLElement>("body *")].filter(outsideMenu).filter((element) => {
       const box = element.getBoundingClientRect();
       const style = getComputedStyle(element);
       return box.width > 0 && box.height > 0 && style.visibility !== "hidden" && style.display !== "none";
@@ -25,6 +28,7 @@ async function audit(page: Page) {
     return {
       gradients: visible.filter((e) => getComputedStyle(e).backgroundImage.includes("gradient")).map(describe),
       pills: [...document.querySelectorAll<HTMLElement>("a, button, summary, .btn, input, select")]
+        .filter(outsideMenu)
         .filter((e) => {
           const radius = parseFloat(getComputedStyle(e).borderTopLeftRadius);
           const { height } = e.getBoundingClientRect();
@@ -104,14 +108,31 @@ test("scales titles fluidly to the reference mobile size", async ({ page }) => {
   await expect(page.locator(".section-title").first()).toHaveCSS("font-size", "36.4375px");
 });
 
-test("sets navigation as tracked capitals", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/fr");
-  const nav = page.locator("body > header nav");
-  await expect(nav).toHaveCSS("font-size", "12px");
-  await expect(nav).toHaveCSS("font-weight", "500");
-  await expect(nav).toHaveCSS("letter-spacing", "0.96px");
-  await expect(nav).toHaveCSS("text-transform", "uppercase");
+test("sets the menu in its own face, without touching the page's", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 720 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/fr/tarifs");
+  const menu = page.getByRole("banner").locator(".site-menu");
+  // The button does nothing before React has hydrated.
+  await expect(async () => {
+    await page.getByRole("banner").locator(".menu-trigger").click({ timeout: 1000 });
+    await expect(menu).toBeVisible({ timeout: 500 });
+  }).toPass();
+
+  const title = menu.locator(".site-menu-title").first();
+  await expect(title).toHaveCSS("font-family", /^Figtree/);
+  await expect(title).toHaveCSS("font-weight", "800");
+  await expect(title).toHaveCSS("font-size", "27.36px");
+  const subtitle = menu.locator(".site-menu-subtitle").first();
+  await expect(subtitle).toHaveCSS("font-weight", "500");
+  await expect(subtitle).toHaveCSS("font-size", "15px");
+  await expect(menu.locator(".site-menu-links")).toHaveCSS("font-weight", "700");
+  await expect(page.locator("body")).toHaveCSS("font-family", /^Inter/);
+  const loaded = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter((face) => /Figtree/.test(face.family) && !/Fallback/.test(face.family)).map((face) => face.status);
+  });
+  expect(loaded).toContain("loaded");
 });
 
 test("loads the licensed title font, not a fallback", async ({ page }) => {

@@ -318,206 +318,9 @@ summary::-webkit-details-marker {
   transition: content-visibility 300ms allow-discrete;
 }
 
-/* A thin line glides from tab to tab under the pointer (components/HoverNav.tsx). */
-.nav-line {
-  position: absolute;
-  bottom: 2px;
-  left: 0;
-  width: var(--line-width, 0);
-  height: 1px;
-  background: currentColor;
-  opacity: 0;
-  pointer-events: none;
-  translate: var(--line-x, 0) 0;
-  transition:
-    translate 450ms var(--ease-menu),
-    width 450ms var(--ease-menu),
-    opacity 200ms ease-out;
-}
-
-.nav-line[data-visible="true"] {
-  opacity: 1;
-}
-
-/* The gîtes photos unveil one after the other, from the bottom. */
-.menu-card-photo {
-  clip-path: inset(0);
-  transition: clip-path 600ms var(--ease-menu) calc(var(--card-index, 0) * 70ms);
-}
-
-@starting-style {
-  .dropdown[open] .menu-card-photo {
-    clip-path: inset(100% 0 0 0);
-  }
-}
-
-/* Hovering a gîte dims the others and draws its photo slightly closer. */
-@media (hover: hover) {
-  .menu-card {
-    transition: opacity 300ms ease-out;
-  }
-
-  .dropdown-panel:has(.menu-card:hover) .menu-card:not(:hover) {
-    opacity: 0.45;
-  }
-
-  .menu-card-photo img {
-    transition: scale 700ms var(--ease-menu);
-  }
-
-  .menu-card:hover .menu-card-photo img {
-    scale: 1.05;
-  }
-}
-
-/* Phone menu: a white sheet over the whole screen, the Menu button turned into Fermer above it. */
-.menu-sheet {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 7rem var(--page-margin) 2rem;
-  background: var(--ground);
-  color: var(--ink);
-  transition:
-    opacity 300ms ease-out,
-    translate 300ms ease-out,
-    display 300ms allow-discrete;
-}
-
-/* Closed, the details content is contained: the sheet would be laid out at the width of the button. */
-.dropdown-sheet:not([open]) .menu-sheet {
-  display: none;
-}
-
-.dropdown-sheet > summary {
-  position: relative;
-  z-index: 2;
-}
-
-.dropdown-sheet[open] > summary {
-  color: var(--ink);
-}
-
-.menu-when-open,
-.dropdown-sheet[open] .menu-when-closed,
-.dropdown-sheet .dropdown-chevron {
-  display: none;
-}
-
-.dropdown-sheet[open] .menu-when-open {
-  display: inline;
-}
-
-/* Two thin lines, without a frame, that turn into a cross. 44px to tap, the lines flush with the page margin. */
-.menu-toggle {
-  justify-content: flex-end;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-}
-
-.menu-bars {
-  position: relative;
-  display: block;
-  width: 24px;
-  height: 8px;
-}
-
-.menu-bars > span {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  background: currentColor;
-  transition:
-    translate 400ms var(--ease-menu),
-    rotate 400ms var(--ease-menu);
-}
-
-.menu-bars > span:first-child {
-  top: 0;
-}
-
-.menu-bars > span:last-child {
-  bottom: 0;
-}
-
-.dropdown-sheet[open] .menu-bars > span:first-child {
-  translate: 0 3.5px;
-  rotate: 45deg;
-}
-
-.dropdown-sheet[open] .menu-bars > span:last-child {
-  translate: 0 -3.5px;
-  rotate: -45deg;
-}
-
-@media (max-width: 1023.98px) {
-  html:has(.dropdown-sheet[open]) {
-    overflow: hidden;
-  }
-}
-
-.menu-sheet-inner {
-  display: flex;
-  flex-direction: column;
-  gap: 2.5rem;
-}
-
-.menu-sheet-inner > * {
-  transition:
-    opacity 500ms ease-out,
-    translate 500ms var(--ease-menu);
-}
-
-.menu-sheet-inner > :nth-child(2) {
-  transition-delay: 70ms;
-}
-
-.menu-sheet-inner > :nth-child(3) {
-  transition-delay: 140ms;
-}
-
-@starting-style {
-  .dropdown[open] .menu-sheet-inner > * {
-    opacity: 0;
-    translate: 0 16px;
-  }
-}
-
-.menu-sheet-link {
-  display: block;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.menu-sheet-units {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.menu-sheet-gallery {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.menu-sheet .menu-card {
-  width: auto;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .dropdown-panel,
-  .dropdown::details-content,
-  .nav-line,
-  .menu-card,
-  .menu-card-photo,
-  .menu-card-photo img,
-  .menu-sheet-inner > *,
-  .menu-bars > span {
+  .dropdown::details-content {
     transition: none;
   }
 }
@@ -530,23 +333,13 @@ summary::-webkit-details-marker {
   background: var(--surface-alt);
 }
 
-/* The gîtes menu shows each gîte's first photo above its name. */
-.menu-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  width: 12rem;
-}
-
-/* The arrow under each gîte name slides towards its page on hover or focus. */
+/* The arrow under each apartment name slides towards its page on hover or focus. */
 .cue-arrow svg {
   transition: translate 300ms ease-out;
 }
 
 .unit-card:hover .cue-arrow svg,
-.unit-card:focus-visible .cue-arrow svg,
-.menu-card:hover .cue-arrow svg,
-.menu-card:focus-visible .cue-arrow svg {
+.unit-card:focus-visible .cue-arrow svg {
   translate: 8px 0;
 }
 
@@ -556,11 +349,460 @@ summary::-webkit-details-marker {
   }
 }
 
-.menu-card-photo {
+/* Full-screen menu (components/SiteMenu.tsx): one column per apartment.
+   Its colours, face and shapes stay inside these selectors. */
+.menu-disc,
+.site-menu {
+  --menu-navy: #17203f;
+  --menu-cream: #f4f3ef;
+  --menu-yellow: #ece5b4;
+}
+
+.menu-disc {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 12px;
+  width: 56px;
+  height: 56px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--menu-navy);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .menu-trigger:hover {
+    background: var(--menu-yellow);
+  }
+}
+
+/* Two thin lines of unequal length, the longer on top. */
+.menu-disc-lines > span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 1px;
+  background: currentColor;
+  translate: -50% -50%;
+}
+
+.menu-disc-lines > span:first-child {
+  width: 24px;
+  margin-top: -4.5px;
+}
+
+.menu-disc-lines > span:last-child {
+  width: 14px;
+  margin-top: 4.5px;
+}
+
+.menu-close .menu-disc-lines > span {
+  transition:
+    width 130ms ease,
+    margin-top 130ms ease,
+    rotate 130ms ease;
+}
+
+.site-menu:is([data-state="opening"], [data-state="open"]) .menu-close .menu-disc-lines > span {
+  width: 20px;
+  margin-top: 0;
+  rotate: 45deg;
+}
+
+.site-menu:is([data-state="opening"], [data-state="open"]) .menu-close .menu-disc-lines > span:last-child {
+  rotate: -45deg;
+}
+
+.site-menu[data-state="closing"] .menu-close .menu-disc-lines > span {
+  transition-delay: 130ms;
+}
+
+.site-menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: clip;
+  border: 0;
+  background: transparent;
+  color: var(--menu-cream);
+  font-family: var(--font-menu-text), Arial, sans-serif;
+  line-height: 1.35;
+  letter-spacing: normal;
+}
+
+.site-menu[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.site-menu::backdrop {
+  background: transparent;
+}
+
+html:has(.site-menu[open]) {
+  overflow: hidden;
+}
+
+.site-menu :focus-visible {
+  outline: 2px solid var(--menu-cream);
+  outline-offset: -4px;
+}
+
+.site-menu .menu-close:focus-visible {
+  outline: 2px solid var(--menu-navy);
+}
+
+/* Masks the columns while they slide in: the page shows where none has arrived yet. */
+/* 80% of the screen, unless the foot would not fit under it (short landscape screens). */
+.site-menu-columns {
+  display: flex;
+  flex: none;
+  height: min(80%, 100% - 104px);
+  overflow: hidden;
+}
+
+.site-menu-column {
   position: relative;
   display: block;
-  aspect-ratio: 4 / 5;
+  flex: 1 1 0;
+  min-width: 0;
   overflow: hidden;
+  background: var(--menu-navy);
+  transform: translateY(calc(var(--dir) * 100%));
+}
+
+/* Always shorter than the column's own travel, so the gap it leaves stays off screen. */
+.site-menu-photo {
+  position: absolute;
+  inset: 0;
+  transform: translateY(calc(var(--dir) * -12%));
+}
+
+.site-menu-photo img {
+  object-fit: cover;
+  filter: brightness(0.7) saturate(0.6);
+}
+
+/* Heights are of the screen: clear down to 45%, solid from 79%, in a column 80% tall. */
+.site-menu-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 56.25%, var(--menu-navy) 98.75%);
+}
+
+.site-menu-title,
+.site-menu-subtitle {
+  position: absolute;
+  right: clamp(16px, 1.7vw, 32px);
+  left: clamp(16px, 1.7vw, 32px);
+  opacity: 0;
+}
+
+/* Centred at 70% and 75% of the screen. A long subtitle wraps downwards. */
+.site-menu-title {
+  top: 87.5%;
+  translate: 0 -50%;
+  font-size: clamp(18px, 1.9vw, 34px);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.site-menu-subtitle {
+  top: calc(93.75% - 0.675em);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.site-menu-foot {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 2.5vw;
+  padding: clamp(6px, calc(11vh - 38px), 72px) clamp(16px, 2.22vw, 40px) 0 clamp(16px, 1.67vw, 32px);
+  background: var(--menu-navy);
+  font-size: clamp(13px, 0.95vw, 14px);
+  font-weight: 700;
+  opacity: 0;
+}
+
+.site-menu-booking {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: max(200px, 20.55vw);
+}
+
+.site-menu-book {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: clamp(44px, 7.36vh, 64px);
+  padding: 0 54px 0 22px;
+  border-radius: 999px;
+  background: var(--menu-yellow);
+  color: color-mix(in srgb, var(--menu-navy) 72%, transparent);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.site-menu-book > span {
+  position: absolute;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--menu-navy);
+  color: #fff;
+}
+
+.site-menu-phone {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 1em;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Side by side, the number sits on the left margin like the pill above it. */
+@media (min-width: 768px) {
+  .site-menu-booking {
+    align-items: flex-start;
+  }
+
+  .site-menu-phone {
+    padding-inline: 0;
+  }
+}
+
+.site-menu-address,
+.site-menu-links {
+  display: flex;
+  align-items: center;
+  min-height: clamp(44px, 7.36vh, 64px);
+}
+
+.site-menu-address {
+  min-width: 0;
+  margin-left: 0.3vw;
+}
+
+.site-menu-links {
+  flex: none;
+  gap: clamp(20px, 2.9vw, 48px);
+  margin-left: auto;
+}
+
+/* 44px to tap, without spreading the words further apart. */
+.site-menu-links a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline: -10px;
+  padding-inline: 10px;
+}
+
+.site-menu-book,
+.site-menu-phone,
+.site-menu-address,
+.site-menu-links li {
+  opacity: 0;
+}
+
+/* Arrived. */
+.site-menu:is([data-state="opening"], [data-state="open"]) :is(.site-menu-column, .site-menu-photo) {
+  transform: none;
+}
+
+.site-menu:is([data-state="opening"], [data-state="open"])
+  :is(.site-menu-title, .site-menu-subtitle, .site-menu-foot, .site-menu-book, .site-menu-phone, .site-menu-address, .site-menu-links li) {
+  opacity: 1;
+}
+
+/* Entrance: columns left to right, the words once their column has settled, the foot alongside. */
+.site-menu[data-state="opening"] :is(.site-menu-column, .site-menu-photo) {
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 65ms);
+}
+
+/* The photo and the words have no --i of their own: they inherit their column's. */
+.site-menu[data-state="opening"] :is(.site-menu-title, .site-menu-subtitle) {
+  transition: opacity 200ms ease-out calc(var(--i) * 65ms + 750ms);
+}
+
+.site-menu[data-state="opening"] .site-menu-foot {
+  transition: opacity 200ms ease-out;
+}
+
+.site-menu[data-state="opening"] :where(.site-menu-book, .site-menu-phone, .site-menu-address, .site-menu-links li) {
+  transition: opacity 200ms ease-out;
+}
+
+.site-menu[data-state="opening"] .site-menu-book {
+  transition-delay: 500ms;
+}
+
+.site-menu[data-state="opening"] .site-menu-address {
+  transition-delay: 570ms;
+}
+
+.site-menu[data-state="opening"] .site-menu-links li {
+  transition-delay: calc(650ms + var(--i) * 40ms);
+}
+
+.site-menu[data-state="opening"] .site-menu-phone {
+  transition-delay: 800ms;
+}
+
+/* Exit: words fade, then the columns leave the way they came. */
+.site-menu[data-state="closing"] :is(.site-menu-title, .site-menu-subtitle, .site-menu-foot) {
+  transition: opacity 200ms linear;
+}
+
+.site-menu[data-state="closing"] :is(.site-menu-column, .site-menu-photo) {
+  transition: transform 450ms var(--ease-menu) calc(250ms + var(--i) * 70ms);
+}
+
+/* The pointed or focused column takes more room; its words follow its left edge. */
+@media (min-width: 768px) {
+  .site-menu:is([data-state="open"], [data-state="closing"]) .site-menu-column {
+    transition: flex-grow 580ms var(--ease-menu);
+  }
+
+  .site-menu[data-state="closing"] .site-menu-column {
+    transition:
+      flex-grow 580ms var(--ease-menu),
+      transform 450ms var(--ease-menu) calc(250ms + var(--i) * 70ms);
+  }
+
+  .site-menu[data-state="open"] .site-menu-photo img {
+    transition:
+      filter 580ms var(--ease-menu),
+      scale 580ms var(--ease-menu);
+  }
+
+  .site-menu:not([data-state="opening"]) .site-menu-column:focus-visible {
+    flex-grow: 2.2;
+  }
+
+  .site-menu:not([data-state="opening"]) .site-menu-column:focus-visible img {
+    filter: none;
+    scale: 1.05;
+  }
+
+  @media (hover: hover) {
+    .site-menu:not([data-state="opening"]) .site-menu-column:hover {
+      flex-grow: 2.2;
+    }
+
+    .site-menu:not([data-state="opening"]) .site-menu-column:hover img {
+      filter: none;
+      scale: 1.05;
+    }
+  }
+}
+
+/* Phones: three bands, coming in from the left and the right in turn, over a stacked foot. */
+@media (max-width: 767.98px) {
+  .site-menu-columns {
+    flex: 1;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+  }
+
+  .site-menu-column {
+    display: flex;
+    align-items: center;
+    min-height: 0;
+    padding-inline: 20px;
+    transform: translateX(calc(var(--dir) * 100%));
+  }
+
+  .site-menu-photo {
+    transform: translateX(calc(var(--dir) * -12%));
+  }
+
+  .site-menu-veil {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--menu-navy) 85%, transparent), color-mix(in srgb, var(--menu-navy) 25%, transparent));
+  }
+
+  .site-menu-text {
+    position: relative;
+    min-width: 0;
+  }
+
+  .site-menu-title,
+  .site-menu-subtitle {
+    position: static;
+    display: block;
+    translate: none;
+  }
+
+  .site-menu-title {
+    font-size: 22px;
+  }
+
+  .site-menu-subtitle {
+    font-size: 14px;
+  }
+
+  .site-menu-foot {
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 12px 16px;
+  }
+
+  .site-menu-booking {
+    width: 100%;
+  }
+
+  .site-menu-book {
+    height: 48px;
+  }
+
+  /* Six words: two even rows of three. */
+  .site-menu-links {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: center;
+    gap: 0 24px;
+    min-height: 44px;
+    margin: 0;
+  }
+
+  .site-menu-links a {
+    justify-content: center;
+    min-width: 44px;
+    margin: 0;
+    padding-inline: 8px;
+  }
+
+  .site-menu-address {
+    justify-content: center;
+    min-height: 0;
+    margin: 0;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-menu *,
+  .site-menu .menu-disc-lines > span {
+    transition: none !important;
+  }
 }
 
 .roll {

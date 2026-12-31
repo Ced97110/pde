@@ -1,6 +1,6 @@
-# Les Pieds dans l'eau
+# Les Eaux Bleues
 
-Site vitrine (Next.js 16, App Router) pour "Les Pieds dans l'eau", gîtes touristiques
+Site vitrine (Next.js 16, App Router) pour "Les Eaux Bleues", appartements de vacances
 en bord de mer à Sainte-Anne, Guadeloupe. FR (par défaut) / EN via `app/[locale]`.
 
 ## Prérequis

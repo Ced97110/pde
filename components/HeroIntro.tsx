@@ -59,7 +59,8 @@ export function HeroIntro() {
         void document.fonts.ready.then(() => {
           if (cancelled) return;
           context.add(() => {
-            split = playIntro(() => ScrollTrigger.refresh());
+            // Safe mode: waits for a scroll in progress to end, a plain refresh would cut it short.
+            split = playIntro(() => ScrollTrigger.refresh(true));
           });
         });
       }

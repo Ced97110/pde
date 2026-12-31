@@ -31,11 +31,11 @@ test("keeps the hero readable without JavaScript", async ({ browser }) => {
   await context.close();
 });
 
-test("rolls a navigation label on keyboard focus", async ({ page }) => {
+test("rolls the hero button label on keyboard focus", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/fr");
   await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
-  const link = page.locator("body > header nav summary");
+  const link = page.locator(".hero a.btn");
   await expect(link).toBeVisible();
   await link.focus();
   await expect
@@ -130,11 +130,13 @@ test("translates the hero button", async ({ page }) => {
   await expect(page.locator(".hero").getByRole("link", { name: "Book" })).toHaveAttribute("href", "/en/contact");
 });
 
-test("removes the Réserver button from the menu, on every page", async ({ page }) => {
+test("keeps Réserver out of the header bar, and offers it inside the menu", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const route of ["/fr", "/fr/tarifs"]) {
     await page.goto(route);
-    await expect(page.getByRole("banner").getByRole("link", { name: "Réserver", includeHidden: true })).toHaveCount(0);
+    const banner = page.getByRole("banner");
+    await expect(banner.getByRole("link", { name: "Réserver" })).toHaveCount(0);
+    await expect(banner.locator(".site-menu").getByRole("link", { name: "Réserver", includeHidden: true })).toHaveAttribute("href", "/fr/contact");
   }
 });
 
