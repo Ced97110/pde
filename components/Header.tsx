@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { units } from "@/content/units";
@@ -11,7 +12,8 @@ interface HeaderProps {
   dict: Dictionary;
 }
 
-export function Header({ locale, dict }: HeaderProps) {
+// What the full-screen menu shows, shared by the header and by the opening.
+export function menuProps(locale: Locale, dict: Dictionary): ComponentProps<typeof SiteMenu> {
   const base = `/${locale}`;
   // One column per apartment.
   const entries: MenuEntry[] = units.map((unit) => ({
@@ -20,7 +22,25 @@ export function Header({ locale, dict }: HeaderProps) {
     href: `${base}/gites/${unit.slug}`,
     photo: unit.photos[0],
   }));
+  return {
+    entries,
+    links: [
+      { label: dict.nav.beach, href: `${base}#plage` },
+      { label: dict.nav.gallery, href: `${base}/galerie` },
+      { label: dict.nav.pricing, href: `${base}/tarifs` },
+      { label: dict.nav.location, href: `${base}/situation` },
+      { label: dict.nav.reviews, href: `${base}/avis` },
+      { label: dict.nav.contact, href: `${base}/contact` },
+    ],
+    book: { label: dict.nav.book, href: `${base}/contact` },
+    phone: { label: business.contact.phoneDisplay, href: `tel:${business.contact.phone.replace(/\s/g, "")}` },
+    address: `${business.address.street}, ${business.address.city}`,
+    labels: { menu: dict.nav.menu, close: dict.nav.close },
+  };
+}
 
+export function Header({ locale, dict }: HeaderProps) {
+  const base = `/${locale}`;
   return (
     <header className="sticky top-0 z-50 h-20 border-b border-line bg-background">
       <div className="grid h-full grid-cols-[1fr_auto_1fr] items-center gap-4 px-[var(--page-margin)]">
@@ -33,21 +53,7 @@ export function Header({ locale, dict }: HeaderProps) {
         </Link>
 
         <div>
-          <SiteMenu
-            entries={entries}
-            links={[
-              { label: dict.nav.beach, href: `${base}#plage` },
-              { label: dict.nav.gallery, href: `${base}/galerie` },
-              { label: dict.nav.pricing, href: `${base}/tarifs` },
-              { label: dict.nav.location, href: `${base}/situation` },
-              { label: dict.nav.reviews, href: `${base}/avis` },
-              { label: dict.nav.contact, href: `${base}/contact` },
-            ]}
-            book={{ label: dict.nav.book, href: `${base}/contact` }}
-            phone={{ label: business.contact.phoneDisplay, href: `tel:${business.contact.phone.replace(/\s/g, "")}` }}
-            address={`${business.address.street}, ${business.address.city}`}
-            labels={{ menu: dict.nav.menu, close: dict.nav.close }}
-          />
+          <SiteMenu {...menuProps(locale, dict)} />
         </div>
       </div>
     </header>

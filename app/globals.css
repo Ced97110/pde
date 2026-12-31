@@ -1400,3 +1400,465 @@ body:has(.mobile-booking-bar) footer {
   white-space: nowrap;
   visibility: hidden;
 }
+
+/* The opening (/descente): one fixed screen, one scene, a tall page whose scroll only moves a position.
+   Like the menu, it has its own face and three colours: ink, paper, and the yellow of the menu button. */
+body:has(.descent[data-live]) > header,
+body:has(.descent[data-live]) > footer {
+  display: none;
+}
+
+html.descent-locked {
+  overflow: hidden;
+}
+
+.descent {
+  --d-ink: #002b38;
+  --d-paper: #f0f0ec;
+  --d-accent: #ffe787;
+  --d-margin: clamp(16px, 3.33vw, 48px);
+  font-family: var(--font-descent), sans-serif;
+  font-weight: 500;
+  min-height: 100svh;
+  color: var(--d-paper);
+  background: var(--d-ink);
+}
+
+.descent[data-phase="map"],
+.descent[data-phase="entering"] {
+  background: var(--sea);
+}
+
+.descent-stage,
+.descent-map,
+.descent-card,
+.descent-veil,
+.arrival {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.descent-map {
+  z-index: 1;
+  visibility: hidden;
+}
+
+.descent:is([data-phase="map"], [data-phase="entering"]) .descent-map[data-ready] {
+  visibility: visible;
+}
+
+.descent-stage {
+  z-index: 2;
+  touch-action: pan-y;
+  transition:
+    opacity 1.4s ease,
+    transform 1.6s ease;
+}
+
+.descent-stage[data-grab] {
+  cursor: grab;
+}
+
+/* The clouds part on the island. */
+.descent:is([data-phase="map"], [data-phase="entering"]) .descent-stage {
+  opacity: 0;
+  transform: scale(1.25);
+  pointer-events: none;
+}
+
+/* A dark slope behind the text when the scenery is dark; none when the ink is dark on a pale ground. */
+.descent-shade {
+  position: fixed;
+  z-index: 3;
+  inset: auto auto 0 0;
+  width: min(60rem, 100vw);
+  height: 70svh;
+  background: radial-gradient(ellipse 100% 100% at 0% 100%, rgb(0 43 56 / 0.85), rgb(0 43 56 / 0.45) 38%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.descent-shade[data-shown] {
+  opacity: 1;
+  transition-duration: 0.9s;
+}
+
+/* On a pale ground the ink turns dark, over a pale mist. */
+.descent[data-ink="dark"] .descent-shade {
+  background: radial-gradient(ellipse 100% 100% at 0% 100%, rgb(240 240 236 / 0.92), rgb(240 240 236 / 0.6) 38%, transparent 70%);
+}
+
+.descent[data-ink="dark"] .descent-text {
+  color: var(--d-ink);
+}
+
+.descent-text {
+  position: fixed;
+  z-index: 4;
+  bottom: clamp(1.25rem, 5svh, 3rem);
+  left: var(--d-margin);
+  width: min(24rem, 30vw);
+  font-size: 1.125rem;
+  line-height: 1.45;
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(14px);
+  pointer-events: none;
+  transition:
+    opacity 0.35s ease,
+    filter 0.35s ease,
+    transform 0.35s ease,
+    color 0.6s ease;
+}
+
+.descent-text[data-shown] {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition-duration: 0.9s, 0.9s, 0.9s, 0.6s;
+}
+
+.descent-name {
+  margin-bottom: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.descent-word {
+  opacity: 0.3;
+  animation: descent-word 0.45s ease forwards;
+  animation-delay: calc(0.9s + var(--i) * 0.333s);
+}
+
+@keyframes descent-word {
+  to {
+    opacity: 1;
+  }
+}
+
+.descent-photo {
+  width: 5.5rem;
+  height: 5.5rem;
+  margin-bottom: 1rem;
+  border: 2px solid var(--d-paper);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.descent-rail {
+  position: fixed;
+  z-index: 5;
+  top: 50%;
+  right: var(--d-margin);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transform: translateY(-50%);
+}
+
+.descent-rail button {
+  display: grid;
+  width: 1.5rem;
+  height: 1.75rem;
+  place-items: center;
+  cursor: pointer;
+}
+
+.descent-rail button:disabled {
+  cursor: default;
+}
+
+.descent-rail span {
+  width: 2px;
+  height: 100%;
+  background: var(--d-paper);
+  opacity: 0.85;
+  transition:
+    width 0.3s ease,
+    opacity 0.3s ease;
+}
+
+.descent-rail button:disabled span {
+  opacity: 0.3;
+}
+
+.descent-rail button[aria-current] span {
+  width: 6px;
+  border-radius: 3px;
+  opacity: 1;
+}
+
+.descent[data-ink="dark"] .descent-rail span {
+  background: var(--d-ink);
+}
+
+.descent-pill {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  background: var(--d-paper);
+  color: var(--d-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.descent-pill:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.descent-pill[aria-current],
+.descent-pill[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--d-ink);
+}
+
+.descent-pill i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+}
+
+.descent-top {
+  position: fixed;
+  z-index: 10;
+  top: 1rem;
+  right: var(--d-margin);
+  left: var(--d-margin);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.descent-top > *,
+.descent-top-side > * {
+  pointer-events: auto;
+}
+
+.descent-top-side {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* The menu button is the one place where the yellow shows. */
+.descent .menu-trigger {
+  position: static;
+  width: 3.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--d-accent);
+  color: var(--d-ink);
+}
+
+.descent-menu {
+  position: relative;
+}
+
+.descent-remind {
+  position: fixed;
+  z-index: 6;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, 8.5rem);
+  animation: descent-in 0.6s ease both;
+}
+
+@keyframes descent-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.descent-count {
+  position: fixed;
+  z-index: 6;
+  right: var(--d-margin);
+  bottom: clamp(1.25rem, 5svh, 3rem);
+  font-size: clamp(3rem, 9vw, 7rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.descent-card {
+  z-index: 8;
+  display: flex;
+  align-items: flex-end;
+  padding: 6rem var(--d-margin) clamp(1.5rem, 7svh, 4rem);
+  background: var(--d-ink);
+}
+
+.descent-gate {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.descent-gate > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.descent-intro {
+  max-width: 34rem;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+.descent-intro p + p {
+  margin-top: 0.75rem;
+}
+
+.descent-intro .descent-title {
+  margin-bottom: 1.5rem;
+  font-size: clamp(2.25rem, 6vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.descent-intro .descent-pill {
+  margin-top: 2rem;
+}
+
+.descent-places {
+  position: fixed;
+  z-index: 6;
+  bottom: clamp(1.25rem, 5svh, 3rem);
+  left: var(--d-margin);
+  right: var(--d-margin);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.descent-places[data-shown] {
+  opacity: 1;
+  transition: opacity 1s ease 1s;
+}
+
+.descent-places > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.descent-veil {
+  z-index: 20;
+  animation: descent-veil-in 4.6s cubic-bezier(0.6, 0, 0.9, 0.4) both;
+}
+
+.descent-veil[data-state="out"] {
+  pointer-events: none;
+  animation-name: descent-veil-out;
+  animation-timing-function: ease;
+}
+
+@keyframes descent-veil-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes descent-veil-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.arrival {
+  z-index: 60;
+  pointer-events: none;
+  animation: descent-veil-out 1s ease 0.15s both;
+}
+
+/* Without WebGL: the same steps as still pictures, one screen each. */
+.descent-stills section {
+  position: relative;
+  height: 100svh;
+  background-position: center;
+  background-size: cover;
+}
+
+.descent-stills .descent-shade,
+.descent-stills .descent-text {
+  position: absolute;
+}
+
+@media (max-width: 767px) {
+  .descent-text {
+    right: var(--d-margin);
+    width: auto;
+    font-size: 0.9375rem;
+  }
+
+  .descent-shade {
+    width: 100vw;
+    height: 46svh;
+    background: linear-gradient(to top, rgb(0 43 56 / 0.88), rgb(0 43 56 / 0.5) 55%, transparent);
+  }
+
+  .descent[data-ink="dark"] .descent-shade {
+    background: linear-gradient(to top, rgb(240 240 236 / 0.94), rgb(240 240 236 / 0.6) 55%, transparent);
+  }
+
+  .descent-rail {
+    display: none;
+  }
+
+  .descent-top-side {
+    flex-wrap: nowrap;
+  }
+
+  .descent-pill {
+    padding-inline: 0.8rem;
+    font-size: 0.8125rem;
+  }
+
+  .descent .menu-trigger {
+    width: 3rem;
+  }
+
+  /* Over the island the name of the residence gives its place to the way back up. */
+  .descent:is([data-phase="map"], [data-phase="entering"]) .descent-top > a {
+    display: none;
+  }
+
+  .descent-photo {
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .descent-intro {
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .descent-word {
+    opacity: 1;
+    animation: none;
+  }
+
+  .descent-text,
+  .descent-text[data-shown] {
+    filter: none;
+    transform: none;
+  }
+}
