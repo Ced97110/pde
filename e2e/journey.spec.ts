@@ -126,9 +126,10 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
 
     // The upper edge, behind the title of the section.
     await page.evaluate(() => window.scrollBy({ top: document.querySelector(".island-canvas")!.getBoundingClientRect().top - 300, behavior: "instant" }));
+    // The haze that rises from the map to the foot of the photograph (.island::before): the same on both sides.
+    const HAZE = [90, 79, 101];
     const top = Math.round(await canvasTop());
-    expectSea(await rowsAt(top - 4));
-    expectSea(await rowsAt(top + 1));
+    for (const y of [top - 4, top + 1]) (await rowsAt(y)).forEach((value, channel) => expect(Math.abs(value - HAZE[channel])).toBeLessThan(3));
     // The lower edge, under the strip of places.
     await page.evaluate(() => window.scrollBy({ top: document.querySelector(".island-canvas")!.getBoundingClientRect().bottom - window.innerHeight + 40, behavior: "instant" }));
     await expect(page.locator("body")).toHaveCSS("background-color", rgb(SEA));

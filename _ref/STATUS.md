@@ -373,3 +373,26 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Kept in `_ref/descente/` as a record: the pictures of each trial, the owner's 19 photographs (`materiel/`, origin and licence still unknown: do not publish them), the abandoned Veo plan.
 - All the sections above named "The opening" describe code that no longer exists; the traps they record about the map's scene, Lenis and `scroll-behavior: smooth` stay true.
 - Checked: tsc; the empty diff against `main`. No test run: the code is the one `main` already holds.
+
+## Fondu des sections qui bornent la carte (31/12/2026, soir)
+
+Demande du propriétaire : « Les sections bornant la carte topographique doivent se fondre naturellement, évitant des couleurs qui cassent la transition. »
+
+**Mesure avant de toucher** (colonne de pixels à chaque jonction, 1440 px et 390 px) :
+- Bas (carte → liste des lieux → section de la nuit) : dégradé continu, aucune marche. Rien changé.
+- Haut : deux cassures. (1) Le bord net de la photo de plage, claire, posé sur le fond bleu nuit. (2) Une bande mauve entre deux bleus : fond bleu `#072b4d`, puis la brume de la carte (jusqu'à `#5a4f65`), puis la mer.
+
+**Cause** : le fond de la page est une seule couleur qui suit le défilement (`components/Nightfall.tsx`) ; la brume de la carte est une couleur fixe dessinée par le canvas, transparent en haut. Le fond était déjà « mer » quand la photo et le titre étaient à l'écran : la brume apparaissait donc entre deux bleus, et la photo de jour sur du bleu nuit.
+
+**Solution** :
+- `app/globals.css`, `.island::before` : la brume de la carte (`#5a4f65`, mesurée) monte derrière le titre et sur le pied de la photo, et s'arrête derrière le canvas, opaque à cet endroit. Photo → brume → mer, sans fond nu entre eux. Ancrée sur `.island` et non sur `.island-view`, pour ne pas bouger quand la fiche s'ouvre au-dessus de la carte sur téléphone.
+- `components/Nightfall.tsx` : le fond reste au crépuscule tant que le haut de la photo est à l'écran ; il passe à la mer sur les 30 % d'écran suivants.
+- `.distance-photo` : masque de 5rem en haut, le ciel sort du fond.
+- Le titre « Depuis votre porte » est en or fixe : son fond est la brume, plus le fond de la page.
+- Test `melts the map into the page` : le bord haut du canvas attend maintenant la brume des deux côtés (il attendait la mer).
+
+**Limites** : le voile couvre environ le dernier quart de la photo (les chaussures restent visibles, un peu voilées sur téléphone). Si le titre anglais passe sur deux lignes, la brume pleine commence un peu avant le pied de la photo : sans marche, non photographié. Jamais vu sur un vrai appareil.
+
+## Les 19 photos de `_ref/descente/materiel/` (31/12/2026)
+
+Le propriétaire a répondu : « Les 19 photos sont les miennes ». La réserve « origine et licence inconnues » est levée sur sa parole ; elles peuvent servir au site. Celle qui portait un filigrane Dreamstime n'avait pas été gardée et n'en fait pas partie.

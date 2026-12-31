@@ -1,6 +1,6 @@
 # Passation — site Les Eaux Bleues (31/12/2026, fin de journée)
 
-Branche de travail : `claude/practical-archimedes-mv9ult`, tout est poussé. **Son code est identique à `main`** ; seuls les documents de `_ref/` diffèrent (`git diff origin/main -- . ':(exclude)_ref'` est vide).
+Branche de travail : `claude/practical-archimedes-mv9ult`, tout est poussé. Elle a en plus de `main` le fondu des sections autour de la carte (31/12 au soir : `app/globals.css`, `components/Nightfall.tsx`, `e2e/journey.spec.ts`), non encore sur `main`.
 **Ne pas pousser sur `main` sans l'accord explicite du propriétaire. Pas de PR sans demande.** Chaque envoi sur une branche lance trois constructions Vercel : grouper les envois.
 Lire d'abord : `AGENTS.md` (ce Next.js a des différences, lire `node_modules/next/dist/docs/` avant d'écrire du code), puis ce fichier, puis dans `_ref/STATUS.md` les sections dont on a besoin (journal des problèmes, causes, solutions).
 
@@ -14,11 +14,11 @@ et a choisi de **retirer l'ouverture**. La page et tout son code sont supprimés
 ## État exact
 - Rien de l'ouverture ne reste dans le code. Pour la retrouver : commit `f4d34bf` de cette branche (dernier état complet : hero, chute avec nuages et vitesse jusqu'à la mer, film de photos avec pause).
 - Gardé comme trace dans `_ref/descente/` : les images de chaque essai, le plan Veo abandonné (`veo/`), et les 19 photos envoyées par le propriétaire (`materiel/`).
-- **Ces 19 photos ne doivent pas être publiées** : leur origine et leur licence sont inconnues (question posée trois fois, sans réponse ; plusieurs ont l'allure de banque d'images, une portait un filigrane Dreamstime et n'a pas été gardée).
+- Les 19 photos : le propriétaire a répondu le 31/12 au soir « Les 19 photos sont les miennes ». Elles peuvent servir au site. (Celle au filigrane Dreamstime n'avait pas été gardée.)
 - Les sections de `_ref/STATUS.md` intitulées « The opening… » décrivent du code qui n'existe plus. Leurs pièges restent vrais et utiles si on y revient (voir plus bas).
 
 ## À faire en premier
-1. **Demander au propriétaire ce qu'il veut de la carte dans sa section**, s'il veut y changer quelque chose. Pendant les essais il a aimé : la carte vue de face et centrée, la chute vertigineuse avec nuages et effet de vitesse. Ces deux choses n'existent plus dans le code (elles étaient propres à l'ouverture) ; ne pas les remettre sans qu'il le demande. Question posée en fin de session, sans réponse : par « dans une section », pense-t-il à la section actuelle de la page d'accueil ou à un autre emplacement ?
+1. Carte dans sa section : le propriétaire a demandé que les deux sections qui la bornent se fondent, sans couleur qui casse. Fait le 31/12 au soir pour le haut (photo → brume → mer) ; le bas se fondait déjà. Détail dans `_ref/STATUS.md`, section « Fondu des sections qui bornent la carte ». Attendre son retour sur les images.
 2. Les points ouverts de la carte, du nom et du logo : liste ci-dessous, inchangée.
 
 ## Pièges appris aujourd'hui (détail dans STATUS)

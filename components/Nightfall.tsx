@@ -13,7 +13,8 @@ export function Nightfall() {
     const reviews = document.querySelector<HTMLElement>(".reviews");
     const title = document.querySelector<HTMLElement>(".distances .section-title");
     const night = document.querySelector<HTMLElement>(".night");
-    if (!reviews || !title || !night) return;
+    const photo = document.querySelector<HTMLElement>(".distance-photo");
+    if (!reviews || !title || !night || !photo) return;
     const { style } = document.body;
     let shown = HOURS.day as number;
 
@@ -22,13 +23,17 @@ export function Nightfall() {
       // Positions in the window: a value below 0 is still to come. Layout is read here only, once per scroll event.
       const { top, bottom } = reviews.getBoundingClientRect();
       const titleTop = title.getBoundingClientRect().top;
+      // Where the top of the photograph slips under the header (5rem).
+      const photoGone = photo.getBoundingClientRect().top - 80;
       const nightTop = night.getBoundingClientRect().top;
       const hour = hourAt(0, [
         { at: top - screen * 0.5, hour: HOURS.day },
         { at: bottom - screen, hour: HOURS.dusk },
-        // The light turns while the photograph fills the screen, just before the title of the map comes in.
+        // The ground stays pale around the photograph: a dark ground would cut its sky out. It turns to the sea once
+        // the top of the photograph has left the screen; below it the haze of the map covers the ground (.island::before).
         { at: titleTop - screen * 1.05, hour: HOURS.lateDusk },
-        { at: titleTop - screen * 0.85, hour: HOURS.sea },
+        { at: photoGone, hour: HOURS.lateDusk },
+        { at: photoGone + screen * 0.3, hour: HOURS.sea },
         { at: nightTop - screen * 0.9, hour: HOURS.sea },
         { at: nightTop - screen * 0.25, hour: HOURS.night },
       ]);
