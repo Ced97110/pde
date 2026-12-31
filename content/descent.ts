@@ -1,6 +1,6 @@
 import type { Locale } from "./dictionaries";
 
-// The opening: the water of Les Eaux Bleues, followed from the sky down to the lagoon in seven steps.
+// The opening: from the sky down to the beach of Sainte-Anne, then a day there, in the owner's words.
 export interface DescentStep {
   name: string;
   // One sentence of a few short words: it is set very large, under the thing at the centre.
@@ -29,28 +29,32 @@ export interface DescentText {
   again: string;
 }
 
-const stills = ["/map/overview.webp", "/map/satellite-2048.jpg", "/map/detail-plage.jpg", "/images/aube/paysage.jpg", "/images/hero/plage.jpg", "/images/gallery/2026-12-29-2.jpg", "/images/aube/cocotier.jpg"];
-const pale = [false, true, false, false, false, false, false];
-const steps = (entries: Array<[string, string]>): DescentStep[] => entries.map(([name, text], index) => ({ name, text, still: stills[index], isPale: pale[index] }));
+const shot = (name: string) => `/images/descente/${name}.jpg`;
+const stills = ["/images/descente/ouverture.jpg", "/map/detail-plage.jpg", ...["matin", "lagon", "plage", "nautique", "restaurants", "marche", "allee", "soir", "nuit"].map(shot)];
+const steps = (entries: Array<[string, string]>): DescentStep[] => entries.map(([name, text], index) => ({ name, text, still: stills[index], isPale: false }));
 
 export const descent: Record<Locale, DescentText> = {
   fr: {
     language: "Français",
     chooseLanguage: "Langue",
-    title: "L’eau des Eaux Bleues",
-    from: "Tout part d’un éclat de soleil sur l’Atlantique, très haut au-dessus de la Guadeloupe.",
-    to: "Suivez cette lumière. Elle devient nuage, puis goutte, et finit dans le lagon de Sainte-Anne, au pied de la résidence.",
+    title: "Les Eaux Bleues",
+    from: "Directement sur la plus belle plage de l’île.",
+    to: "Du ciel jusqu’à votre porte, puis une journée à Sainte-Anne.",
     start: "Commencer",
     preparing: "Un instant…",
     scroll: "Défilez pour continuer",
     steps: steps([
-      ["Le soleil", "Le soleil chauffe la mer."],
-      ["Le nuage", "L’eau devient nuage."],
-      ["La goutte", "Une goutte tombe."],
-      ["L’aube", "Elle touche le lagon."],
-      ["Sous la surface", "Ici, l’eau reste tiède."],
-      ["Le fond", "Le sable est tout près."],
-      ["L’étoile de mer", "Faites-la tourner."],
+      ["Guadeloupe", "Résidence Les Eaux Bleues."],
+      ["Sainte-Anne", "La plage du bourg, à Sainte-Anne."],
+      ["Le matin", "Nager au lever du soleil."],
+      ["Le lagon", "Une eau turquoise protégée par la barrière de corail."],
+      ["La plage", "La plus belle plage de l’île."],
+      ["La base nautique", "Voile, kayak, baignade à toute heure."],
+      ["Au bord du lagon", "Langoustes, accras, sorbet coco."],
+      ["À 5 mn à pied", "Marché, fruits tropicaux, artisanat."],
+      ["Votre appartement", "Directement sur la plage."],
+      ["Le soir", "Le coucher de soleil sur la Basse-Terre."],
+      ["La nuit tombée", "Le chant des grenouilles."],
     ]),
     stepLabel: "Étape",
     toMap: "Voir l’île",
@@ -62,20 +66,24 @@ export const descent: Record<Locale, DescentText> = {
   en: {
     language: "English",
     chooseLanguage: "Language",
-    title: "The water of Les Eaux Bleues",
-    from: "It all starts with a flash of sun on the Atlantic, high above Guadeloupe.",
-    to: "Follow that light. It turns into a cloud, then a drop, and ends in the lagoon of Sainte-Anne, at the foot of the residence.",
+    title: "Les Eaux Bleues",
+    from: "Right on the finest beach of the island.",
+    to: "From the sky down to your door, then a day in Sainte-Anne.",
     start: "Start",
     preparing: "One moment…",
     scroll: "Scroll to go on",
     steps: steps([
-      ["The sun", "The sun warms the sea."],
-      ["The cloud", "Water turns to cloud."],
-      ["The drop", "One drop falls."],
-      ["Dawn", "It meets the lagoon."],
-      ["Under the surface", "Here the water stays warm."],
-      ["The bottom", "The sand is close."],
-      ["The starfish", "Turn it with a finger."],
+      ["Guadeloupe", "Résidence Les Eaux Bleues."],
+      ["Sainte-Anne", "The town beach of Sainte-Anne."],
+      ["Morning", "A swim at sunrise."],
+      ["The lagoon", "Turquoise water sheltered by the coral reef."],
+      ["The beach", "The finest beach on the island."],
+      ["The water sports centre", "Sailing, kayaks, a swim at any hour."],
+      ["By the lagoon", "Lobster, accras, coconut sorbet."],
+      ["A 5-minute walk", "Market, tropical fruit, crafts."],
+      ["Your apartment", "Right on the beach."],
+      ["Evening", "Sunset over Basse-Terre."],
+      ["After dark", "The song of the frogs."],
     ]),
     stepLabel: "Step",
     toMap: "See the island",

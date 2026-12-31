@@ -1457,10 +1457,6 @@ html.descent-locked {
     transform 1.6s ease;
 }
 
-.descent-stage[data-grab] {
-  cursor: grab;
-}
-
 /* The clouds part on the island. */
 .descent:is([data-phase="map"], [data-phase="entering"]) .descent-stage {
   opacity: 0;
@@ -1682,7 +1678,7 @@ html.descent-locked {
   }
 }
 
-/* The way on, under the starfish. */
+/* The way on, at the centre of the last step. */
 .descent-next {
   position: fixed;
   z-index: 6;
@@ -1691,7 +1687,7 @@ html.descent-locked {
   min-height: 3.25rem;
   padding-inline: 1.6rem;
   font-size: 1.0625rem;
-  transform: translate(-50%, 13.5rem);
+  transform: translate(-50%, -50%);
   animation: descent-in 0.8s ease 1.2s both;
 }
 
@@ -1828,10 +1824,6 @@ html.descent-locked {
 
   .descent-line {
     font-size: min(4.6875rem, 9svh);
-  }
-
-  .descent-next {
-    transform: translate(-50%, 9.5rem);
   }
 
   .descent-rail {

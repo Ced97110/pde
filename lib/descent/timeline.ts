@@ -1,16 +1,18 @@
 // Everything the opening shows is a function of one position p: 0 at the first step, STEPS - 1 at the last.
 // No three.js here, so that the rhythm can be tested alone.
 
-export const STEPS = 7;
+export const STEPS = 11;
+// The first steps are seen from the air; the others are photographs taken on the ground.
+export const AIR_STEPS = 2;
 // Screens of scrolling: a still start, then for each passage a movement and a stop.
 export const LEAD = 0.6;
-export const MOVE = 1.7;
-export const HOLD = 0.8;
+export const MOVE = 1.3;
+export const HOLD = 0.7;
 export const PASSAGE = MOVE + HOLD;
 // After the last stop the page goes on a little: scrolling past EXIT leaves the lagoon for the island.
 export const TAIL = 0.6;
 export const EXIT = LEAD + PASSAGE * (STEPS - 1) + TAIL / 2;
-// The page is this many screens high (17.2 for seven steps).
+// The page is this many screens high (22.2 for eleven steps).
 export const PAGE_SCREENS = LEAD + PASSAGE * (STEPS - 1) + TAIL + 1;
 // About half a step a second: a great turn of the wheel never jumps a step.
 export const TOP_SPEED = 0.5;
@@ -51,23 +53,25 @@ export function restingStep(shown: number, asked: number): number | null {
   return Math.abs(shown - step) < 0.02 && Math.abs(asked - step) < 0.03 ? step : null;
 }
 
-// Distances from the water to what lies behind it, in kilometres, one per step. Between two steps the
-// distance changes by multiplication: each instant brings the same share closer.
-export const DISTANCES = [150, 34, 3.4, 0.03, 0.008, 0.004, 0.002];
+// Heights of the eye over the beach, in kilometres, for the steps seen from the air. Between two steps the
+// height changes by multiplication: each instant brings the same share closer.
+export const DISTANCES = [150, 3.4];
 export function distanceAt(position: number): number {
-  const step = Math.min(STEPS - 2, Math.floor(position));
-  return DISTANCES[step] * (DISTANCES[step + 1] / DISTANCES[step]) ** (position - step);
+  const at = clamp(position, 0, DISTANCES.length - 1);
+  const step = Math.min(DISTANCES.length - 2, Math.floor(at));
+  return DISTANCES[step] * (DISTANCES[step + 1] / DISTANCES[step]) ** (at - step);
 }
 
-// The look goes from straight down in altitude to level at the water, then down again to the sand. Radians.
-export const PITCHES = [1.42, 1.22, 1.15, 0.07, 0.0, 0.45, 0.95];
+// The look goes from straight down in altitude towards the horizon as the ground comes. Radians.
+export const PITCHES = [1.42, 1.15, 0.07];
 export function pitchAt(position: number): number {
-  const step = Math.min(STEPS - 2, Math.floor(position));
-  return mix(PITCHES[step], PITCHES[step + 1], ease(position - step));
+  const at = clamp(position, 0, PITCHES.length - 1);
+  const step = Math.min(PITCHES.length - 2, Math.floor(at));
+  return mix(PITCHES[step], PITCHES[step + 1], ease(at - step));
 }
 
 export interface Passage {
-  // The scenery drawn: it changes in the middle of the passage, under the cover.
+  // The scenery drawn: from the air to the ground it changes in the middle of the passage, under the cover.
   scenery: number;
   // The passage under way and how much its cover hides, 0 to 1.
   cover: number;

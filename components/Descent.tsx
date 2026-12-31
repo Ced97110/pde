@@ -3,12 +3,12 @@
 import { Figtree } from "next/font/google";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Locale } from "@/content/dictionaries";
 import { locales } from "@/content/dictionaries";
 import { descent, unitColours } from "@/content/descent";
 import type { DescentScene } from "@/lib/descent/scene";
-import { EXIT, PAGE_SCREENS, STEPS, follow, mix, positionAt, restingStep, screensFor, smoothstep } from "@/lib/descent/timeline";
+import { EXIT, PAGE_SCREENS, STEPS, follow, positionAt, restingStep, screensFor } from "@/lib/descent/timeline";
 import type { MapScene } from "@/lib/map3d/scene";
 
 // One face for the whole opening, in three weights.
@@ -16,9 +16,9 @@ const face = Figtree({ subsets: ["latin"], weight: ["500", "600", "700"], variab
 
 type Phase = "card" | "descent" | "rising" | "map" | "entering" | "stills";
 
-const RISE_SECONDS = 7;
-// The rise ends inside the cloud, where its cover is whole.
-const RISE_TO = 1.5;
+// Night has fallen on the last step: it gives way to the island at dusk once the island is ready.
+const LEAVE_SECONDS = 1.2;
+const LEAVE_AT_MOST_SECONDS = 6;
 const FLIGHT_SECONDS = 4.6;
 const SHORT_FLIGHT_SECONDS = 0.8;
 const WORDS_A_SECOND = 3;
@@ -64,12 +64,12 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const mapCanvas = useRef<HTMLCanvasElement>(null);
+  const line = useRef<HTMLParagraphElement>(null);
   const scene = useRef<DescentScene | null>(null);
   const map = useRef<MapScene | null>(null);
   const smooth = useRef<Smooth | null>(null);
   const shown = useRef(0);
   const pointer = useRef({ x: 0, y: 0 });
-  const spin = useRef(0);
   const mapIsReady = useRef(false);
 
   // The scene is prepared behind the first screens; the start button waits for it.
@@ -149,7 +149,6 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
     if (!isReady || (phase !== "descent" && phase !== "rising")) return;
     const stage = scene.current!;
     const began = performance.now();
-    const from = shown.current;
     let last = began;
     let frame = 0;
     let rested: number | null = null;
@@ -165,19 +164,16 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
         smooth.current?.raf(now);
         asked = positionAt(screens);
         shown.current = follow(shown.current, asked, elapsed);
-      } else {
-        const share = Math.min(1, since / RISE_SECONDS);
-        shown.current = mix(from, RISE_TO, smoothstep(0, 1, share));
-        // The clouds open on the island once it is ready, or at the latest a few seconds later.
-        if (share >= 1 && (mapIsReady.current || since > RISE_SECONDS + 4)) setPhase("map");
+      } else if ((mapIsReady.current && since > LEAVE_SECONDS) || since > LEAVE_AT_MOST_SECONDS) {
+        setPhase("map");
       }
-      stage.render({ p: shown.current, seconds: now / 1000, elapsed, pointer: pointer.current, reveal: 1, spin: spin.current });
+      stage.render({ p: shown.current, seconds: now / 1000, elapsed, pointer: pointer.current });
       // Read by the capture scripts, to know when a position has been reached.
       if (root.current) root.current.dataset.p = shown.current.toFixed(3);
 
       const rest = phase === "descent" ? restingStep(shown.current, asked) : null;
       // After the last step the scroll goes on, and leads up to the island. A visitor who had thrown the page
-      // to its end before the starfish arrived is put back on it first, so that it is seen.
+      // to its end before the last step arrived is put back on it first, so that it is seen.
       if (rest === STEPS - 1 && screens >= EXIT) {
         if (rested === rest) setPhase("rising");
         else scrollToScreens(screensFor(STEPS - 1), true);
@@ -245,6 +241,14 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
     };
   }, [wantsMap]);
 
+  // A word wider than the screen (on a narrow phone) brings its sentence down to the size that holds it.
+  useLayoutEffect(() => {
+    const element = line.current;
+    if (!element) return;
+    element.style.fontSize = "";
+    if (element.scrollWidth > element.clientWidth) element.style.fontSize = `${(parseFloat(getComputedStyle(element).fontSize) * element.clientWidth * 0.98) / element.scrollWidth}px`;
+  }, [told, phase]);
+
   // A reminder, five seconds after the last word, for a visitor who has stopped.
   useEffect(() => {
     if (resting === null) return;
@@ -285,26 +289,6 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
     setPhase("descent");
   };
 
-  // On the last step the starfish turns under the finger.
-  const drag = (event: ReactPointerEvent<HTMLCanvasElement>) => {
-    if (resting !== STEPS - 1) return;
-    const target = event.currentTarget;
-    target.setPointerCapture(event.pointerId);
-    let from = event.clientX;
-    const move = (moved: PointerEvent) => {
-      spin.current += (moved.clientX - from) * 0.012;
-      from = moved.clientX;
-    };
-    const stop = () => {
-      target.removeEventListener("pointermove", move);
-      target.removeEventListener("pointerup", stop);
-      target.removeEventListener("pointercancel", stop);
-    };
-    target.addEventListener("pointermove", move);
-    target.addEventListener("pointerup", stop);
-    target.addEventListener("pointercancel", stop);
-  };
-
   const isFalling = phase === "descent" || phase === "rising";
   const isOverMap = phase === "map" || phase === "entering";
   const current = text.steps[told.step];
@@ -338,7 +322,7 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
       {/* The tall page exists only while the scroll drives the descent: elsewhere the page stands at its top. */}
       {phase === "descent" && <div className="descent-track" style={{ height: `${PAGE_SCREENS * 100}vh` }} />}
       <canvas ref={mapCanvas} className="descent-map" data-ready={isMapReady || undefined} aria-hidden="true" />
-      <canvas ref={canvas} className="descent-stage" data-grab={isLast || undefined} aria-hidden="true" onPointerDown={drag} />
+      <canvas ref={canvas} className="descent-stage" aria-hidden="true" />
 
       {/* The whole story, for a screen reader: what is on screen below only lights its words one by one. */}
       <h1 className="sr-only">{text.title}</h1>
@@ -356,7 +340,7 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
           <div className="descent-shade" data-shown={resting !== null || undefined} aria-hidden="true" />
           <div className="descent-text" data-shown={resting !== null || undefined} aria-hidden="true">
             <p className="descent-name">{current.name}</p>
-            <p key={told.turn} className="descent-line">
+            <p key={told.turn} ref={line} className="descent-line">
               {current.text.split(" ").map((word, index) => (
                 <span key={index} className="descent-word" style={{ "--i": index } as CSSProperties}>
                   {word}{" "}
@@ -373,7 +357,7 @@ export function Descent({ locale, siteName, apartments, menu }: DescentProps) {
             ))}
           </nav>
 
-          {/* Under the starfish, where the eye already is: the way on. Scrolling further does the same. */}
+          {/* At the centre, where the eye already is: the way on. Scrolling further does the same. */}
           {isLast ? (
             <button type="button" className="descent-next descent-pill" onClick={() => setPhase("rising")}>
               {text.toMap}
