@@ -23,7 +23,7 @@ import {
   GLIDE_SECONDS,
   isNeighbour,
 } from "./dive";
-import { createOptics } from "./optics";
+import { EDGES, createOptics } from "./optics";
 
 // One unit is one kilometre: x runs east, z runs south, y is the altitude.
 const WIDTH = (MAP_BOUNDS.east - MAP_BOUNDS.west) * 106.8;
@@ -37,6 +37,9 @@ const PICTURE_SEA = "#0e344a";
 const HAZE = "#b58a86";
 // The bottom of the map is covered by the strip of places and a small card.
 const COVERED = 130;
+// The strip of places stands on the bare page: above it the map comes up out of the page over this distance, in pixels.
+const STRIP = 76;
+const EMERGENCE = 110;
 const ROUTE_LIFT = 0.12;
 // Roads at dusk: the gold of headlights, a paler gold for the lights that travel, and the pale blue of the distance arcs.
 const ROAD_GOLD = "#ff9d2e";
@@ -231,8 +234,21 @@ const FRAGMENT = /* glsl */ `
   }
 `;
 
+// Laid over the finished map: lets the page show through near the top and the bottom.
+const EDGES_VERTEX = /* glsl */ `
+  void main() {
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+const EDGES_FRAGMENT = /* glsl */ `
+  ${EDGES}
+  void main() {
+    gl_FragColor = vec4(shown());
+  }
+`;
+
 export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Options): Promise<MapScene> {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, stencil: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const isSmall = window.innerWidth < 768;
   const canHoldLarge = renderer.capabilities.maxTextureSize >= 4096;
@@ -422,6 +438,28 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   sea.position.y = -0.02;
   scene.add(sea);
 
+  // At rest the edges cost one flat sheet that multiplies what is already drawn, so the canvas is see-through there and
+  // takes the colour of the page whatever it is. During a dive the optics do the same at the end of their own pass.
+  const edges = { value: new THREE.Vector4(1, 0, 1, 1) };
+  const melt = new THREE.Mesh(
+    new THREE.PlaneGeometry(2, 2),
+    new THREE.ShaderMaterial({
+      uniforms: { uEdges: edges },
+      vertexShader: EDGES_VERTEX,
+      fragmentShader: EDGES_FRAGMENT,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.ZeroFactor,
+      blendDst: THREE.SrcAlphaFactor,
+    }),
+  );
+  melt.frustumCulled = false;
+  melt.renderOrder = 100;
+  scene.add(melt);
+
   // Dusk: the sun is about to set, due west, 10 degrees above the sea.
   const [azimuth, elevation] = [THREE.MathUtils.degToRad(270), THREE.MathUtils.degToRad(10)];
   shared.uSun.value.set(Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation), -Math.cos(azimuth) * Math.cos(elevation));
@@ -576,8 +614,15 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   // The start of the fall: straight above the place, higher than the view of the whole island.
   const topPose = (end: Pose): Pose => ({ ...end, distance: overview.distance * 1.2, pitch: Math.PI / 2, azimuth: 0, fov: ISLAND_FOV, top: 0 });
 
+  // The canvas starts above the view, behind the title, so that the sea can fade there without hiding the north of the
+  // island. The camera is set for the view alone: the extra height only shows more of the same picture.
+  const viewSize = () => {
+    const above = Math.max(-canvas.offsetTop, 0);
+    return { width: canvas.clientWidth, height: canvas.clientHeight - above, above };
+  };
+
   const stand = (jolt: { x: number; y: number; roll: number }) => {
-    const { clientWidth: width, clientHeight: height } = canvas;
+    const { width, height, above } = viewSize();
     const offset = offsetOf(pose);
     target.set(pose.x, pose.y, pose.z);
     camera.position.set(pose.x + offset.x, pose.y + offset.y, pose.z + offset.z);
@@ -589,32 +634,35 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
     camera.rotateZ(jolt.roll);
     camera.fov = pose.fov;
     // The picture is centred in the part that the strip of places and the card leave free.
-    camera.setViewOffset(width, height, 0, (Math.min(COVERED, height * 0.2) - pose.top) / 2, width, height);
+    camera.setViewOffset(width, height, 0, (Math.min(COVERED, height * 0.2) - pose.top) / 2 - above, width, height + above);
     camera.updateMatrixWorld();
   };
 
   const resize = () => {
-    const { clientWidth, clientHeight } = canvas;
-    if (!clientWidth || !clientHeight) return;
-    renderer.setSize(clientWidth, clientHeight, false);
-    camera.aspect = clientWidth / clientHeight;
-    const covered = Math.min(COVERED, clientHeight * 0.2);
-    resolution.set(clientWidth, clientHeight);
-    frameOverview(clientWidth, clientHeight, covered);
+    const { width, height, above } = viewSize();
+    if (!width || height <= 0) return;
+    renderer.setSize(width, height + above, false);
+    camera.aspect = width / height;
+    const covered = Math.min(COVERED, height * 0.2);
+    resolution.set(width, height + above);
+    const scale = renderer.getPixelRatio();
+    edges.value.set(Math.max(above, 1), STRIP, STRIP + EMERGENCE, height + above).multiplyScalar(scale);
+    frameOverview(width, height, covered);
     request();
   };
 
   const project = () => {
     const positions: Record<string, MarkerPosition> = {};
-    const { clientWidth, clientHeight } = canvas;
+    const { width, height, above } = viewSize();
     const isDiving = Boolean(flight && selected);
     for (const [id, anchor] of anchors) {
       const screen = anchor.clone().project(camera);
+      const y = (-screen.y * 0.5 + 0.5) * (height + above) - above;
       positions[id] = {
-        x: (screen.x * 0.5 + 0.5) * clientWidth,
-        y: (-screen.y * 0.5 + 0.5) * clientHeight,
+        x: (screen.x * 0.5 + 0.5) * width,
+        y,
         // Pins do not blur: during a dive only the one that is aimed at stays, to hold the eye.
-        isVisible: (!isDiving || id === selected) && screen.z < 1 && Math.abs(screen.x) < 1 && Math.abs(screen.y) < 1,
+        isVisible: (!isDiving || id === selected) && screen.z < 1 && Math.abs(screen.x) < 1 && y > 0 && y < height,
       };
     }
     onFrame(positions);
@@ -623,9 +671,12 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   const draw = (time: number) => {
     // The haze starts around what is looked at, whether it is near or far.
     shared.uAir.value.set(pose.distance * 0.9 + 6, pose.distance + 90);
-    if (hasOptics()) {
-      lens ??= createOptics(renderer, isSmall);
-      lens.render(scene, camera, target, optics, { strength: ring, age: (time - ringStart) / 1000 });
+    const isThroughLens = hasOptics();
+    melt.visible = !isThroughLens;
+    if (isThroughLens) {
+      lens ??= createOptics(renderer, isSmall, edges);
+      const { height, above } = viewSize();
+      lens.render(scene, camera, target, optics, { strength: ring, age: (time - ringStart) / 1000 }, (height + above) / height);
     } else {
       // At rest the map goes straight to the canvas, as if the dive did not exist.
       lens?.rest();
@@ -754,7 +805,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   // Built ahead of time so that the first dive does not stutter: its optics, and the shader of the fine pictures.
   const rehearsal = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), surface(texture, new THREE.Vector4(1, 1, 0, 0), PATCH));
   if (!stillness.matches) {
-    lens = createOptics(renderer, isSmall);
+    lens = createOptics(renderer, isSmall, edges);
     void lens.warm();
     void renderer.compileAsync(rehearsal, camera, scene);
   }

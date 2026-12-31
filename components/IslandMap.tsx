@@ -163,8 +163,8 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
           </div>
         )}
       <div ref={view} className="island-view">
-        {/* eslint-disable-next-line @next/next/no-img-element -- a plain still under the canvas, shown until WebGL draws and when it cannot */}
-        <img className="island-still" src="/map/overview.jpg" alt={typographic(text.stillAlt)} width={1600} height={1000} loading="lazy" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- a plain still with soft, see-through edges, shown until WebGL draws and when it cannot */}
+        <img className="island-still" src="/map/overview.webp" alt={typographic(text.stillAlt)} width={1680} height={984} loading="lazy" />
         <canvas ref={canvas} className="island-canvas" aria-hidden="true" />
         <div className="island-markers" aria-hidden="true">
           <span data-marker={HOME_ID} className="island-marker island-home">

@@ -9,8 +9,8 @@ test.describe("layout at 1440px", () => {
     await page.goto("/fr");
   });
 
-  test("runs edge to edge on the dark green, taller than half the screen", async ({ page }) => {
-    await expect(footer(page)).toHaveCSS("background-color", "rgb(11, 58, 61)");
+  test("runs edge to edge on the night sea, taller than half the screen", async ({ page }) => {
+    await expect(footer(page)).toHaveCSS("background-color", "rgb(4, 28, 51)");
     const box = await footer(page).boundingBox();
     expect(box).toMatchObject({ x: 0, width: 1440 });
     expect(box!.height).toBeGreaterThanOrEqual(540);

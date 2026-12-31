@@ -26,7 +26,7 @@ export function Footer({ locale, dict }: FooterProps) {
   ];
 
   return (
-    <footer className="bg-persienne text-white">
+    <footer className="site-footer">
       <div className="flex min-h-[60svh] flex-col justify-between gap-12 px-[var(--page-margin)] py-12 sm:py-16">
         <div className="grid gap-10 md:grid-cols-2 md:gap-x-3">
           <FooterLogo alt={business.name} size={LOGO_SIZE} />
@@ -55,7 +55,7 @@ export function Footer({ locale, dict }: FooterProps) {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/20 pt-4 text-sm text-white/80">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-sm">
           <span>
             © {year} {business.name}. {dict.footer.rights}
           </span>

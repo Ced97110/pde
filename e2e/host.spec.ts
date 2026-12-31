@@ -10,9 +10,9 @@ test.describe("layout at 1440px", () => {
     await page.goto("/fr");
   });
 
-  test("follows the distances and fills the screen", async ({ page }) => {
-    const isAfterDistances = await page.evaluate(() => document.querySelector(".distances")?.nextElementSibling?.classList.contains("host"));
-    expect(isAfterDistances).toBe(true);
+  test("follows the lagoon and fills the screen", async ({ page }) => {
+    const isAfterLagoon = await page.evaluate(() => document.querySelector(".lagoon")?.nextElementSibling?.classList.contains("host"));
+    expect(isAfterLagoon).toBe(true);
     expect((await host(page).boundingBox())!.height).toBeGreaterThanOrEqual(900);
   });
 

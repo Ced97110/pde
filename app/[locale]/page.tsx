@@ -9,6 +9,7 @@ import { HeroIntro } from "@/components/HeroIntro";
 import { BeachParallax } from "@/components/BeachParallax";
 import { IslandMap } from "@/components/IslandMap";
 import { Manifesto } from "@/components/Manifesto";
+import { Nightfall } from "@/components/Nightfall";
 import { ReviewCard } from "@/components/ReviewCard";
 import { RollingLabel } from "@/components/RollingLabel";
 import { ScrollReveal } from "@/components/ScrollReveal";
@@ -42,6 +43,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <script dangerouslySetInnerHTML={{ __html: HERO_INTRO_BOOTSTRAP }} />
       <HeroIntro />
       <ScrollReveal />
+      <Nightfall />
 
       <section className="hero relative flex items-end justify-center overflow-hidden">
         <div className="hero-media absolute inset-0">
@@ -111,24 +113,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      <section className="distances pt-20 sm:pt-28">
-        <Image
-          src="/images/aube/chaussures.jpg"
-          alt={typographic(dict.distances.photoAlt)}
-          width={1600}
-          height={1200}
-          sizes="(min-width: 768px) 100vw, 170vw"
-          className="distance-photo w-full"
-        />
-        <div className="px-[var(--page-margin)] pt-16">
-          <h2 data-reveal className="section-title text-persienne">
-            {dict.distances.title}
-          </h2>
-        </div>
-        <IslandMap locale={locale} text={dict.map} labels={dict.distances} />
-      </section>
-
-      <section className="host grid min-h-svh gap-10 px-[var(--page-margin)] py-20 sm:py-28 lg:grid-cols-2 lg:gap-x-3">
+      <section className="host evening grid min-h-svh gap-10 px-[var(--page-margin)] py-20 sm:py-28 lg:grid-cols-2 lg:gap-x-3">
         <div data-reveal className="host-text flex flex-col justify-between gap-10 lg:pr-12">
           <div className="max-w-xl">
             <h2 className="section-title text-persienne">{dict.home.hostTitle}</h2>
@@ -155,7 +140,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      <section className="reviews flex min-h-[70svh] flex-col px-[var(--page-margin)] py-20 sm:py-28">
+      <section className="reviews evening flex min-h-[70svh] flex-col px-[var(--page-margin)] py-20 sm:py-28">
         <h2 data-reveal className="section-title text-right text-persienne">
           {typographic(dict.home.reviewsTitle)}
         </h2>
@@ -171,7 +156,24 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </Link>
       </section>
 
-      <section className="night flex min-h-svh flex-col items-center justify-center gap-12 bg-persienne px-[var(--page-margin)] py-20 text-center text-white sm:py-28">
+      <section className="distances evening pt-20 sm:pt-28">
+        <Image
+          src="/images/aube/chaussures.jpg"
+          alt={typographic(dict.distances.photoAlt)}
+          width={1600}
+          height={1200}
+          sizes="(min-width: 768px) 100vw, 170vw"
+          className="distance-photo w-full"
+        />
+        <div className="distances-title px-[var(--page-margin)] pt-28">
+          <h2 data-reveal className="section-title text-persienne">
+            {dict.distances.title}
+          </h2>
+        </div>
+        <IslandMap locale={locale} text={dict.map} labels={dict.distances} />
+      </section>
+
+      <section className="night evening flex min-h-svh flex-col items-center justify-center gap-12 px-[var(--page-margin)] py-20 text-center sm:py-28">
         <p className="max-w-xl">{typographic(dict.home.nightIntro)}</p>
         <ScrollWords text={typographic(dict.home.nightTitle)} className="section-title max-w-[48rem]" />
       </section>

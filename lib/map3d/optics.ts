@@ -11,6 +11,15 @@ export interface Ring {
   age: number;
 }
 
+// How much of the picture shows at a pixel. The canvas has no edge: its top and bottom melt into the page behind it.
+// The left and right edges are those of the screen.
+export const EDGES = /* glsl */ `
+  uniform vec4 uEdges; // in pixels of the picture: where it is full below its top; where it starts and is full above its foot; its height
+  float shown() {
+    return smoothstep(0.0, uEdges.x, uEdges.w - gl_FragCoord.y) * smoothstep(uEdges.y, uEdges.z, gl_FragCoord.y);
+  }
+`;
+
 const VERTEX = /* glsl */ `
   varying vec2 vUv;
   void main() {
@@ -20,6 +29,7 @@ const VERTEX = /* glsl */ `
 `;
 
 const FRAGMENT = /* glsl */ `
+  ${EDGES}
   uniform sampler2D uPicture;
   uniform sampler2D uNoise;
   uniform mat4 uUnproject;
@@ -27,6 +37,7 @@ const FRAGMENT = /* glsl */ `
   uniform vec3 uTarget;
   uniform vec2 uCentre;
   uniform float uAspect;
+  uniform float uTall; // height of the picture, as a share of the view the dive is made for
   uniform float uReach; // half the height of the view, in kilometres, at the target
   uniform float uBlur;
   uniform float uFringe;
@@ -49,7 +60,7 @@ const FRAGMENT = /* glsl */ `
 
   void main() {
     vec2 away = vUv - uCentre;
-    float radius = length(away * vec2(uAspect, 1.0)) * 2.0;
+    float radius = length(away * vec2(uAspect, 1.0)) * 2.0 * uTall;
     float jitter = grain(gl_FragCoord.xy);
 
     // Streaks from the target outwards. The outer end of each streak is redder and the inner end bluer,
@@ -126,7 +137,7 @@ const FRAGMENT = /* glsl */ `
       colour += vec3(1.0, 0.86, 0.58) * wave * uRing.x;
     }
     // A touch of noise hides the steps in the soft shades.
-    gl_FragColor = vec4(colour + (jitter - 0.5) / 255.0, 1.0);
+    gl_FragColor = vec4(colour + (jitter - 0.5) / 255.0, 1.0) * shown();
   }
 `;
 
@@ -166,7 +177,7 @@ function cloudNoise() {
   return noise;
 }
 
-export function createOptics(renderer: THREE.WebGLRenderer, isSmall: boolean) {
+export function createOptics(renderer: THREE.WebGLRenderer, isSmall: boolean, uEdges: { value: THREE.Vector4 }) {
   // The roads need the stencil.
   const picture = new THREE.WebGLRenderTarget(1, 1, {
     samples: 4,
@@ -189,6 +200,8 @@ export function createOptics(renderer: THREE.WebGLRenderer, isSmall: boolean) {
     uTarget: { value: new THREE.Vector3() },
     uCentre: { value: new THREE.Vector2(0.5, 0.5) },
     uAspect: { value: 1 },
+    uTall: { value: 1 },
+    uEdges,
     uReach: { value: 1 },
     uBlur: { value: 0 },
     uFringe: { value: 0 },
@@ -207,6 +220,8 @@ export function createOptics(renderer: THREE.WebGLRenderer, isSmall: boolean) {
     depthTest: false,
     depthWrite: false,
     toneMapped: false,
+    // The colours leave the shader already multiplied by how much they show.
+    blending: THREE.NoBlending,
   });
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
   screen.frustumCulled = false;
@@ -218,7 +233,7 @@ export function createOptics(renderer: THREE.WebGLRenderer, isSmall: boolean) {
   return {
     // Builds the shader ahead of time, so that the first click does not stutter.
     warm: () => renderer.compileAsync(pass, passCamera),
-    render(scene: THREE.Scene, camera: THREE.PerspectiveCamera, target: THREE.Vector3, optics: Optics, ring: Ring) {
+    render(scene: THREE.Scene, camera: THREE.PerspectiveCamera, target: THREE.Vector3, optics: Optics, ring: Ring, tall: number) {
       renderer.getDrawingBufferSize(size);
       if (picture.width !== size.x || picture.height !== size.y) picture.setSize(size.x, size.y);
       renderer.setRenderTarget(picture);
@@ -231,6 +246,7 @@ export function createOptics(renderer: THREE.WebGLRenderer, isSmall: boolean) {
       uniforms.uEye.value.copy(camera.position);
       uniforms.uTarget.value.copy(target);
       uniforms.uAspect.value = size.x / size.y;
+      uniforms.uTall.value = tall;
       uniforms.uReach.value = camera.position.distanceTo(target) * Math.tan(THREE.MathUtils.degToRad(Math.min(camera.fov, WIDEST_FOV) / 2));
       uniforms.uBlur.value = optics.blur;
       uniforms.uFringe.value = optics.fringe;

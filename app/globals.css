@@ -19,6 +19,11 @@
   --ink-muted: #0e4548;
   --persienne: #0b3a3d;
   --accent: #062a2c;
+  /* The world of the 3D map, shared by the end of the home page and by the footer (same values in lib/nightfall.ts). */
+  --sea: #072b4d;
+  --night: #041c33;
+  --gold: #f7e3b5;
+  --lamp: #ffb454;
   --page-margin: clamp(16px, 3.33vw, 48px);
 
   /* Fluid title scale of the reference: 43px at 1440, 36.44px at 390, and so on down. */
@@ -58,7 +63,8 @@ html {
 }
 
 body {
-  background: var(--ground);
+  /* On the home page the ground follows the light of the day (components/Nightfall.tsx). */
+  background: var(--page-ground, var(--ground));
   color: var(--ink);
   font-family: var(--font-text), Arial, sans-serif;
   font-size: 0.875rem;
@@ -135,6 +141,33 @@ h3,
 
 .reading {
   max-width: 42rem;
+}
+
+/* Sections of the home page where the evening falls: every ink and every hairline follows the ground.
+   The second values are for pages without JavaScript. */
+.evening {
+  --ink: var(--page-ink, #062a2c);
+  --ink-muted: var(--page-ink, #0e4548);
+  --persienne: var(--page-ink, #0b3a3d);
+  --accent: var(--page-ink, #062a2c);
+  --line: var(--page-line, #4e9f9a);
+  color: var(--ink);
+}
+
+.distances,
+.night,
+.site-footer {
+  --ink: var(--page-ink, var(--gold));
+  --persienne: var(--ink);
+  --accent: var(--ink);
+  --line: var(--page-line, #67747a);
+  background-color: var(--page-ground, var(--sea));
+  color: var(--ink);
+}
+
+.night,
+.site-footer {
+  background-color: var(--page-ground, var(--night));
 }
 
 .footer-logo canvas {
@@ -958,24 +991,50 @@ body:has(.mobile-booking-bar) footer {
 .island {
   position: relative;
   margin-top: 3rem;
-  background: #0e344a;
-  color: #ffffff;
+  /* The names of the pins may pass the side of the screen; the sea may rise above the map. */
+  overflow-x: clip;
+}
+
+/* The title is written on the sea that rises behind it. */
+.distances-title {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
 }
 
 .island-view {
   position: relative;
   height: calc(100svh - 5rem);
   min-height: 26rem;
-  overflow: hidden;
 }
 
-.island-still,
-.island-canvas {
+/* The still has soft edges of its own and floats whole on the page. */
+.island-still {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+}
+
+/* On an upright screen the whole picture would be a thin strip: it takes twice the width, and the open sea leaves the screen. */
+@media (max-width: 767px) {
+  .island-still {
+    left: -50%;
+    width: 200%;
+    max-width: none;
+  }
+}
+
+/* The canvas starts above the view, behind the title: its first pixels are clear and the sea thickens downwards.
+   lib/map3d/scene.ts reads this height. */
+.island-canvas {
+  --rise: 11.5rem;
+  position: absolute;
+  top: calc(-1 * var(--rise));
+  left: 0;
+  width: 100%;
+  height: calc(100% + var(--rise));
 }
 
 .island-canvas {
@@ -986,6 +1045,11 @@ body:has(.mobile-booking-bar) footer {
 
 .island[data-ready] .island-canvas {
   visibility: visible;
+}
+
+/* Clear rather than hidden, so that screen readers keep its description. */
+.island[data-ready] .island-still {
+  opacity: 0;
 }
 
 .island-markers {
@@ -1022,13 +1086,13 @@ body:has(.mobile-booking-bar) footer {
 }
 
 .island-pin-heart {
-  fill: var(--ink);
+  fill: var(--night);
 }
 
 .island-home .island-pin-heart,
 .island-marker[data-selected] .island-pin-heart {
-  fill: var(--highlight);
-  stroke: var(--ink);
+  fill: var(--lamp);
+  stroke: var(--night);
 }
 
 .island-marker[data-selected] .island-pin,
@@ -1047,13 +1111,10 @@ body:has(.mobile-booking-bar) footer {
   left: 30px;
   display: none;
   padding: 3px 9px;
-  border: 1px solid rgb(255 255 255 / 0.45);
-  border-radius: 6px;
-  background: rgb(6 42 44 / 0.42);
-  box-shadow: 0 4px 14px rgb(4 24 31 / 0.25);
+  background: rgb(4 28 51 / 0.62);
   backdrop-filter: blur(10px) saturate(1.5);
   -webkit-backdrop-filter: blur(10px) saturate(1.5);
-  color: #ffffff;
+  color: var(--gold);
   font-size: 0.75rem;
   font-weight: 500;
   white-space: nowrap;
@@ -1078,18 +1139,14 @@ body:has(.mobile-booking-bar) footer {
   pointer-events: none;
 }
 
-.island-card,
-.island-hint,
 .island-list {
-  background: rgb(6 42 44 / 0.86);
   pointer-events: auto;
 }
 
 .island-hint {
   width: fit-content;
   max-width: calc(100% - 2 * var(--page-margin));
-  margin: 0 var(--page-margin) 0.75rem;
-  padding: 0.75rem 1rem;
+  margin: 0 var(--page-margin) 1.25rem;
 }
 
 /* The card of the chosen place: its photograph, then a few words. */
@@ -1103,7 +1160,7 @@ body:has(.mobile-booking-bar) footer {
   left: var(--page-margin);
   z-index: 2;
   width: 21rem;
-  background: rgb(6 42 44 / 0.86);
+  background: rgb(4 28 51 / 0.88);
   opacity: 0;
   pointer-events: none;
 }
@@ -1128,7 +1185,7 @@ body:has(.mobile-booking-bar) footer {
   height: auto;
   aspect-ratio: 3 / 2;
   object-fit: cover;
-  background: var(--ink);
+  background: var(--night);
 }
 
 .island-words {
@@ -1143,7 +1200,7 @@ body:has(.mobile-booking-bar) footer {
   padding: 0 0.5rem;
   font-size: 0.75rem;
   line-height: 1.5rem;
-  background: rgb(6 42 44 / 0.86);
+  background: rgb(4 28 51 / 0.88);
 }
 
 @media (max-height: 760px) {
@@ -1164,7 +1221,7 @@ body:has(.mobile-booking-bar) footer {
     grid-template-columns: auto 1fr;
     width: auto;
     padding-bottom: 0.625rem;
-    background: var(--ink);
+    background: var(--night);
   }
 
   .island-words {
@@ -1194,7 +1251,7 @@ body:has(.mobile-booking-bar) footer {
     margin: 0;
     padding: 0.25rem 0.75rem;
     font-size: 1rem;
-    background: rgb(6 42 44 / 0.86);
+    background: rgb(4 28 51 / 0.88);
   }
 
   .island-words .island-name + p {
@@ -1222,7 +1279,7 @@ body:has(.mobile-booking-bar) footer {
     overflow: hidden;
     font-size: 0;
     text-decoration: none;
-    background: rgb(6 42 44 / 0.86);
+    background: rgb(4 28 51 / 0.88);
   }
 
   .island-words .island-back::before {
@@ -1252,7 +1309,7 @@ body:has(.mobile-booking-bar) footer {
   display: block;
   width: fit-content;
   margin-top: 0.5rem;
-  color: var(--highlight);
+  color: var(--lamp);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -1263,31 +1320,31 @@ body:has(.mobile-booking-bar) footer {
   text-underline-offset: 4px;
 }
 
+/* The places stand on the bare page where the sea has faded: no bar, only the hairline that the reviews carry too. */
 .island-list {
   display: flex;
+  gap: 0.75rem;
+  padding-inline: var(--page-margin);
+  scroll-padding-inline: var(--page-margin);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 
 .island-list li {
-  flex: none;
+  flex: 1 0 auto;
 }
 
 .island-list button {
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
+  width: 100%;
   height: 100%;
-  padding: 0.75rem 1rem;
-  border-right: 1px solid rgb(255 255 255 / 0.25);
-  border-bottom: 3px solid transparent;
+  padding: 0.75rem 0.5rem 0.75rem 0;
+  border-top: 1px solid var(--line);
   text-align: left;
   white-space: nowrap;
-}
-
-.island-list li:first-child button {
-  padding-left: var(--page-margin);
 }
 
 .island-list button > span:first-child {
@@ -1295,8 +1352,14 @@ body:has(.mobile-booking-bar) footer {
 }
 
 .island-list button[aria-pressed="true"] {
-  border-bottom-color: var(--highlight);
-  color: var(--highlight);
+  border-top-color: var(--lamp);
+  color: var(--lamp);
+}
+
+@media (hover: hover) {
+  .island-list button:not([aria-pressed="true"]):hover {
+    border-top-color: var(--ink);
+  }
 }
 
 .island-time {
@@ -1328,12 +1391,10 @@ body:has(.mobile-booking-bar) footer {
   left: 0;
   margin: -2.25rem 0 0 -3.5rem;
   padding: 2px 8px;
-  border: 1px solid rgb(143 234 255 / 0.6);
-  border-radius: 6px;
-  background: rgb(6 42 44 / 0.4);
+  background: rgb(4 28 51 / 0.62);
   backdrop-filter: blur(10px) saturate(1.5);
   -webkit-backdrop-filter: blur(10px) saturate(1.5);
-  color: #ffffff;
+  color: var(--gold);
   font-size: 0.75rem;
   font-weight: 500;
   white-space: nowrap;

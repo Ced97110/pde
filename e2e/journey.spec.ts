@@ -10,9 +10,9 @@ const open = async (page: Page, width: number, height: number, route = "/fr") =>
 test("follows one day, from the room to the night", async ({ page }) => {
   await open(page, 1440, 900);
   const order = await page.locator("main section").evaluateAll((list) =>
-    list.map((el) => ["hero", "manifesto", "beach-cover", "sunrise", "lagoon", "distances", "host", "reviews", "night", "beach"].find((name) => el.classList.contains(name))),
+    list.map((el) => ["hero", "manifesto", "beach-cover", "sunrise", "lagoon", "host", "reviews", "distances", "night", "beach"].find((name) => el.classList.contains(name))),
   );
-  expect(order).toEqual(["hero", "manifesto", "beach", "beach-cover", "sunrise", "lagoon", "distances", "host", "reviews", "night"]);
+  expect(order).toEqual(["hero", "manifesto", "beach", "beach-cover", "sunrise", "lagoon", "host", "reviews", "distances", "night"]);
 });
 
 for (const [width, height] of [[1920, 1080], [1440, 900], [1024, 768]]) {
@@ -68,11 +68,75 @@ for (const [width, height] of [[1440, 900], [768, 1024], [390, 844]]) {
   });
 }
 
-test("ends on the colour of the footer, so the night runs into it", async ({ page }) => {
+const SEA = [7, 43, 77];
+const NIGHT = "rgb(4, 28, 51)";
+const rgb = ([red, green, blue]: number[]) => `rgb(${red}, ${green}, ${blue})`;
+const scrollToView = (page: Page) =>
+  page.evaluate(() => window.scrollTo({ top: document.querySelector(".island-view")!.getBoundingClientRect().top + window.scrollY - 80, behavior: "instant" }));
+
+test("lets the evening fall with the scroll: white page, sea at the map, the same night as the footer at the end", async ({ page }) => {
   await open(page, 1440, 900);
-  await expect(page.locator(".night")).toHaveCSS("background-color", "rgb(11, 58, 61)");
-  await expect(page.locator("footer")).toHaveCSS("background-color", "rgb(11, 58, 61)");
+  const body = page.locator("body");
+  await expect(body).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(async () => {
+    await scrollToView(page);
+    await expect(body).toHaveCSS("background-color", rgb(SEA), { timeout: 500 });
+  }).toPass();
+  await expect(page.locator(".distances")).toHaveCSS("background-color", rgb(SEA));
+  await expect(page.locator(".distances h2")).toHaveCSS("color", "rgb(247, 227, 181)");
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  for (const part of ["body", ".night", "footer"]) await expect(page.locator(part)).toHaveCSS("background-color", NIGHT);
+  // Back at the top, the day is white again.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(body).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(page.locator("header").first()).toHaveCSS("background-color", "rgb(255, 255, 255)");
 });
+
+test("gives the evening its own colours without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("http://localhost:3000/fr");
+  await expect(page.locator(".reviews h2")).toHaveCSS("color", "rgb(11, 58, 61)");
+  await expect(page.locator(".distances")).toHaveCSS("background-color", rgb(SEA));
+  await expect(page.locator(".distances h2")).toHaveCSS("color", "rgb(247, 227, 181)");
+  await expect(page.locator(".night")).toHaveCSS("background-color", NIGHT);
+  await context.close();
+});
+
+for (const [width, height] of [[1440, 900], [390, 844]]) {
+  test(`melts the map into the page at ${width}px: no step at the edges of the canvas`, async ({ page }) => {
+    await open(page, width, height);
+    const island = page.locator(".island");
+    await island.scrollIntoViewIfNeeded();
+    await expect(island).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
+    // The mean colour of a few rows of open sea, along the left side of the screen, clear of any text.
+    const rowsAt = async (y: number) => {
+      const shot = await page.screenshot({ clip: { x: 0, y, width: 12, height: 3 } });
+      return page.evaluate(async (data) => {
+        const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+        const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
+        context.drawImage(bitmap, 0, 0);
+        const { data: pixels } = context.getImageData(0, 0, bitmap.width, bitmap.height);
+        return [0, 1, 2].map((channel) => pixels.filter((_, index) => index % 4 === channel).reduce((sum, value) => sum + value, 0) / (pixels.length / 4));
+      }, shot.toString("base64"));
+    };
+    const canvasTop = () => page.locator(".island-canvas").evaluate((element) => element.getBoundingClientRect().top);
+    const canvasFoot = () => page.locator(".island-canvas").evaluate((element) => element.getBoundingClientRect().bottom);
+    const expectSea = (colour: number[]) => colour.forEach((value, channel) => expect(Math.abs(value - SEA[channel])).toBeLessThan(3));
+
+    // The upper edge, behind the title of the section.
+    await page.evaluate(() => window.scrollBy({ top: document.querySelector(".island-canvas")!.getBoundingClientRect().top - 300, behavior: "instant" }));
+    const top = Math.round(await canvasTop());
+    expectSea(await rowsAt(top - 4));
+    expectSea(await rowsAt(top + 1));
+    // The lower edge, under the strip of places.
+    await page.evaluate(() => window.scrollBy({ top: document.querySelector(".island-canvas")!.getBoundingClientRect().bottom - window.innerHeight + 40, behavior: "instant" }));
+    await expect(page.locator("body")).toHaveCSS("background-color", rgb(SEA));
+    const foot = Math.round(await canvasFoot());
+    expectSea(await rowsAt(foot - 4));
+    expectSea(await rowsAt(foot + 1));
+  });
+}
 
 test("is translated", async ({ page }) => {
   await open(page, 1440, 900, "/en");
