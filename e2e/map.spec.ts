@@ -10,7 +10,7 @@ const SEA = [7, 43, 77];
 const NIGHT = "rgb(4, 28, 51)";
 const rgb = ([red, green, blue]: number[]) => `rgb(${red}, ${green}, ${blue})`;
 const scrollToView = (page: Page) =>
-  page.evaluate(() => window.scrollTo({ top: document.querySelector(".island-view")!.getBoundingClientRect().top + window.scrollY - 80, behavior: "instant" }));
+  page.evaluate(() => window.scrollTo({ top: document.querySelector(".island-view")!.getBoundingClientRect().top + window.scrollY - 112, behavior: "instant" }));
 
 test("lets the evening fall with the scroll: white page, sea at the map, the same night as the footer at the end", async ({ page }) => {
   await open(page, 1440, 900);

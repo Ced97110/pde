@@ -217,11 +217,11 @@ test("shows a clear header all along the story, then a white and lower one", asy
   const bar = banner.locator(".site-header-bar");
   const end = await page.locator(".walk").evaluate((el) => Math.ceil(el.getBoundingClientRect().bottom + window.scrollY));
   const states = [
-    { y: 0, ground: "rgba(0, 0, 0, 0)", height: 80, logo: 64, disc: 56 },
+    { y: 0, ground: "rgba(0, 0, 0, 0)", height: 112, logo: 96, disc: 56 },
     // Still clear over the last picture of the story.
-    { y: end - 300, ground: "rgba(0, 0, 0, 0)", height: 80, logo: 64, disc: 56 },
-    { y: end + 10, ground: "rgb(255, 255, 255)", height: 56, logo: 40, disc: 44 },
-    { y: 0, ground: "rgba(0, 0, 0, 0)", height: 80, logo: 64, disc: 56 },
+    { y: end - 300, ground: "rgba(0, 0, 0, 0)", height: 112, logo: 96, disc: 56 },
+    { y: end + 10, ground: "rgb(255, 255, 255)", height: 76, logo: 60, disc: 44 },
+    { y: 0, ground: "rgba(0, 0, 0, 0)", height: 112, logo: 96, disc: 56 },
   ];
   for (const { y, ground, height, logo, disc } of states) {
     await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
@@ -284,10 +284,10 @@ test("still shows the hero photo when its script fails", async ({ page }) => {
   await expect.poll(() => opacityOf(page), { timeout: 6_000 }).toBe(1);
 });
 
-// In the 2000x1331 photo, as a share of its height: the water in front of the rocks the palm stands on.
-const SAND = 1000 / 1331;
-// Under the header, which is 80px high over the hero.
-const GAP = 92;
+// In the 2000x1472 photo, as a share of its height: the water in front of the rocks the palm stands on.
+const SAND = 1141 / 1472;
+// Under the header, which is 112px high over the hero.
+const GAP = 124;
 
 for (const [width, height] of [[2560, 1440], [1920, 1080], [1536, 864], [1440, 900], [1280, 800], [1024, 768], [768, 1024], [430, 932], [390, 844], [360, 640], [844, 390]]) {
   test(`keeps the top of the palm ${GAP}px under the top of the screen, and its ground in view, at ${width}x${height}`, async ({ page }) => {
@@ -301,7 +301,7 @@ for (const [width, height] of [[2560, 1440], [1920, 1080], [1536, 864], [1440, 9
       await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     });
     // Read on the screen itself: the first row, under the header, where something stands out of the sky.
-    const shot = (await page.screenshot({ clip: { x: 0, y: 80, width, height: Math.min(height - 80, 120) } })).toString("base64");
+    const shot = (await page.screenshot({ clip: { x: 0, y: 112, width, height: Math.min(height - 112, 120) } })).toString("base64");
     const top = await page.evaluate(async (data) => {
       const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
       const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
@@ -314,7 +314,7 @@ for (const [width, height] of [[2560, 1440], [1920, 1080], [1536, 864], [1440, 9
           const at = (y * bitmap.width + x) * 4;
           if (pixels[at + 2] - Math.max(pixels[at], pixels[at + 1]) < 25) palm += 1;
         }
-        if (palm >= 2) return y + 80;
+        if (palm >= 2) return y + 112;
       }
       return -1;
     }, shot);
@@ -324,10 +324,11 @@ for (const [width, height] of [[2560, 1440], [1920, 1080], [1536, 864], [1440, 9
     // It is 1.3 % right of the middle of its photograph: as much on a screen that shows the whole width.
     expect(Math.abs(middle - width / 2)).toBeLessThanOrEqual(width * 0.013 + 1);
 
-    const [sand, bottom, pressed] = await heroPhoto(page).evaluate((el: HTMLImageElement, share) => {
+    const [skyTop, sand, bottom, pressed] = await heroPhoto(page).evaluate((el: HTMLImageElement, share) => {
       const box = el.getBoundingClientRect();
-      return [box.top + box.height * share, box.bottom, box.height / el.offsetHeight];
+      return [box.top, box.top + box.height * share, box.bottom, box.height / el.offsetHeight];
     }, SAND);
+    expect(skyTop).toBeLessThanOrEqual(0.5);
     expect(bottom).toBeGreaterThanOrEqual(height - 0.5);
     expect(pressed).toBeGreaterThanOrEqual(0.875);
     // A phone held sideways is too low for both: it keeps the palm.

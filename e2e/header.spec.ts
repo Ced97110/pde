@@ -55,7 +55,7 @@ test.describe("desktop", () => {
     const language = await languageMenu(page).boundingBox();
     const logo = await banner(page).locator(".header-logo").boundingBox();
     expect(Math.round(language!.x)).toBe(48);
-    expect(await menuButton(page).boundingBox()).toEqual({ x: 1372, y: 12, width: 56, height: 56 });
+    expect(await menuButton(page).boundingBox()).toEqual({ x: 1372, y: 28, width: 56, height: 56 });
     expect(Math.round(logo!.x + logo!.width / 2)).toBe(720);
   });
 
@@ -134,7 +134,7 @@ test.describe("desktop", () => {
       await beach.click();
       await expect(menu(page)).toBeHidden();
       await expect(page).toHaveURL(/\/fr#plage$/);
-      await expect.poll(async () => Math.abs((await page.locator("#plage").boundingBox())!.y - 80)).toBeLessThanOrEqual(2);
+      await expect.poll(async () => Math.abs((await page.locator("#plage").boundingBox())!.y - 112)).toBeLessThanOrEqual(2);
     }
   });
 
@@ -145,7 +145,7 @@ test.describe("desktop", () => {
     await menu(page).getByRole("link", { name: "La plage" }).click();
     await expect(menu(page)).toBeHidden();
     await expect(page).toHaveURL(/\/fr#plage$/);
-    await expect.poll(async () => Math.abs((await page.locator("#plage").boundingBox())!.y - 80)).toBeLessThanOrEqual(2);
+    await expect.poll(async () => Math.abs((await page.locator("#plage").boundingBox())!.y - 112)).toBeLessThanOrEqual(2);
   });
 
   test("names the cross, locks the page, and gives the focus back on Escape", async ({ page }) => {
@@ -153,7 +153,7 @@ test.describe("desktop", () => {
     await openMenu(page);
     await expect(closeButton(page)).toHaveAccessibleName("Fermer");
     await expect(closeButton(page)).toHaveAttribute("aria-expanded", "true");
-    expect(await closeButton(page).boundingBox()).toEqual({ x: 1372, y: 12, width: 56, height: 56 });
+    expect(await closeButton(page).boundingBox()).toEqual({ x: 1372, y: 28, width: 56, height: 56 });
     await expect(page.locator("html")).toHaveCSS("overflow-y", "hidden");
     await page.keyboard.press("Escape");
     await expect(menu(page)).toBeHidden();
@@ -286,7 +286,7 @@ test.describe("phone", () => {
   test("keeps the language on the left and the round button on the right", async ({ page }) => {
     await page.goto("/fr");
     expect(Math.round((await languageMenu(page).boundingBox())!.x)).toBe(16);
-    expect(await menuButton(page).boundingBox()).toEqual({ x: 322, y: 12, width: 56, height: 56 });
+    expect(await menuButton(page).boundingBox()).toEqual({ x: 322, y: 28, width: 56, height: 56 });
   });
 
   test("opens from the top of the home page", async ({ page }) => {
