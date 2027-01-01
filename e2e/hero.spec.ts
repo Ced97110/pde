@@ -157,7 +157,7 @@ test("reveals the button with the intro, and never leaves it hidden", async ({ p
 test("names the residence above the title", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/fr");
-  await expect(page.locator(".hero .label").first()).toHaveText("Résidence Les Eaux Bleues");
+  await expect(page.locator(".hero .label").first()).toHaveText("Résidence Les Eaux Bleues, Sainte-Anne");
 });
 
 for (const [width, height] of [[1920, 1080], [1440, 900], [1024, 768], [768, 1024], [390, 844]]) {

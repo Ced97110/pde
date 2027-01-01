@@ -17,7 +17,8 @@ export const en: Dictionary = {
   },
   hero: {
     title: "Swim at any hour on the most beautiful beach in Guadeloupe",
-    name: "Résidence Les Eaux Bleues",
+    // Unbreakable spaces: on a phone the line breaks after the name, never inside it.
+    name: "Résidence\u00a0Les\u00a0Eaux\u00a0Bleues, Sainte-Anne",
     subtitle:
       "Seaside holiday rentals right on the town beach of Sainte-Anne, Guadeloupe",
   },
