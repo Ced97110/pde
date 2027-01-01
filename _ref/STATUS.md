@@ -438,3 +438,13 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Checked: measured at 1440x900, 390x844, 844x390 and 1920x1080 with the map left a third of a screen off line (picture = the screen, the page does not move under the wheel, header inert, all undone after the way back); 17 e2e tests of the pictures on a production build, "fills the map…" rewritten as "covers the whole screen…". Picture: _ref/carte/relief-fin/photos-plein-ecran.jpg.
 - Not checked: a real phone (the address bar of Safari and Chrome that comes and goes), Safari, Firefox. Known effect: the header, with the menu and the language, is hidden while the pictures show.
 
+
+## The walk from the gate to the sea (2027-01-01)
+- On request: the second section opens on the owner's text, alone on a white page; at the first movement of the scroll the pinned stage takes over and each screen of the walk shows in turn: gate, terrace, bedroom, balcony, path, beach, evening. Replaces the two sliding photographs (components/PhotoStrip.tsx removed).
+- Files: content/walk.ts (photographs, openings, shades, sentences FR/EN), lib/walk/passage.ts (geometry, no DOM), components/Walk.tsx, `.walk*` in app/globals.css. The height `800svh` there is one screen for each step, the white page included: change it with the number of photographs.
+- How it moves: the scroll only chooses the step, the passage plays by itself (1.3 s), so nothing rests between two photographs. The next photograph comes in through the opening of the current one (gate, door, end of the path); the white page parts down its middle. Photograph first, then shade and words.
+- PROVISIONAL: the seven photographs are those already on the site; the owner will send new ones. For each: put the file in public/images, set src, width, height, focus, then measure `opening` (shares of the photograph) and `shade` again.
+- The seven sentences are written by the session, not by the owner: to approve. Facts used: free first breakfast, linen, air conditioning (content/pricing.ts, units.ts).
+- Under reduced motion, without JavaScript or on a screen lower than 600 px, the screens follow one another without pinning.
+- Trap: on a cloud session the project's Playwright asks for a browser that is not installed. Fix: run the tests with a config outside the repository that sets launchOptions.executablePath to /opt/pw-browsers/chromium.
+- Not checked: Safari, a real phone.

@@ -422,59 +422,98 @@ html[data-hero-intro="pending"] .hero-book {
   }
 }
 
-/* Photographs that slide in one frame (components/PhotoStrip.tsx). */
-.photo-strip ul {
-  display: flex;
-  aspect-ratio: 2 / 1;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-.photo-strip li {
-  position: relative;
-  flex: 0 0 100%;
-  scroll-snap-align: start;
-}
-
-/* On a phone the photographs are swiped: the arrows would push the text off the screen. */
-.photo-strip-turn {
-  display: none;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-}
-
-.photo-strip-turn button {
-  display: grid;
-  width: 2.75rem;
-  height: 2rem;
-  place-items: center;
-}
-
-.photo-strip-turn button:first-child svg {
-  transform: scaleX(-1);
-}
-
-@media (min-width: 640px) {
-  .photo-strip ul {
-    aspect-ratio: 3 / 2;
-  }
-
-  .photo-strip-turn {
-    display: flex;
-  }
-}
-
-/* The residence, in its photographs and its text. It is the curtain that lifts off the photograph of the balcony, whose
+/* The residence: its text on a white page, then the walk to the sea. It is the curtain that lifts off the photograph of the balcony, whose
    stage starts var(--curtain-height) above its end: it must stay at least that tall. */
 .beach-intro {
   position: relative;
   z-index: 1;
   background: var(--ground);
+}
+
+/* The walk (components/Walk.tsx). Without motion, without JavaScript or on a low screen its screens follow one another. */
+.walk-step {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.walk-message {
+  display: grid;
+  height: auto;
+  min-height: 100svh;
+  place-items: center;
+  padding: 5rem var(--page-margin) 2rem;
+  text-align: center;
+}
+
+.walk-media,
+.walk-veil {
+  position: absolute;
+  inset: 0;
+}
+
+.walk-words {
+  position: absolute;
+  inset: auto 0 calc(100% - 100svh + 4rem);
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 0 var(--page-margin);
+  color: #ffffff;
+  text-align: center;
+}
+
+.walk-sentence {
+  max-width: 34rem;
+  font-family: var(--font-title), "Times New Roman", serif;
+  font-size: var(--type-h3);
+  line-height: normal;
+  letter-spacing: normal;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* Pinned: one step at a time. The height is one screen for each step, the white page included (8). */
+@media (min-height: 600px) {
+  html[data-motion="live"] .walk {
+    height: 800svh;
+  }
+
+  html[data-motion="live"] .walk-stage {
+    position: sticky;
+    top: 0;
+    height: 100lvh;
+    overflow: hidden;
+  }
+
+  html[data-motion="live"] .walk-step {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+
+  html[data-motion="live"] .walk-message {
+    bottom: auto;
+    height: 100svh;
+  }
+
+  html[data-motion="live"] .walk-step:not(.walk-message, [data-shown]) {
+    opacity: 0;
+  }
+
+  /* The photograph first, in full light; then the shade and the words. They leave faster than they come. */
+  html[data-motion="live"] :is(.walk-veil, .walk-words, .walk-message) {
+    transition: opacity 0.25s;
+  }
+
+  html[data-motion="live"] .walk-step:not([data-current]) :is(.walk-veil, .walk-words),
+  html[data-motion="live"] .walk-stage:has([data-shown]) .walk-message:not([data-current]) {
+    opacity: 0;
+  }
+
+  html[data-motion="live"] .walk-step[data-current] :is(.walk-veil, .walk-words) {
+    transition: opacity 0.6s 0.35s;
+  }
 }
 
 .reveal-word {

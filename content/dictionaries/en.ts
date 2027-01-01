@@ -28,10 +28,6 @@ export const en: Dictionary = {
       "Your apartment is on the beach of Sainte-Anne, so you can swim at any hour, enjoy the activities of the water sports centre and taste the Creole specialities (lobster, accras, colombo, bokits, coconut sorbet…) beside the lagoon.",
     ],
     residenceTitle: "Résidence Les Eaux Bleues",
-    residencePhotoAlts: [
-      "From the balcony: the garden, the coconut palms and the sea at the end of the path",
-      "The flowered path that leads from the gate to the beach, between the palm trees",
-    ],
     beachPhotoAlt: "Bedroom opening onto the balcony, the palm trees and the sea",
     hostTitle: "Staying with Marie-Claude",
     hostPhotoAlt: "Red tropical flower",

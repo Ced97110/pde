@@ -26,10 +26,6 @@ export const fr = {
       "Votre appartement se situe sur la plage de Sainte-Anne, ce qui vous permet de vous baigner à toute heure, de profiter des activités de la base nautique et de goûter les spécialités créoles (langoustes, accras, colombo, bokits, sorbet coco..) au bord du lagon.",
     ],
     residenceTitle: "Résidence Les Eaux Bleues",
-    residencePhotoAlts: [
-      "Depuis le balcon : le jardin, les cocotiers et la mer au bout de l'allée",
-      "L'allée fleurie qui mène du portail à la plage, entre les palmiers",
-    ],
     beachPhotoAlt: "Chambre ouverte sur le balcon, les palmiers et la mer",
     hostTitle: "Chez Marie-Claude",
     hostPhotoAlt: "Fleur rouge tropicale",

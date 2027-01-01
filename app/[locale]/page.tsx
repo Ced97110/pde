@@ -9,13 +9,13 @@ import { HeroBooking } from "@/components/HeroBooking";
 import { HeroIntro } from "@/components/HeroIntro";
 import { BeachParallax } from "@/components/BeachParallax";
 import { IslandMap } from "@/components/IslandMap";
-import { PhotoStrip } from "@/components/PhotoStrip";
 import { Nightfall } from "@/components/Nightfall";
 import { ReviewCard } from "@/components/ReviewCard";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { ScrollWords } from "@/components/ScrollWords";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { UnitCard } from "@/components/UnitCard";
+import { Walk } from "@/components/Walk";
 import { HERO_INTRO_BOOTSTRAP, HERO_PHOTO_FADE } from "@/lib/hero-intro";
 import { typographic } from "@/lib/typography";
 
@@ -26,15 +26,12 @@ const UNIT_CARD_PHOTOS: Record<UnitSlug, { focus: string; hoverIndex: number; ho
   maracudja: { focus: "62% 50%", hoverIndex: 2, hoverFocus: "45% 50%" },
   carambole: { focus: "72% 50%", hoverIndex: 1, hoverFocus: "60% 50%" },
 };
-// The view from the balcony, then the path that leads from the house to the sand.
-const RESIDENCE_PHOTOS = ["/images/residence/vue-balcon.jpg", "/images/residence/allee-plage.jpg"];
 const BALCONY_PHOTO = "/images/chambre-balcon.webp";
 const HOST_PHOTO = "/images/gallery/2026-10-31-24.jpg";
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const dict = getDictionary(locale);
-  // Two views from the same sand: towards the sea, then back to the house, visible at the end of its path.
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: HERO_INTRO_BOOTSTRAP }} />
@@ -66,23 +63,17 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      <section id="plage" className="beach-intro grid min-h-svh content-start items-center gap-6 lg:content-center px-[var(--page-margin)] py-8 sm:gap-10 sm:py-20 lg:grid-cols-2 lg:gap-x-12">
-        <div data-reveal="photo" className="min-w-0">
-          <PhotoStrip
-            photos={RESIDENCE_PHOTOS.map((src, index) => ({ src, alt: dict.home.residencePhotoAlts[index] }))}
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            previousLabel={dict.map.previousPhoto}
-            nextLabel={dict.map.nextPhoto}
-          />
-        </div>
-        <div data-reveal className="max-w-xl">
-          <h2 className="section-title text-persienne">{dict.home.residenceTitle}</h2>
-          {dict.home.beachText.map((paragraph) => (
-            <p key={paragraph} className="mt-5">
-              {typographic(paragraph)}
-            </p>
-          ))}
-        </div>
+      <section id="plage" className="beach-intro walk">
+        <Walk locale={locale}>
+          <div className="max-w-xl">
+            <h2 className="section-title text-persienne">{dict.home.residenceTitle}</h2>
+            {dict.home.beachText.map((paragraph) => (
+              <p key={paragraph} className="mt-5">
+                {typographic(paragraph)}
+              </p>
+            ))}
+          </div>
+        </Walk>
       </section>
 
       <BeachParallax src={BALCONY_PHOTO} alt={dict.home.beachPhotoAlt} />
