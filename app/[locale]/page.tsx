@@ -16,7 +16,6 @@ import { RollingLabel } from "@/components/RollingLabel";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { ScrollWords } from "@/components/ScrollWords";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { Sunrise } from "@/components/Sunrise";
 import { UnitCard } from "@/components/UnitCard";
 import { HERO_INTRO_BOOTSTRAP } from "@/lib/hero-intro";
 import { typographic } from "@/lib/typography";
@@ -94,9 +93,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      <Sunrise title={typographic(dict.home.sunriseTitle)} alt={typographic(dict.home.sunrisePhotoAlt)} />
-
-      <section className="lagoon pt-20 sm:pt-28">
+      <section id="plage" className="lagoon pt-20 sm:pt-28">
         <h2 data-reveal className="section-title px-[var(--page-margin)] text-persienne">
           {dict.home.lagoonTitle}
         </h2>

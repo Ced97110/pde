@@ -1177,31 +1177,6 @@ body:has(.mobile-booking-bar) footer {
   text-decoration: none;
 }
 
-.sunrise-photo {
-  width: 100%;
-  height: 75svh;
-  object-fit: cover;
-}
-
-.sunrise-title {
-  padding: 2rem var(--page-margin) 0;
-}
-
-@media (min-width: 1024px) and (orientation: landscape) {
-  .sunrise-photo {
-    height: calc(100svh - 5rem);
-    object-position: 50% 78%;
-  }
-
-  .sunrise-title {
-    position: absolute;
-    top: 26%;
-    right: var(--page-margin);
-    left: 50%;
-    padding: 0;
-  }
-}
-
 /* The shoes at the water's edge and the ridges on the horizon stay in frame at every width. */
 .distance-photo {
   aspect-ratio: 4 / 5;

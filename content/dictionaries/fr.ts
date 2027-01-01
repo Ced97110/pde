@@ -30,8 +30,6 @@ export const fr = {
       "Ici, vous êtes reçus par la famille, pas par une réception. Vous avez une question avant de réserver ? C'est Marie-Claude qui vous répond.",
     hostUnits:
       "3 appartements, un T1 sur jardin et deux T2 vue mer, avec la possibilité de prendre vos repas sur votre terrasse privative. Climatisation, wifi, TV. Parking privé. Idéal en couple, en famille, entre amis ou en privatisation (jusqu'à 10 personnes).",
-    sunriseTitle: "Nager au lever du soleil en toute tranquillité",
-    sunrisePhotoAlt: "Lever du soleil sur le lagon, les cocotiers au bord de l'eau",
     lagoonTitle: "Au bord du lagon",
     lagoonBeach:
       "La plage du bourg à Sainte-Anne est la plus belle plage de Guadeloupe : sable blanc fin, eau turquoise protégée par la barrière de corail, cocotiers penchés, petites criques.",
