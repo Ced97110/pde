@@ -21,7 +21,8 @@ const notch = async (page: Page, direction = 1) => {
 
 const go = (page: Page, top: number) => page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top);
 const decor = (page: Page) => page.evaluate(() => Number(document.documentElement.style.getPropertyValue("--story-step")));
-const opacity = (page: Page, index: number) => step(page, index).evaluate((el) => Number(getComputedStyle(el).opacity));
+// How far a picture has risen over the one before, from 0 to 1.
+const risen = (page: Page, index: number) => step(page, index).evaluate((el) => Number(el.style.getPropertyValue("--in")));
 
 test("keeps the stage on the screen while the pictures take their turn", async ({ page }) => {
   await open(page, 1440, 900);
@@ -48,57 +49,58 @@ test("lets the wheel choose where the page stops", async ({ page }) => {
   expect(Math.round(await page.evaluate(() => window.scrollY))).toBe(2.3 * 900 + 100);
 });
 
-test("moves the decor over two thirds of the way between two steps, then rests it with its whole sentence", async ({ page }) => {
+test("answers the scroll at once", async ({ page }) => {
   await open(page, 1440, 900);
-  const words = (index: number) => step(page, index).locator(".walk-words");
-  // On a step: its picture and its sentence.
-  await go(page, 2 * 900);
-  await expect.poll(() => decor(page)).toBe(2);
-  await expect(words(1)).toHaveCSS("opacity", "1");
-  // A third of the way: the decor is half-way, and no sentence shows.
-  await go(page, (2 + 1 / 3) * 900);
-  await expect.poll(() => decor(page)).toBeCloseTo(2.5, 2);
-  await expect(words(1)).toHaveCSS("opacity", "0");
-  await expect(words(2)).toHaveCSS("opacity", "0");
-  expect(await opacity(page, 2)).toBeCloseTo(0.5, 2);
-  // Two thirds: the decor is there. It no longer moves on the last third, where the sentence shows whole.
-  for (const share of [0.68, 0.8, 0.95, 1]) {
-    await go(page, (2 + share) * 900);
+  await go(page, 900);
+  await expect.poll(() => decor(page)).toBe(1);
+  // Three pictures further: the decor is there within the second, not picture after picture.
+  await go(page, 4 * 900);
+  await page.waitForTimeout(900);
+  expect(await decor(page)).toBeGreaterThan(3.95);
+  await expect.poll(() => decor(page)).toBe(4);
+  await expect(step(page, 3)).toHaveAttribute("data-current", "");
+});
+
+test("holds each picture and its whole sentence around its step, on both sides", async ({ page }) => {
+  await open(page, 1440, 900);
+  for (const share of [-0.18, -0.1, 0, 0.1, 0.18]) {
+    await go(page, (3 + share) * 900);
     await expect.poll(() => decor(page), `at ${share}`).toBe(3);
-    expect(await opacity(page, 2)).toBe(1);
-    await expect(words(2), `at ${share}`).toHaveCSS("opacity", "1");
+    expect(await risen(page, 2)).toBe(1);
+    expect(await risen(page, 3)).toBe(0);
+    await expect(step(page, 2).locator(".walk-words"), `at ${share}`).toHaveCSS("opacity", "1");
     await expect(step(page, 2).locator(".walk-veil")).toHaveCSS("opacity", "1");
   }
 });
 
-test("moves the decor on by half a step a second at most, each picture in its turn", async ({ page }) => {
-  test.setTimeout(40_000);
+test("raises the next picture over the one before while the page moves, both of them sharp", async ({ page }) => {
   await open(page, 1440, 900);
-  await go(page, 900);
-  await expect.poll(() => decor(page)).toBe(1);
-  // The wheel is already at the last picture.
-  await go(page, (STEPS + 1) * 900);
-  const start = Date.now();
-  let previous = 1;
-  for (let look = 0; look < 6; look++) {
-    await page.waitForTimeout(500);
-    const [now, seconds] = [await decor(page), (Date.now() - start) / 1000];
-    expect(now, `after ${seconds}s`).toBeGreaterThan(previous);
-    expect(now - 1, `after ${seconds}s`).toBeLessThanOrEqual(0.5 * seconds + 0.05);
-    previous = now;
-    // Only the picture on its way in shows through: those after it wait for their turn.
-    const coming = Math.floor(now);
-    for (let index = coming + 1; index <= STEPS; index++) expect(await opacity(page, index), `picture ${index} at ${now}`).toBe(0);
-    for (let index = 0; index < coming; index++) expect(await opacity(page, index)).toBe(1);
+  await go(page, 2 * 900);
+  await expect.poll(() => decor(page)).toBe(2);
+  // Scrolled without a pause, a few pixels at a time: the decor follows the page.
+  const seen: number[] = [];
+  for (let place = 2.2; place <= 2.8; place += 0.02) {
+    await go(page, place * 900);
+    await page.waitForTimeout(40);
+    seen.push(await risen(page, 2));
   }
-  await expect.poll(() => decor(page), { timeout: 12_000 }).toBe(STEPS + 1);
-  expect(await opacity(page, STEPS)).toBe(1);
-  await expect(step(page, STEPS)).toHaveAttribute("data-current", "");
-  // And back, at the same pace.
-  await go(page, 900);
-  await page.waitForTimeout(1_000);
-  expect(await decor(page)).toBeGreaterThanOrEqual(STEPS + 1 - 0.56);
-  expect(await decor(page)).toBeLessThan(STEPS + 1);
+  expect(Math.min(...seen)).toBeLessThan(0.2);
+  expect(Math.max(...seen)).toBeGreaterThan(0.8);
+  for (const [index, share] of seen.entries()) if (index) expect(share).toBeGreaterThanOrEqual(seen[index - 1] - 0.001);
+  // A curtain, not a blend: every picture keeps its full opacity.
+  for (let index = 0; index <= STEPS; index++) await expect(step(page, index)).toHaveCSS("opacity", "1");
+  expect(await step(page, 2).evaluate((el) => getComputedStyle(el).clipPath)).toMatch(/^inset\(/);
+});
+
+test("never rests between two pictures: the decor goes on to the nearest", async ({ page }) => {
+  await open(page, 1440, 900);
+  for (const [place, nearest] of [[2.42, 2], [2.58, 3], [4.45, 4]]) {
+    await go(page, place * 900);
+    await expect.poll(() => decor(page), `left at ${place}`).toBe(nearest);
+    await expect(step(page, nearest - 1).locator(".walk-words, .walk-opening")).toHaveCSS("opacity", "1");
+    // The page itself has not moved: the scroll stays the visitor's.
+    expect(await page.evaluate(() => window.scrollY)).toBe(Math.round(place * 900));
+  }
 });
 
 test("has the first photograph ready before the first notch", async ({ page }) => {

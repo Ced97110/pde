@@ -5,7 +5,7 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import type { Locale } from "@/content/business";
 import { walk, walkOpening, type WalkPhoto } from "@/content/walk";
 import { typographic } from "@/lib/typography";
-import { chase, decorAt, stepAt } from "@/lib/walk/step";
+import { decorAt, nearer, stepAt } from "@/lib/walk/step";
 
 interface WalkProps {
   locale: Locale;
@@ -13,15 +13,18 @@ interface WalkProps {
   children: ReactNode;
 }
 
-// The decor moves on by half a step a second at most, wherever the wheel has sent the page.
-const PACE = 0.5;
-// The decor stands on its step: the little that is left no longer shows.
-const AT_REST = 0.02;
+// The decor answers the hand at once; left between two pictures, it takes its time to finish its way.
+const FOLLOW = 9;
+const SETTLE = 4;
+// The page has come to rest once no scroll has come for this long, in milliseconds.
+const IDLE = 160;
+// The picture is on its step: its sentence may come.
+const LANDED = 0.04;
 
-// The story of the residence, on a stage that stays on the screen while its pictures take their turn. The wheel
-// chooses where the page stops; the screens gone by are counted into a step number, and the rest follows at its own
-// pace: the picture of that step and the marker of the path. Between two steps the decor moves over the first two
-// thirds of the scroll, then stands still on the last third, where its sentence shows, whole.
+// The story of the residence, on a stage that stays on the screen while its pictures take their turn. The scroll is
+// the visitor's: the screens gone by are counted into a step number, and the decor follows it at once. Each picture
+// stands still around its step, with its sentence; between two, the next one rises over the one before. A page left
+// between two pictures never stays there: the decor goes on to the nearest.
 export function Walk({ locale, children }: WalkProps) {
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -37,7 +40,8 @@ export function Walk({ locale, children }: WalkProps) {
     const within = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
     let frame = 0;
     let before = 0;
-    // The picture the stage shows, from 1 to the last: it follows the scroll at its own pace.
+    let moved = -Infinity;
+    // The picture the stage shows, from 1 to the last.
     let decor = 1;
 
     const draw = (now: number) => {
@@ -45,23 +49,29 @@ export function Walk({ locale, children }: WalkProps) {
       const screen = root.querySelector<HTMLElement>(".walk-pin")?.offsetHeight || window.innerHeight;
       // The screens gone by, then the one number everything follows.
       const place = window.scrollY / screen;
-      const aim = within(isLive ? decorAt(place) : place, 1, count - 1);
-      decor = isLive ? chase(decor, aim, before ? Math.min(0.1, (now - before) / 1000) : 0, PACE) : aim;
+      const isIdle = now - moved > IDLE;
+      const sent = within(isLive ? decorAt(place) : place, 1, count - 1);
+      const aim = isLive && isIdle ? Math.round(sent) : sent;
+      const seconds = before ? Math.min(0.05, (now - before) / 1000) : 0;
+      decor = isLive ? nearer(decor, aim, seconds, isIdle ? SETTLE : FOLLOW) : aim;
       before = now;
       const step = place < 1 ? place : decor;
       page.dataset.storyStep = stepAt(window.scrollY, screen, count) === count ? "end" : String(Math.round(step));
       page.style.setProperty("--story-step", step.toFixed(3));
       hero?.toggleAttribute("data-current", place < 0.5);
       pictures.forEach((picture, index) => {
-        // Each picture comes over the one before.
-        if (isLive) picture.style.opacity = String(within(decor - index, 0, 1));
-        // The sentence belongs to a decor that stands still on its step.
-        picture.toggleAttribute("data-current", place >= 0.5 && Math.abs(decor - index - 1) < (isLive ? AT_REST : 0.5));
+        // How far the picture has risen over the one before, and how far the next one has risen over it.
+        if (isLive) {
+          picture.style.setProperty("--in", within(decor - index, 0, 1).toFixed(4));
+          picture.style.setProperty("--out", within(decor - index - 1, 0, 1).toFixed(4));
+        }
+        picture.toggleAttribute("data-current", place >= 0.5 && Math.abs(decor - index - 1) < (isLive ? LANDED : 0.5));
       });
-      if (decor === aim) before = 0;
+      if (isIdle && decor === aim) before = 0;
       else frame = requestAnimationFrame(draw);
     };
     const onMove = () => {
+      moved = performance.now();
       frame ||= requestAnimationFrame(draw);
     };
 
@@ -77,7 +87,10 @@ export function Walk({ locale, children }: WalkProps) {
       delete root.dataset.live;
       delete page.dataset.storyStep;
       page.style.removeProperty("--story-step");
-      pictures.forEach((picture) => picture.style.removeProperty("opacity"));
+      pictures.forEach((picture) => {
+        picture.style.removeProperty("--in");
+        picture.style.removeProperty("--out");
+      });
     };
   }, []);
 

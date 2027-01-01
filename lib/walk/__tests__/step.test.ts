@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chase, decorAt, stepAt } from "../step";
+import { decorAt, nearer, stepAt } from "../step";
 
 describe("stepAt", () => {
   it("counts the screens gone by", () => {
@@ -24,38 +24,34 @@ describe("stepAt", () => {
   });
 });
 
-describe("chase", () => {
-  it("never goes faster than its pace, however far the target", () => {
-    expect(chase(1, 5, 1, 0.5)).toBe(1.5);
-    expect(chase(5, 1, 0.5, 0.5)).toBe(4.75);
+describe("decorAt", () => {
+  it("stands still around each step, on both sides", () => {
+    for (const place of [1.8, 1.9, 2, 2.1, 2.2]) expect(decorAt(place)).toBeCloseTo(2, 10);
   });
 
-  it("slows down on arrival and ends exactly there", () => {
-    const near = chase(2.9, 3, 0.1, 0.5);
-    expect(near).toBeGreaterThan(2.9);
-    expect(near - 2.9).toBeLessThan(0.05);
-    expect(chase(2.999, 3, 0.016, 0.5)).toBe(3);
-    expect(chase(3, 3, 1, 0.5)).toBe(3);
+  it("is half-way between two pictures half-way between two steps", () => {
+    expect(decorAt(2.5)).toBeCloseTo(2.5, 10);
   });
 
-  it("never passes its target", () => {
-    expect(chase(2.95, 3, 10, 0.5)).toBe(3);
+  it("goes slowly at both ends of the way, and never back", () => {
+    expect(decorAt(2.25) - 2).toBeLessThan(0.03);
+    expect(3 - decorAt(2.75)).toBeLessThan(0.03);
+    let before = 2;
+    for (let place = 2; place <= 3; place += 0.01) {
+      expect(decorAt(place)).toBeGreaterThanOrEqual(before);
+      before = decorAt(place);
+    }
   });
 });
 
-describe("decorAt", () => {
-  it("rests on each step", () => {
-    expect(decorAt(2)).toBe(2);
-    expect(decorAt(3)).toBe(3);
+describe("nearer", () => {
+  it("answers at once: most of the way in a quarter of a second", () => {
+    expect(nearer(2, 3, 0.25, 9)).toBeGreaterThan(2.85);
   });
 
-  it("makes its whole way over the first two thirds of the scroll between two steps", () => {
-    expect(decorAt(2 + 1 / 3)).toBeCloseTo(2.5);
-    expect(decorAt(2 + 2 / 3)).toBeCloseTo(3);
-  });
-
-  it("stands still on the last third", () => {
-    expect(decorAt(2.7)).toBe(3);
-    expect(decorAt(2.99)).toBe(3);
+  it("lands exactly, and never passes its target", () => {
+    expect(nearer(2.9995, 3, 0.016, 9)).toBe(3);
+    expect(nearer(2, 3, 100, 9)).toBeLessThanOrEqual(3);
+    expect(nearer(3, 3, 1, 9)).toBe(3);
   });
 });

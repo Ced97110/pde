@@ -462,10 +462,10 @@ html[data-hero-intro="pending"] .hero-book {
   position: relative;
 }
 
-/* With its script: a stage that stays on the screen for one screen of scroll a picture, each picture coming over the
-   one before (its opacity is set by the script). The stage is measured on what is left of the display when the bars of
-   the phone are out (svh), and so are the scroll and the place of the words. Only the photographs go further down, to
-   the foot of the whole display (lvh): once the bars are gone, no empty band shows under the stage. */
+/* With its script: a stage that stays on the screen for one screen of scroll a picture. The stage is measured on what
+   is left of the display when the bars of the phone are out (svh), and so are the scroll and the place of the words.
+   Only the photographs go further down, to the foot of the whole display (lvh): once the bars are gone, no empty band
+   shows under the stage. */
 html[data-motion="live"] .walk-stage[data-live] {
   height: calc(var(--pictures) * 100svh);
   overflow: clip;
@@ -477,16 +477,40 @@ html[data-motion="live"] .walk-stage[data-live] .walk-pin {
   height: 100svh;
 }
 
+/* Each picture rises over the one before like a curtain pulled up (--in, from 0 to 1, components/Walk.tsx): two sharp
+   photographs, never a blur of both. */
 html[data-motion="live"] .walk-stage[data-live] .walk-step {
   position: absolute;
   inset: 0;
   height: auto;
   min-height: 0;
   overflow: visible;
+  clip-path: inset(calc((1 - var(--in, 1)) * 100%) 0 -30lvh 0);
 }
 
-html[data-motion="live"] .walk-stage[data-live] .walk-step > :is(img, .walk-veil) {
+/* Depth: the photograph comes a little slower than its curtain, and the one it covers gives way (--out). A little
+   larger than its frame, so that it never shows an edge. */
+html[data-motion="live"] .walk-stage[data-live] .walk-step > img {
   height: 100lvh !important;
+  translate: 0 calc((1 - var(--in, 1)) * 4% - var(--out, 0) * 4%);
+  scale: 1.08;
+  transition: scale 1.2s ease-out;
+  will-change: translate;
+}
+
+html[data-motion="live"] .walk-stage[data-live] .walk-step > .walk-veil {
+  height: 100lvh;
+}
+
+/* A picture at rest is alive: it comes closer, very slowly. */
+html[data-motion="live"] .walk-stage[data-live] .walk-step[data-current] > img {
+  animation: walk-drift 18s ease-out forwards;
+}
+
+@keyframes walk-drift {
+  to {
+    scale: 1.12;
+  }
 }
 
 .walk-veil {
@@ -525,6 +549,21 @@ html[data-motion="live"] .walk-stage[data-live] :is(.walk-veil, .walk-words, .wa
 html[data-motion="live"] .walk-stage[data-live] [data-current] :is(.walk-veil, .walk-words, .walk-opening) {
   opacity: 1;
   transition: opacity 0.6s 0.1s;
+}
+
+/* The words come up into place, the place first, then the sentence. */
+html[data-motion="live"] .walk-stage[data-live] :is(.walk-words, .walk-opening) > * {
+  translate: 0 1rem;
+  transition: translate 0.25s;
+}
+
+html[data-motion="live"] .walk-stage[data-live] [data-current] :is(.walk-words, .walk-opening) > * {
+  translate: 0 0;
+  transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s;
+}
+
+html[data-motion="live"] .walk-stage[data-live] [data-current] :is(.walk-words, .walk-opening) > :last-child {
+  transition-delay: 0.22s;
 }
 
 /* The path of the story, at the edge of the screen: a point a screen, and a marker that goes from point to point as

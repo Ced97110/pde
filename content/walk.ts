@@ -31,7 +31,7 @@ export const walk: WalkStep[] = [
   {
     src: "/images/residence/allee-plage.jpg",
     focus: [0.5, 0.5],
-    shade: 0.42,
+    shade: 0.48,
     place: { fr: "L'allée", en: "The path" },
     sentence: { fr: "Descendre à la mer pieds nus", en: "Walk down to the sea barefoot" },
     alt: {
@@ -42,7 +42,7 @@ export const walk: WalkStep[] = [
   {
     src: "/images/sainte-anne/baignade.jpg",
     focus: [0.515, 0.5],
-    shade: 0.43,
+    shade: 0.47,
     place: { fr: "Le lagon", en: "The lagoon" },
     sentence: { fr: "Vous baigner à toute heure", en: "Swim at any hour" },
     alt: {
