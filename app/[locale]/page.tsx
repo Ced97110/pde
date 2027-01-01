@@ -45,7 +45,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <section className="hero relative flex items-end justify-center overflow-hidden">
         <div className="hero-media absolute inset-0" suppressHydrationWarning>
           <Image
-            src="/images/hero/cocotier-ciel.jpg"
+            src="/images/hero/cocotier-seul.jpg"
             alt=""
             fill
             preload

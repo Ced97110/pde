@@ -343,19 +343,38 @@ h3,
 /* Flat shade under the white title: value set by e2e/hero.spec.ts, which measures the contrast. */
 .hero-media img {
   filter: brightness(0.7);
-  /* Sky was added above the palm (public/images/hero/cocotier-ciel.jpg) so that its top stays whole. */
-  object-position: 27% 78%;
+  /* For a browser without the rule below. */
+  object-position: 51% 15%;
 }
 
-/* A wide screen is lower than the photograph: it would cut either the top of the palm or the sand it stands on.
-   From the sky above the palm to the sand, the photograph is 1.5 times wider than high. On a wider screen the
-   picture keeps that share, taller than the screen, and is pressed back into it, by a tenth at most.
-   tan(atan2()) divides one length by the other. */
-@media (min-aspect-ratio: 3 / 2) {
+/* The top of the palm stays `--gap` under the header, at every size: the palm stands under the logo, which it must not
+   touch. The picture (public/images/hero/cocotier-seul.jpg, 2000x1331) is laid out by hand: its top frond is at
+   51.3 % of its width and 11.19 % of its height (149 px), and every move turns around that point, which therefore
+   never moves.
+   - Width: the screen's, or more when the picture must also reach the bottom (1182 px from the frond to its foot)
+     or the top (149 px above the frond).
+   - A very wide screen is lower than the photograph, and would cut the rocks the palm stands on and the water in
+     front. From the frond to that water the photograph counts 900 px for 2000 of width: there the picture is pressed
+     in height, by 12 % at most.
+   tan(atan2()) divides one length by another. */
+@supports (top: calc(1px * tan(atan2(1px, 1px)))) {
+  .hero-media {
+    --gap: calc(5rem + 12px);
+    --room: calc(100svh - var(--gap));
+    --wide: max(100vw, var(--room) * 2000 / 1182, var(--gap) * 2000 / 149);
+  }
+
   .hero-media img {
-    height: calc(100vw / 1.5) !important;
-    transform-origin: 50% 0;
-    scale: 1 clamp(0.88, tan(atan2(100svh, 100vw)) * 1.5, 1);
+    inset: auto !important;
+    top: calc(var(--gap) - var(--wide) * 149 / 2000) !important;
+    /* The palm in the middle of the screen, as far as the picture can go without a gap. */
+    left: clamp(100vw - var(--wide), 50vw - var(--wide) * 0.513, 0px) !important;
+    width: var(--wide) !important;
+    height: calc(var(--wide) * 1331 / 2000) !important;
+    max-width: none;
+    object-fit: fill;
+    transform-origin: 51.3% 11.19%;
+    scale: 1 clamp(0.88, tan(atan2(var(--room) * 2000 / 900, var(--wide))), 1);
   }
 }
 
