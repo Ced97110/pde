@@ -3,7 +3,7 @@ import { worstWhiteContrast } from "./contrast";
 
 // The texts of the first and last photographs are the owner's, word for word.
 const SENTENCES = [
-  "La plage du bourg à Sainte-Anne est la plus belle plage de Guadeloupe : sable blanc fin, eau turquoise protégée par la barrière de corail, cocotiers penchés, petites criques…",
+  "La plage du bourg à Sainte-Anne est la plus belle plage de Guadeloupe : sable blanc fin, eau turquoise protégée par la barrière de corail, cocotiers penchés, petites criques… Après une journée de farniente ou d’exploration de l’île, rentrez admirer les couchers de soleil exceptionnels sur les crêtes de la Basse-Terre, Marie-Galante et l’archipel des Saintes puis laissez-vous bercer par le chant des grenouilles une fois la nuit tombée.",
   "Une eau calme, protégée par la barrière de corail",
   "Partez à la voile ou en kayak depuis la plage",
   "Les restaurants vous attendent sur le sable",
