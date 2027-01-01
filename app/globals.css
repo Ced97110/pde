@@ -505,23 +505,6 @@ html[data-motion="live"]:has(.walk-stage[data-live]) .hero:not([data-current]) .
   opacity: 0;
 }
 
-/* Under a finger the page comes to rest on the same places, with the momentum of the phone. */
-@media (hover: none) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
-  html:has(.walk) {
-    scroll-snap-type: y proximity;
-  }
-
-  .walk-step {
-    scroll-margin-top: -5rem;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-  }
-
-  .hero {
-    scroll-snap-align: start;
-  }
-}
-
 .reveal-word {
   display: inline-block;
 }

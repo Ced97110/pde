@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type CDPSession, type Page } from "@playwright/test";
 import { worstWhiteContrast } from "./contrast";
 
 const STEPS = 4;
@@ -162,4 +162,68 @@ test("shows every sentence without motion", async ({ page }) => {
   await page.goto("/fr");
   await expect(page.locator(".walk-words")).toHaveCount(STEPS);
   for (const words of await page.locator(".walk-words, .walk-opening").all()) await expect(words).toHaveCSS("opacity", "1");
+});
+
+test.describe("under a finger", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 664 } });
+
+  // A real swipe of the phone: `distance` pixels up the screen (down the page) in `time` milliseconds.
+  const sessions = new WeakMap<Page, CDPSession>();
+  async function swipe(page: Page, distance: number, time = 120) {
+    const cdp = sessions.get(page) ?? (await page.context().newCDPSession(page));
+    sessions.set(page, cdp);
+    const from = distance > 0 ? 460 : 200;
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 200, y: from }] });
+    for (let part = 1; part <= 8; part++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 200, y: from - (distance * part) / 8 }] });
+      await page.waitForTimeout(time / 8);
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  }
+
+  const topOf = (page: Page, index: number) => step(page, index).evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY));
+  const rested = async (page: Page) => {
+    await page.waitForTimeout(1_500);
+    return page.evaluate(() => Math.round(window.scrollY));
+  };
+
+  test("slides to the same place whatever the swipe: short, long, slow or thrown", async ({ page }) => {
+    await page.goto("/fr");
+    await expect(page.locator(".walk-stage")).toHaveAttribute("data-live", "");
+    const swipes: [number, number][] = [[60, 120], [500, 60], [250, 400], [30, 40]];
+    for (const [index, [distance, time]] of swipes.entries()) {
+      await swipe(page, distance, time);
+      expect(await rested(page), `swipe of ${distance}px`).toBe(await topOf(page, index));
+    }
+    // Too short to be a swipe: the page has not moved at all.
+    await swipe(page, 15);
+    expect(await rested(page)).toBe(await topOf(page, 3));
+    // And back, one screen at a time.
+    await swipe(page, -90);
+    expect(await rested(page)).toBe(await topOf(page, 2));
+  });
+
+  test("turns one page for two swipes in a row", async ({ page }) => {
+    await page.goto("/fr");
+    await expect(page.locator(".walk-stage")).toHaveAttribute("data-live", "");
+    await swipe(page, 300, 40);
+    const started = Date.now();
+    await swipe(page, 300, 40);
+    // The second swipe ended while the page was still sliding.
+    expect(Date.now() - started).toBeLessThan(600);
+    expect(await rested(page)).toBe(await topOf(page, 0));
+  });
+
+  test("leaves the scroll of the phone alone after the story, and settles on a screen on the way back", async ({ page }) => {
+    await page.goto("/fr");
+    await expect(page.locator(".walk-stage")).toHaveAttribute("data-live", "");
+    const end = await page.locator(".walk").evaluate((el) => Math.round(el.getBoundingClientRect().bottom + window.scrollY));
+    await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), end);
+    await swipe(page, 300, 300);
+    const free = await rested(page);
+    expect(free).toBeGreaterThan(end + 100);
+    await swipe(page, -(free - end + 150), 300);
+    const stops = [end, await topOf(page, STEPS)];
+    expect(stops).toContain(await rested(page));
+  });
 });

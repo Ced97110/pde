@@ -22,12 +22,109 @@ function storyStops(): number[] {
   return [0, ...steps, place(walk.getBoundingClientRect().bottom)];
 }
 
-// Lenis smooths the wheel on the home page; fingers keep the scroll of the phone. In the story, one notch slides the
+// Under a finger: the shortest swipe that turns a page, in pixels, and the time the page takes to get there.
+const SWIPE = 24;
+const SWIPE_SECONDS = 1;
+// The page has come to rest once no scroll event has come for this long, in milliseconds.
+const REST = 140;
+
+// In the story a swipe does what a notch of the wheel does: the page slides to the next whole screen, wherever the
+// finger started and however hard it threw. The scroll of the phone is held back there, since its momentum stops
+// anywhere. Past the story it is left alone; a page that comes to rest between two screens slides to the nearest.
+function turnPagesByFinger(): () => void {
+  let frame = 0;
+  let rest = 0;
+  let isGliding = false;
+  // True while the page moves under a finger or on its momentum: a link, a key or a script never sets it.
+  let isByFinger = false;
+  let touch: { x: number; y: number; isHeld: boolean | null; isSpent: boolean } | null = null;
+
+  const glideTo = (target: number) => {
+    const from = window.scrollY;
+    const start = performance.now();
+    isGliding = true;
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - start) / (SWIPE_SECONDS * 1000));
+      window.scrollTo({ top: from + (target - from) * glide(progress), behavior: "instant" });
+      if (progress < 1) frame = requestAnimationFrame(step);
+      else isGliding = false;
+    };
+    frame = requestAnimationFrame(step);
+  };
+
+  const onStart = (event: TouchEvent) => {
+    const finger = event.touches[0];
+    const isOwn = event.composedPath().some((node) => node instanceof Element && node.matches(OWN_SCROLL));
+    touch = event.touches.length > 1 || isOwn ? null : { x: finger.clientX, y: finger.clientY, isHeld: null, isSpent: false };
+  };
+
+  const onMove = (event: TouchEvent) => {
+    if (isGliding) {
+      if (event.cancelable) event.preventDefault();
+      return;
+    }
+    if (!touch || event.touches.length > 1) return;
+    const moveX = touch.x - event.touches[0].clientX;
+    const moveY = touch.y - event.touches[0].clientY;
+    // Decided once, at the first movement: afterwards the phone no longer lets its scroll be held back.
+    if (touch.isHeld === null) {
+      const isUpright = Math.abs(moveY) > Math.abs(moveX);
+      touch.isHeld = isUpright && event.cancelable && nextStop(window.scrollY, moveY > 0, storyStops()) !== null;
+    }
+    if (!touch.isHeld) {
+      isByFinger = true;
+      return;
+    }
+    if (event.cancelable) event.preventDefault();
+    if (touch.isSpent || Math.abs(moveY) < SWIPE) return;
+    const target = nextStop(window.scrollY, moveY > 0, storyStops());
+    touch.isSpent = true;
+    if (target !== null) glideTo(target);
+  };
+
+  const onEnd = (event: TouchEvent) => {
+    if (event.touches.length === 0) touch = null;
+  };
+
+  // The scroll of the phone came back up into the story and stopped between two screens.
+  const settle = () => {
+    if (isGliding || touch || !isByFinger) return;
+    isByFinger = false;
+    const stops = storyStops();
+    const last = stops.at(-1);
+    if (last === undefined || window.scrollY >= last) return;
+    const nearest = stops.reduce((best, stop) => (Math.abs(stop - window.scrollY) < Math.abs(best - window.scrollY) ? stop : best));
+    if (Math.abs(nearest - window.scrollY) > 2) glideTo(nearest);
+  };
+
+  const onScroll = () => {
+    window.clearTimeout(rest);
+    rest = window.setTimeout(settle, REST);
+  };
+
+  document.addEventListener("touchstart", onStart, { passive: true });
+  document.addEventListener("touchmove", onMove, { passive: false });
+  document.addEventListener("touchend", onEnd, { passive: true });
+  document.addEventListener("touchcancel", onEnd, { passive: true });
+  window.addEventListener("scroll", onScroll, { passive: true });
+  return () => {
+    cancelAnimationFrame(frame);
+    window.clearTimeout(rest);
+    document.removeEventListener("touchstart", onStart);
+    document.removeEventListener("touchmove", onMove);
+    document.removeEventListener("touchend", onEnd);
+    document.removeEventListener("touchcancel", onEnd);
+    window.removeEventListener("scroll", onScroll);
+  };
+}
+
+// Lenis smooths the wheel on the home page; fingers keep the scroll of the phone outside the story. In the story, one notch slides the
 // page to the next whole screen. Lists, cards and the menu that scroll by themselves are left alone. Nothing under
 // reduced motion.
 export function SmoothScroll() {
   useEffect(() => {
     const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", turnPagesByFinger);
     media.add("(prefers-reduced-motion: no-preference) and (hover: hover)", () => {
       let stop = () => {};
       let isOver = false;
