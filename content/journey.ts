@@ -108,8 +108,8 @@ export const journey: JourneyStep[] = [
   },
   {
     src: "/images/gallery/2026-10-31-12.jpg",
-    width: 1200,
-    height: 800,
+    width: 2000,
+    height: 1333,
     focus: [0.48, 1],
     goal: [0.5, 0.56],
     walls: 1,
