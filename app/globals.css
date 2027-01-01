@@ -324,8 +324,11 @@ h3,
 
 /* Fills the screen, under the clear header. The text sits low, in ink on the plain water:
    no veil, so the sea keeps its colour. */
+/* A screen of the story is as tall as the display at its largest (lvh): on a phone whose bars have gone, nothing of the
+   next screen shows. What it holds is placed in the part that always shows (svh). */
 .hero {
   min-height: 100svh;
+  min-height: 100lvh;
   /* Starts under the header. */
   margin-top: -5rem;
   background: var(--highlight);
@@ -367,6 +370,7 @@ h3,
   .hero-media {
     --gap: calc(5rem + 12px);
     --room: calc(100svh - var(--gap));
+    --room: calc(100lvh - var(--gap));
     --wide: max(100vw, var(--room) * 2000 / 1182, var(--gap) * 2000 / 149);
   }
 
@@ -445,6 +449,7 @@ html[data-hero-intro="pending"] .hero-book {
   /* Dark until the photograph is there: the words are white. */
   background: var(--persienne);
   height: 100svh;
+  height: 100lvh;
   overflow: hidden;
 }
 
@@ -452,8 +457,10 @@ html[data-hero-intro="pending"] .hero-book {
   display: grid;
   height: auto;
   min-height: 100svh;
+  min-height: 100lvh;
   place-items: center;
   padding: 5rem var(--page-margin) 2rem;
+  padding-bottom: calc(2rem + 100lvh - 100svh);
   color: #ffffff;
   text-align: center;
 }
@@ -471,6 +478,7 @@ html[data-hero-intro="pending"] .hero-book {
   position: absolute;
   /* Above the booking button, which stays on the screen. */
   inset: auto 0 calc(var(--cta-foot) + 4.5rem);
+  bottom: calc(100lvh - 100svh + var(--cta-foot) + 4.5rem);
   display: grid;
   justify-items: center;
   gap: 0.75rem;
@@ -498,6 +506,68 @@ html[data-motion="live"] .walk-stage[data-live] :is(.walk-veil, .walk-words, .wa
 html[data-motion="live"] .walk-stage[data-live] [data-current] :is(.walk-veil, .walk-words, .walk-opening) {
   opacity: 1;
   transition: opacity 0.6s 0.35s;
+}
+
+/* The path of the story, at the edge of the screen: a point a screen, and a marker that goes from point to point as
+   the step number grows (--story-step, components/Walk.tsx). */
+.walk-path {
+  --pace: 1.125rem;
+  position: fixed;
+  z-index: 40;
+  top: 50svh;
+  right: calc(var(--page-margin) / 2);
+  display: grid;
+  gap: calc(var(--pace) - 5px);
+  justify-items: center;
+  translate: 50% -50%;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 300ms ease-out, visibility 300ms;
+}
+
+html[data-story-step]:not([data-story-step="end"]) .walk-path {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* The line the points stand on. */
+.walk-path::before {
+  content: "";
+  position: absolute;
+  inset: 2px auto 2px 50%;
+  width: 1px;
+  background: rgb(255 255 255 / 0.5);
+  translate: -50% 0;
+}
+
+.walk-path span {
+  position: relative;
+  width: 5px;
+  height: 5px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgb(4 28 51 / 0.35);
+  rotate: 45deg;
+}
+
+.walk-marker {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  border: 1px solid #ffffff;
+  box-shadow: 0 0 0 1px rgb(4 28 51 / 0.35);
+  translate: -50% calc(var(--story-step, 0) * var(--pace));
+  rotate: 45deg;
+  transition: translate 600ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .walk-path,
+  .walk-marker {
+    transition: none;
+  }
 }
 
 /* The hero is the first screen of the story: its words leave with it, before they reach the logo. */
@@ -1932,8 +2002,8 @@ body:has(.mobile-booking-bar) footer {
   transition: opacity 300ms ease-out, visibility 300ms;
 }
 
-/* The story is over (components/HeroBooking.tsx). */
-.hero-booking[data-away] {
+/* The story is over (the step number of components/Walk.tsx). */
+html[data-story-step="end"] .hero-booking:not([data-open]) {
   opacity: 0;
   visibility: hidden;
 }

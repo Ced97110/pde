@@ -31,21 +31,6 @@ export function HeroBooking({ locale, label, text }: HeroBookingProps) {
   const buttonRef = useRef<HTMLAnchorElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const isClosing = useRef(false);
-  const [isStoryOver, setIsStoryOver] = useState(false);
-
-  // The button goes along with the story: it leaves as soon as the last picture does.
-  useEffect(() => {
-    const story = document.querySelector(".walk");
-    if (!story) return;
-    // Only the lowest third of the screen counts. Before the story, it is still below that.
-    const observer = new IntersectionObserver(
-      ([entry]) => setIsStoryOver(!entry.isIntersecting && entry.boundingClientRect.top < 0),
-      { rootMargin: "-67% 0px 0px 0px" },
-    );
-    observer.observe(story);
-    return () => observer.disconnect();
-  }, []);
-
   const grow = (direction: "normal" | "reverse") => {
     const panel = panelRef.current;
     const button = buttonRef.current;
@@ -93,7 +78,7 @@ export function HeroBooking({ locale, label, text }: HeroBookingProps) {
   }, [isOpen]);
 
   return (
-    <div className="hero-booking" data-open={isOpen || undefined} data-away={(isStoryOver && !isOpen) || undefined}>
+    <div className="hero-booking" data-open={isOpen || undefined}>
       {/* A link, so that it still leads to the page before its script has loaded. */}
       <a
         ref={buttonRef}

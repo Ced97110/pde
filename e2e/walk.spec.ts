@@ -94,6 +94,30 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await expect(button).toBeVisible();
   });
 
+  test(`moves the marker of the path from point to point, one step a screen, at ${width}px`, async ({ page }) => {
+    await open(page, width, height);
+    const path = page.locator(".walk-path");
+    const middle = (locator: import("@playwright/test").Locator) =>
+      locator.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return [Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2)];
+      });
+    await expect(path.locator("span")).toHaveCount(STEPS + 2);
+    for (let index = 0; index <= STEPS + 1; index++) {
+      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), index * height);
+      await expect(page.locator("html")).toHaveAttribute("data-story-step", String(index));
+      await expect(path).toBeVisible();
+      await expect.poll(() => middle(path.locator(".walk-marker"))).toEqual(await middle(path.locator("span").nth(index)));
+      // The screen of that step, and no other, is the current one.
+      await expect(page.locator(".hero[data-current], .walk-step[data-current]")).toHaveCount(1);
+      await expect(index === 0 ? page.locator(".hero") : step(page, index - 1)).toHaveAttribute("data-current", "");
+    }
+    // The story over, the path goes with it.
+    await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), (STEPS + 3) * height);
+    await expect(page.locator("html")).toHaveAttribute("data-story-step", "end");
+    await expect(path).toBeHidden();
+  });
+
   test(`keeps the sentences clear of the button, which opens the calendar in the middle of the story, at ${width}px`, async ({ page }) => {
     await open(page, width, height);
     const button = page.locator(".hero-book");

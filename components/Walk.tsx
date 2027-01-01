@@ -5,6 +5,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import type { Locale } from "@/content/business";
 import { walk, walkOpening, type WalkPhoto } from "@/content/walk";
 import { typographic } from "@/lib/typography";
+import { stepAt } from "@/lib/walk/step";
 
 interface WalkProps {
   locale: Locale;
@@ -13,27 +14,47 @@ interface WalkProps {
 }
 
 // The story of the residence, one screen after another in the flow of the page. components/SmoothScroll.tsx slides
-// from one to the next; here each photograph shows in full light, then gets its words once it fills the screen.
+// from one to the next; here the screens gone by are counted into a step number, and the rest follows: the photograph
+// of that step gets its words, and the marker of the path moves on to its point.
 export function Walk({ locale, children }: WalkProps) {
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach(({ target, isIntersecting }) => target.toggleAttribute("data-current", isIntersecting)),
-      { threshold: 0.7 },
-    );
-    root.querySelectorAll(".walk-step").forEach((step) => observer.observe(step));
-    // The hero is the first screen of the story. Marked at once at the top of the page, so its title never blinks.
-    const hero = document.querySelector(".hero");
-    hero?.toggleAttribute("data-current", window.scrollY < window.innerHeight * 0.3);
-    if (hero) observer.observe(hero);
+    const page = document.documentElement;
+    // The hero is the first screen of the story.
+    const screens = [document.querySelector(".hero"), ...root.querySelectorAll(".walk-step")];
+    let frame = 0;
+    let shown = -1;
+
+    // The one number everything follows: the current screen, the place of the marker, the booking button.
+    const follow = () => {
+      frame = 0;
+      const screen = root.querySelector<HTMLElement>(".walk-step:not(.walk-message)")?.offsetHeight ?? window.innerHeight;
+      const step = stepAt(window.scrollY, screen, screens.length);
+      if (step === shown) return;
+      shown = step;
+      page.dataset.storyStep = step < screens.length ? String(step) : "end";
+      page.style.setProperty("--story-step", String(Math.min(step, screens.length - 1)));
+      screens.forEach((each, index) => each?.toggleAttribute("data-current", index === step));
+    };
+    const onMove = () => {
+      frame ||= requestAnimationFrame(follow);
+    };
+
+    follow();
     // Until then the words simply show: nothing is lost without JavaScript.
     root.dataset.live = "";
+    window.addEventListener("scroll", onMove, { passive: true });
+    window.addEventListener("resize", onMove);
     return () => {
-      observer.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onMove);
+      window.removeEventListener("resize", onMove);
       delete root.dataset.live;
+      delete page.dataset.storyStep;
+      page.style.removeProperty("--story-step");
     };
   }, []);
 
@@ -52,6 +73,15 @@ export function Walk({ locale, children }: WalkProps) {
           </div>
         </div>
       ))}
+      {/* The path: one point a screen, the hero included, and the marker that goes from point to point. */}
+      <div className="walk-path" aria-hidden="true">
+        <span />
+        {walk.map((step) => (
+          <span key={step.src} />
+        ))}
+        <span />
+        <i className="walk-marker" />
+      </div>
     </div>
   );
 }
