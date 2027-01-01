@@ -264,6 +264,14 @@ h3,
   background: var(--ground);
 }
 
+/* Without JavaScript nothing can tell that the page has scrolled: the bar stays white over the text. */
+@media (scripting: none) {
+  .site-header-bar {
+    border-bottom-color: var(--line);
+    background: var(--ground);
+  }
+}
+
 .header-logo {
   width: auto;
   height: calc(var(--bar) - 1rem);
