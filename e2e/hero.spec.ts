@@ -236,3 +236,49 @@ test("shows a clear header while the hero is on screen, then a white and lower o
   // The photograph starts at the very top of the screen, behind the clear header.
   expect((await page.locator(".hero img").boundingBox())!.y).toBe(0);
 });
+
+const heroPhoto = (page: import("@playwright/test").Page) => page.locator(".hero-media img");
+const opacityOf = (page: import("@playwright/test").Page) => heroPhoto(page).evaluate((el) => Number(getComputedStyle(el).opacity));
+
+for (const [width, height] of [[1440, 900], [390, 844]]) {
+  test(`brings the hero photo in gradually, never at once, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    // The photograph is held back: nothing of it may show before it arrives.
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/_next\/image.*cocotier/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto("/fr", { waitUntil: "commit" });
+    await expect(heroPhoto(page)).toBeAttached();
+    expect(await opacityOf(page)).toBe(0);
+    release();
+    // Seen part of the way, then whole.
+    await expect.poll(() => opacityOf(page), { intervals: [30], timeout: 4_000 }).toBeGreaterThan(0);
+    expect(await opacityOf(page)).toBeLessThan(1);
+    await expect.poll(() => opacityOf(page), { timeout: 3_000 }).toBe(1);
+  });
+}
+
+test("shows the hero photo at once under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/fr");
+  expect(await opacityOf(page)).toBe(1);
+});
+
+test("brings the hero photo in when the visitor comes from another page", async ({ page }) => {
+  await page.goto("/fr/tarifs");
+  await page.getByRole("link", { name: "Les Eaux Bleues" }).first().click();
+  await expect(page).toHaveURL(/\/fr$/);
+  await expect.poll(() => opacityOf(page), { timeout: 4_000 }).toBe(1);
+  await expect(page.locator(".hero-media")).toHaveAttribute("data-shown", "");
+});
+
+test("still shows the hero photo when its script fails", async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLImageElement.prototype.decode = () => new Promise(() => {});
+  });
+  await page.goto("/fr");
+  await expect.poll(() => opacityOf(page), { timeout: 6_000 }).toBe(1);
+});

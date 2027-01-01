@@ -17,7 +17,7 @@ import { ScrollReveal } from "@/components/ScrollReveal";
 import { ScrollWords } from "@/components/ScrollWords";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { UnitCard } from "@/components/UnitCard";
-import { HERO_INTRO_BOOTSTRAP } from "@/lib/hero-intro";
+import { HERO_INTRO_BOOTSTRAP, HERO_PHOTO_FADE } from "@/lib/hero-intro";
 import { typographic } from "@/lib/typography";
 
 // Focus keeps the subject inside the crops, down to a phone screen. hoverIndex points into unit.photos,
@@ -43,7 +43,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <SmoothScroll />
 
       <section className="hero relative flex items-end justify-center overflow-hidden">
-        <div className="hero-media absolute inset-0">
+        <div className="hero-media absolute inset-0" suppressHydrationWarning>
           <Image
             src="/images/hero/cocotier.jpg"
             alt=""
@@ -53,6 +53,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             sizes="max(100vw, 150vh)"
             className="object-cover object-[27%_100%]"
           />
+          <script dangerouslySetInnerHTML={{ __html: HERO_PHOTO_FADE }} />
         </div>
 
         <div className="hero-copy flex w-full flex-col items-center gap-6 px-[var(--page-margin)] pb-12 sm:pb-16">

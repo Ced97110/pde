@@ -357,6 +357,27 @@ html[data-journey="live"] .journey-photo img,
   background: var(--night);
 }
 
+/* The photograph comes out of the night ground once it is there whole, and settles: never a sudden picture.
+   `data-journey` is only set where motion is allowed; `data-shown` comes from lib/hero-intro.ts. The delayed
+   animation covers a script that failed. */
+html[data-journey="live"] .hero-media img {
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 1.4s ease-out, transform 2.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: hero-photo-failsafe 0s 4s forwards;
+}
+
+html[data-journey="live"] .hero-media[data-shown] img {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes hero-photo-failsafe {
+  to {
+    opacity: 1;
+  }
+}
+
 /* The inline bootstrap hides these before paint; the delayed reveal covers a failed intro. */
 html[data-hero-intro="pending"] .hero-book {
   visibility: hidden;
@@ -365,8 +386,7 @@ html[data-hero-intro="pending"] .hero-book {
 
 /* On a phone the title and the photograph show from the first paint, before any script (components/HeroIntro.tsx). */
 @media (min-width: 768px) {
-  html[data-hero-intro="pending"] .hero-title,
-  html[data-hero-intro="pending"] .hero-media {
+  html[data-hero-intro="pending"] .hero-title {
     visibility: hidden;
     animation: hero-failsafe 0s 3s forwards;
   }

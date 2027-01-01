@@ -9,3 +9,18 @@ export const HERO_INTRO_BOOTSTRAP = `try {
     }
   }
 } catch {}`;
+
+// Runs inline right after the hero photograph, and again from components/HeroIntro.tsx for a visit that comes from
+// another page: the photograph fades in once it is there whole, instead of popping in (app/globals.css).
+export const HERO_PHOTO_FADE = `(() => {
+  const media = document.querySelector(".hero-media");
+  const image = media && media.querySelector("img");
+  if (!image || "shown" in media.dataset) return;
+  const show = () => { media.dataset.shown = ""; };
+  const decode = () => image.decode().then(show, show);
+  if (image.complete && image.currentSrc) decode();
+  else {
+    image.addEventListener("load", decode, { once: true });
+    image.addEventListener("error", show, { once: true });
+  }
+})()`;
