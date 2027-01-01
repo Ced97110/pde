@@ -43,7 +43,6 @@ export const distances: Distance[] = [
   },
   {
     places: ["aeroport"],
-    // Not the owner's figure: 27 minutes without traffic on the road model, rounded. To be confirmed.
     minutes: 30,
     mode: "drive",
     place: { fr: "L'aéroport", en: "The airport" },

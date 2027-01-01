@@ -351,7 +351,7 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Owner's request: place the airport on the map for tourists, with its name, its picture and its route.
 - Name: "Aéroport Guadeloupe Maryse Condé", read in Overture Maps 2026-12-16.0 (places, confidence 0.97); "Pôle Caraïbes" is still attached to the same spot there. Point kept in front of the terminal, north of the runway (16.2701, -61.5268), checked on the IGN aerial view.
 - Route: _ref/carte/scripts/route.py on the Overture road network, as for the other places (the same run gives back Gosier 14.6 km and Pointe des Châteaux 25.6 km exactly). 26.0 km, 27 min without traffic: Route de Durivage, Boulevard de la Criée, Rocade de Pointe-à-Pitre, N 1, Route de l'Alliance.
-- NOT the owner's figure: "30 min en voiture" in content/distances.ts is the model rounded. To be confirmed by the owner.
+- "30 min en voiture": the model rounded (27 min without traffic), confirmed by the owner on 2027-01-01.
 - Picture: IGN aerial view (public/map/photos/aeroport-vue-aerienne.jpg), and the fine patch of the dive (public/map/detail-aeroport.jpg). The Sentinel water mask is not in the repository, so the patch was cut with coast.png as the mask. No picture from the ground: Wikimedia is closed to cloud sessions; to ask the owner.
 - How it was made without rewriting the map pictures: the entry was added to _ref/carte/lieux.json, and only the end of site.py (from `def km`) was run to write content/map.ts. Running the whole of site.py overwrites relief.bin and the satellite pictures with older ones.
 - Problem: with ten places the strip ran 45 px past the screen at 1440 px. Fix: a smaller gap from 1400 px.
