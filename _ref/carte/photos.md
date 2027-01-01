@@ -12,3 +12,5 @@ Sent by the owner in the conversation on 2027-01-01, 2000 px wide, no author or 
 The beach uses the owner's own photographs (images/hero/plage.jpg, gallery 2026-10-31-9 and 2026-12-29-1). The Commons picture of the beach (960 px) and the aerial crop of the Écrevisses were removed on 2027-01-01.
 
 Aerial crop of the IGN photograph, about 1.1 km wide: soufriere (second picture).
+
+Aerial view of the IGN (BD ORTHO, zoom 17, 3.6 km by 2.4 km, fetched 2027-01-01): aeroport-vue-aerienne.jpg. Credited with the other aerial photographs under the map. A picture from the ground would suit a card better: to ask the owner.

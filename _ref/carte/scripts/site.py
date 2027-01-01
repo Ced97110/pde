@@ -15,7 +15,7 @@ def dense(pts,step=0.2):
   return out
 water=None
 if len(sys.argv)>1: water=np.load(sys.argv[1])  # 4096x4096, share of clear passes seen as water (0-255)
-keep=['plage','bourg','gosier','pointe_chateaux','grande_vigie','malendure','ecrevisses','soufriere','bains_jaunes']
+keep=['plage','bourg','gosier','aeroport','pointe_chateaux','grande_vigie','malendure','ecrevisses','soufriere','bains_jaunes']
 places=[]
 for l in d['lieux']:
   if l['id'] not in keep: continue

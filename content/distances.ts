@@ -42,6 +42,17 @@ export const distances: Distance[] = [
     },
   },
   {
+    places: ["aeroport"],
+    // Not the owner's figure: 27 minutes without traffic on the road model, rounded. To be confirmed.
+    minutes: 30,
+    mode: "drive",
+    place: { fr: "L'aéroport", en: "The airport" },
+    text: {
+      fr: "Aéroport Guadeloupe Maryse Condé : votre arrivée et votre départ.",
+      en: "Guadeloupe Maryse Condé Airport: where you land and take off.",
+    },
+  },
+  {
     places: ["pointe_chateaux"],
     minutes: 40,
     mode: "drive",

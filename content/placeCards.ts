@@ -57,6 +57,15 @@ export const placeCards: Record<string, PlaceCard> = {
       },
     ],
   },
+  aeroport: {
+    summary: {
+      fr: "L’aéroport de la Guadeloupe (code PTP), encore souvent appelé Pôle Caraïbes. Depuis la résidence : la route de Durivage, le boulevard de la Criée jusqu’au Gosier, la rocade de Pointe-à-Pitre, puis la N1 et la route de l’Alliance jusqu’à l’aérogare.",
+      en: "Guadeloupe’s airport (code PTP), still often called Pôle Caraïbes. From the residence: Route de Durivage, Boulevard de la Criée as far as Le Gosier, the Pointe-à-Pitre ring road, then the N1 and Route de l’Alliance to the terminal.",
+    },
+    photos: [
+      { src: "/map/photos/aeroport-vue-aerienne.jpg", focus: "61% 40%", alt: { fr: "L’aérogare et la piste de l’aéroport vues du ciel", en: "The terminal and the runway of the airport seen from the sky" } },
+    ],
+  },
   pointe_chateaux: {
     summary: {
       fr: "L’extrémité est de la Grande-Terre : des rochers battus par l’Atlantique, une croix au sommet du morne et, par temps clair, La Désirade en face. On y passe par la marina de Saint-François.",
