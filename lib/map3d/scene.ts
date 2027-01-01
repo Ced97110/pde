@@ -35,7 +35,7 @@ const FINE_GRID = 1024;
 // The colour of the open sea in the aerial pictures, and of the far haze.
 const PICTURE_SEA = "#0e344a";
 const HAZE = "#b58a86";
-// The bottom of the map is covered by the strip of places and a small card.
+// The bottom of the map is covered by the strip of places.
 const COVERED = 130;
 // The strip of places stands on the bare page: above it the map comes up out of the page over this distance, in pixels.
 const STRIP = 76;
@@ -66,8 +66,8 @@ export interface MapScene {
   select(id: string | null, isInstant: boolean): void;
   // Brings out the distance arc of a place while the whole island is in view.
   point(id: string | null): void;
-  // The height, in pixels, that the card hides at the top of the canvas (phones).
-  cover(top: number): void;
+  // Whether the pictures of the place hide the map: nothing moves behind them.
+  cover(isCovered: boolean): void;
   // For pictures and checks only: every dive stops at this share of the fall until null lets it go on.
   hold(progress: number | null): void;
   state(): "moving" | "held" | "resting";
@@ -583,7 +583,6 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   let flight: { from: Pose; fromOptics: Optics; start: number; isGlide?: boolean } | null = null;
   let arrival = -Infinity;
   let late = 0;
-  let cardTop = 0;
   let held: number | null = null;
   let isHeld = false;
   // Under reduced motion the view is simply where it should be.
@@ -594,6 +593,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   let isDisposed = false;
   let isLive = false;
   let isOnScreen = true;
+  let isCovered = false;
   let isSettled = false;
   let lens: ReturnType<typeof createOptics> | null = null;
 
@@ -603,7 +603,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
     const isDoorstep = Math.hypot(x - home.x, z - home.z) < 0.3;
     const side = isDoorstep ? 0 : THREE.MathUtils.clamp(Math.atan2(home.x - x, home.z - z), -WIDEST_TURN, WIDEST_TURN);
     // Never much closer: around a place, one pixel of the picture covers 3.5 m of land. Upright screens step further back.
-    return { x, y, z, distance: camera.aspect < 1 ? 8 : 6, pitch: ARRIVAL_PITCH, azimuth: side, fov: ARRIVAL_FOV, top: cardTop };
+    return { x, y, z, distance: camera.aspect < 1 ? 8 : 6, pitch: ARRIVAL_PITCH, azimuth: side, fov: ARRIVAL_FOV, top: 0 };
   };
   // Where the camera rests now, turned by hand or not.
   const restPose = (): Pose => {
@@ -633,7 +633,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
     camera.translateY(jolt.y * pose.distance);
     camera.rotateZ(jolt.roll);
     camera.fov = pose.fov;
-    // The picture is centred in the part that the strip of places and the card leave free.
+    // The picture is centred in the part that the strip of places leaves free.
     camera.setViewOffset(width, height, 0, (Math.min(COVERED, height * 0.2) - pose.top) / 2 - above, width, height + above);
     camera.updateMatrixWorld();
   };
@@ -787,11 +787,14 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   observer.observe(canvas);
   // The traffic moves only while the map is on screen, and not at all for people who asked for less motion.
   const stillness = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const watcher = new IntersectionObserver(([entry]) => {
-    isOnScreen = entry.isIntersecting;
-    isLive = isOnScreen && !stillness.matches;
+  const wake = () => {
+    isLive = isOnScreen && !isCovered && !stillness.matches;
     previous = performance.now();
     request();
+  };
+  const watcher = new IntersectionObserver(([entry]) => {
+    isOnScreen = entry.isIntersecting;
+    wake();
   });
   watcher.observe(canvas);
 
@@ -881,9 +884,9 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
       }
       request();
     },
-    cover(top) {
-      cardTop = top;
-      request();
+    cover(covered) {
+      isCovered = covered;
+      wake();
     },
     hold(progress) {
       held = progress;

@@ -15,6 +15,14 @@ test("plays the title intro once per session and ends within 3 seconds", async (
   await expect(page.locator(".hero-title")).toBeVisible();
 });
 
+test("shows the title on a phone before any script has loaded", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/_next/static/chunks/*.js*", (route) => route.abort());
+  await page.goto("/fr");
+  await expect(page.locator("html")).toHaveAttribute("data-hero-intro", "pending");
+  await expect(page.locator(".hero-title")).toBeVisible({ timeout: 1_000 });
+});
+
 test("shows the final hero at once under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/fr");

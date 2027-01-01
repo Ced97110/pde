@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Dictionary, Locale } from "@/content/dictionaries";
 import { distances } from "@/content/distances";
 import { HOME, mapPlaces } from "@/content/map";
+import { MapLoader } from "@/components/MapLoader";
+import { PlacePhotos } from "@/components/PlacePhotos";
 import { placeCards } from "@/content/placeCards";
 import type { MapScene } from "@/lib/map3d/scene";
 import { typographic } from "@/lib/typography";
@@ -21,13 +23,13 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
   const [selected, setSelected] = useState<string | null>(null);
   const [pointed, setPointed] = useState<string | null>(null);
   const [isReady, setIsReady] = useState(false);
-  // The place the camera has reached. The card is in the page from the click, but shows when the dive ends.
+  const [isFailed, setIsFailed] = useState(false);
+  // The place the camera has reached. Its pictures and words are in the page from the click, but show when the dive ends.
   const [reached, setReached] = useState<string | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<MapScene | null>(null);
   const view = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  const card = useRef<HTMLDivElement>(null);
   // The place chosen before the scene was ready.
   const chosen = useRef<string | null>(null);
 
@@ -61,11 +63,12 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
           scene.current = created;
           // A handle for taking pictures of a dive stopped half-way: islandMap.hold(0.5). Never on the real site.
           if (process.env.NODE_ENV !== "production") Object.assign(window, { islandMap: created });
-          created.cover(coveredBy(card.current));
-          if (chosen.current) created.select(chosen.current, true);
+          if (!chosen.current) return;
+          created.select(chosen.current, true);
+          created.cover(true);
         })
-        // Without WebGL the still picture and the list stay, and every place remains readable.
-        .catch(() => undefined);
+        // Without WebGL a still picture takes the place of the map, and every place remains readable in the list.
+        .catch(() => !isCancelled && setIsFailed(true));
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
@@ -83,16 +86,8 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
     };
   }, []);
 
-  // On a phone the card stands across the top of the map: the scene centres the place in what is left below it.
-  useLayoutEffect(() => {
-    const element = card.current;
-    if (!element) return;
-    const measure = () => scene.current?.cover(coveredBy(element));
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    measure();
-    return () => observer.disconnect();
-  }, [selected]);
+  // The pictures hide the map once the camera has arrived.
+  useEffect(() => scene.current?.cover(Boolean(selected) && reached === selected), [selected, reached]);
 
   const point = (id: string | null) => {
     setPointed(id);
@@ -111,6 +106,12 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
     const strip = list.current;
     const button = id ? strip?.querySelector<HTMLElement>(`[data-place="${id}"]`) : null;
     if (strip && button) strip.scrollTo({ left: button.offsetLeft - (strip.clientWidth - button.offsetWidth) / 2, behavior: isInstant ? "instant" : "smooth" });
+  };
+
+  // Back to the map: the keyboard goes on from the place that was open, whose button is still there.
+  const comeBack = () => {
+    list.current?.querySelector<HTMLElement>(`[data-place="${selected}"]`)?.focus({ preventScroll: true });
+    choose(null);
   };
 
   const places = distances.flatMap(({ minutes, mode, place, text: about, places: ids }) =>
@@ -133,14 +134,12 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
     : 0;
 
   return (
-    <div className="island" data-ready={isReady || undefined} onKeyDown={(event) => event.key === "Escape" && selected && choose(null)}>
-      {/* The card of the chosen place stands clear of the road: above the map on a phone, in its upper corner on a wide screen. */}
+    <div className="island" data-ready={isReady || undefined} data-failed={isFailed || undefined} onKeyDown={(event) => event.key === "Escape" && selected && comeBack()}>
+      {/* The pictures of the chosen place take over the map, down to the foot of the screen; the strip of places stays written over them. */}
       <div className="island-stage">
         {current && (
-          <div ref={card} className="island-card" data-shown={reached === current.id || undefined} aria-live="polite">
-            {/* eslint-disable-next-line @next/next/no-img-element -- a small fixed picture, already sized for the card */}
-            <img key={current.id} className="island-photo" src={`/map/photos/${current.id}.jpg`} alt={typographic(placeCards[current.id].alt[locale])} width={960} height={640} />
-            <div className="island-words">
+          <div className="island-card" data-shown={reached === current.id || undefined} aria-live="polite">
+            <PlacePhotos key={current.id} photos={placeCards[current.id].photos} locale={locale} text={text} onBack={comeBack}>
               <h3 className="island-name title-type">{typographic(current.name)}</h3>
               {/* The owner's own words first, then what a visitor may want to know. */}
               <p className="island-lead">{typographic(current.about)}</p>
@@ -151,16 +150,17 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
                   {typographic(placeCards[current.id].page![locale] ? text.page : text.pageInEnglish)}
                 </a>
               )}
-              <button type="button" className="island-back" onClick={() => choose(null)}>
-                {typographic(text.back)}
-              </button>
-            </div>
+            </PlacePhotos>
           </div>
         )}
       <div ref={view} className="island-view">
-        {/* eslint-disable-next-line @next/next/no-img-element -- a plain still with soft, see-through edges, shown until WebGL draws and when it cannot */}
-        <img className="island-still" src="/map/overview.webp" alt={typographic(text.stillAlt)} width={1680} height={984} loading="lazy" />
-        <canvas ref={canvas} className="island-canvas" aria-hidden="true" />
+        <MapLoader label={typographic(text.loading)} />
+        {/* The stills never show before the 3D map: they only stand in for it where it cannot be drawn. */}
+        {isFailed && <MapStill alt={typographic(text.stillAlt)} />}
+        <noscript>
+          <MapStill alt={typographic(text.stillAlt)} />
+        </noscript>
+        <canvas ref={canvas} className="island-canvas" role="img" aria-label={typographic(text.stillAlt)} />
         <div className="island-markers" aria-hidden="true">
           <span data-marker={HOME_ID} className="island-marker island-home">
             <Pin />
@@ -198,9 +198,14 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
   );
 }
 
-// The height the card takes from the map, when it spans it from side to side.
-function coveredBy(card: HTMLElement | null) {
-  return card && card.offsetWidth === card.parentElement!.clientWidth ? card.offsetHeight : 0;
+// Upright screens look down more steeply, so they have a still of their own.
+function MapStill({ alt }: { alt: string }) {
+  return (
+    <picture>
+      <source media="(orientation: portrait)" srcSet="/map/overview-portrait.webp" width={975} height={2660} />
+      <img className="island-still" src="/map/overview.webp" alt={alt} width={1680} height={984} />
+    </picture>
+  );
 }
 
 // A white pin with a little volume: lit from the upper left, darker towards its point.

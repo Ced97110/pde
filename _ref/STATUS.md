@@ -272,9 +272,40 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Problem: Lighthouse mobile at 82 before this work (LCP 4.6 s). Cause: the intro hid photograph and title until the script was ready. Fix: on phones the photograph shows from the first paint and only the title moves; AVIF, and quality 60 for the hero (171 KB in WebP, now 62 KB).
 - Gallery sharpness (2027-01-01): 24 of the 38 photographs of the house were stored at 1000 to 1600 px and heavily compressed, so they looked soft on a large screen. Fix: exported again at 2000 px from the photographer's originals (WeTransfer, 4500 to 7600 px, link open until 2027-11-02), same names and framing, camera data removed. That transfer holds no market photograph. Trap: the image optimizer kept serving the old version because the address had not changed; locally, empty .next/cache/images; online, it expires after 4 hours.
 - Softer transition (2027-01-01, owner's request). Causes of the hardness: a torn hole opened in the picture, the camera flew through the whole depth and bent trees and walls, and it braked late. Now: a veil 1.3 half-diagonals wide without noise, 40 % of the depth walked, a gentler start and stop (same limit of half a step per second), and the sentence is gone before the pictures mix. Trap: with the shorter stride the picture left behind stayed in the camera's sight, fully transparent, so three were drawn; it is dropped as soon as the veil has passed.
-- First picture (2027-01-01): the owner chose the leaning palm (hero/cocotier.jpg). Its water is too dark for the ink, so the title stands on the same white plate as the other sentences. hero/plage.jpg stays, unused.
-- The owner's 20 photographs (2027-01-01, all theirs): step 1 is now lagon.jpg, step 2 restaurants.jpg, the nine place cards of the map use them too (_ref/carte/photos.md). baignade.jpg and rivage.jpg stay in public/images/sainte-anne, unused.
+- First picture (2027-01-01): the owner chose the leaning palm (hero/cocotier.jpg). Its water is too dark for the ink, so the title stands on the same white plate as the other sentences. hero/plage.jpg now serves the map only.
+- The owner's 20 photographs (2027-01-01, all theirs): step 1 is now lagon.jpg, step 2 restaurants.jpg, and bourg-place.jpg replaces the last temporary aerial view of the map (_ref/carte/photos.md). baignade.jpg and rivage.jpg stay in public/images/sainte-anne, unused.
 - Photographs: baignade, rivage, transats, aube are the owner's own phone pictures. marche.jpg is the owner's too (confirmed 2027-01-01); the soft 800 px file was replaced by the 2000 px one they supplied. One picture of that batch ("Sainte-Anne" letters) carries a Dreamstime watermark and was not used.
 - The "sunrise" section further down repeated step 6: removed on the owner's word (2027-01-01). The menu entry "La plage" (#plage) now leads to "Au bord du lagon". Its two photographs stay in public/images/aube (paysage, portrait), unused.
 - Not checked: a real phone, a real graphics card, Safari, Firefox.
 - Flaky, seen again under load and not touched: page-layout "opens the contact page on a short title".
+
+## Pictures take over the map (2027-01-01)
+- On request: several pictures of each place, full-bleed, with its words inside the page margins. Layout chosen by the owner among three. Replaces the small card: the road is hidden while the pictures show, and comes back with "Revenir à l'île entière".
+- After the dive the first picture opens in a growing circle from the place itself (clip-path, 0.9 s; none under reduced motion). Pictures turn by swipe (native scroll snap), arrows, or the left and right keys. Only the next picture is loaded ahead. The 3D map stops drawing while it is hidden (`cover` in lib/map3d/scene.ts).
+- Lenis was not added: it smooths the scroll of the page, which this task does not touch, and a swipe is better left to the phone.
+- Problem: axe found that the picture strip could not be reached from the keyboard. Cause: a scrolling list without anything to focus. Fix: `tabIndex` when there is more than one picture.
+- Problem: a test saw only 61 % of the picture. Cause: a click on the strip never scrolls the page, and the test had not brought the map on screen. Fix: `scrollToView` in the test.
+- Lighthouse on /fr (local, simulated phone): performance 83-84 before and after this work, desktop 99; accessibility 96, best practices 100, SEO 100. Cause of the missing points on phones, older than this work: LCP 4.3 s is the hero title, kept hidden until the intro script runs (components/HeroIntro.tsx). Accessibility: manifesto words at 12 % opacity before their reveal. Not changed: both are design decisions of the owner.
+- Not checked: a real phone, Safari, Firefox; response time of the click on a real graphics card.
+
+## Hero title at once on phones (2027-01-01)
+- Decision of the owner. Under 768 px the title is there from the first paint and only the photo opens, without the 1.4 s wait; wide screens keep the letter-by-letter intro.
+- Lighthouse on /fr, simulated phone, three local runs: performance 94 to 99 (83-84 before), LCP 0.9 to 2.9 s (4.3 s before). Accessibility stays at 96 (manifesto words at 12 % before their reveal).
+- e2e/hero.spec.ts checks that the title shows on a phone even when no script loads.
+
+## Full-bleed everywhere, and the way back (2027-01-01)
+- On request: the picture now runs under the words (phones) and under the strip of places (every screen). Contrast over a pure white picture: 5.2 at least on the strip (veil at 80 %), 6.9 on the panels (88 %).
+- On request: the way back is written out, "Revenir à la carte", in the upper corner on every screen (it was a bare cross on phones, a link among the words on wide screens). Escape does the same. The keyboard focus returns to the place in the strip.
+- A tall phone shows about a third of the width of a landscape picture: `focus` in content/placeCards.ts says which third. Check it on a phone size for every new picture.
+
+## The map on an upright screen (2027-01-01)
+- Problem: on a screen held upright the map appeared flattened, cut and too low, then jumped. Cause: the still shown until WebGL draws existed only in landscape (camera at 45 degrees), while the 3D map looks down at 56 degrees on upright screens. Fix: a second still, public/map/overview-portrait.webp, chosen by `<picture>` when the screen is upright, in the same box and with the same fades as the canvas.
+- Problem: "Votre appartement" ran off the side of phones, under the pin of La Pointe des Châteaux. Cause: the name always stood to the right of its pin. Fix: below the pin on upright phones.
+- If the look or the framing of the map changes, take both stills again. The upright one: 390 x 844 at 2.5 pixels per point, `--rise` at 300px, `melt` hidden, pins hidden. `--middle` in globals.css is where the island is centred in it; check it on a phone and on a tablet (the tablet also frames the small islands).
+- Checked by pictures, still against 3D map: 360x640, 390x660, 390x844, 768x1024, 820x1180. Not checked: a real phone, Safari, Firefox.
+
+## Loader instead of the still (2027-01-01)
+- On request: no picture before the 3D map. components/MapLoader.tsx shows the logo in a turning ring, its sea moving, then the map fades in. A first version showed a beating Guadeloupe: replaced on request.
+- The two stills are not even downloaded any more, except without JavaScript or when WebGL fails, where the loader would turn for ever.
+- public/brand/logo-loader.svg is logo-eaux-bleues-light.svg without its sea. If the logo changes, change both, and the curves in MapLoader.tsx and in the mask of `.island-loader-water`.
+- Efficiency: animating shapes inside an SVG is repainted by the main thread, which is busy building the map. So each wave is a flat layer that only slides (transform). The feet keep changing colour at the waterline: a wave-shaped window slides over them and they slide back as much. Under reduced motion nothing moves.
