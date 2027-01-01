@@ -294,6 +294,11 @@ for (const [width, height] of [[2560, 1440], [1920, 1080], [1536, 864], [1440, 9
     await page.setViewportSize({ width, height });
     await page.goto("/fr");
     await expect(heroPhoto(page)).toHaveJSProperty("complete", true);
+    // Loaded is not painted: until then the screen shows the night ground, which reads as the palm.
+    await heroPhoto(page).evaluate(async (el: HTMLImageElement) => {
+      await el.decode();
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    });
     // Read on the screen itself: the first row, under the header, where something stands out of the sky.
     const shot = (await page.screenshot({ clip: { x: 0, y: 80, width, height: Math.min(height - 80, 120) } })).toString("base64");
     const top = await page.evaluate(async (data) => {
