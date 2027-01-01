@@ -15,7 +15,7 @@ export const fr = {
   },
   hero: {
     title: "Baignez-vous à toute heure sur la plus belle plage de la Guadeloupe",
-    place: "Sainte-Anne, Guadeloupe",
+    name: "Résidence Les Eaux Bleues",
     subtitle:
       "Appartements en bord de mer, sur la plage du bourg de Sainte-Anne, Guadeloupe",
   },

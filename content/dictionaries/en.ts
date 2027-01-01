@@ -17,7 +17,7 @@ export const en: Dictionary = {
   },
   hero: {
     title: "Swim at any hour on the most beautiful beach in Guadeloupe",
-    place: "Sainte-Anne, Guadeloupe",
+    name: "Résidence Les Eaux Bleues",
     subtitle:
       "Seaside holiday rentals right on the town beach of Sainte-Anne, Guadeloupe",
   },
