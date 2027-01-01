@@ -27,9 +27,21 @@ function getTransport() {
   });
 }
 
-export async function sendContactEmail(submission: ContactSubmission): Promise<void> {
-  const transport = getTransport();
+interface HostMessage {
+  replyTo: string;
+  subject: string;
+  text: string;
+}
 
+export async function sendToHost(message: HostMessage): Promise<void> {
+  await getTransport().sendMail({
+    from: process.env.SMTP_USER,
+    to: business.contact.email,
+    ...message,
+  });
+}
+
+export async function sendContactEmail(submission: ContactSubmission): Promise<void> {
   const lines = [
     submission.gite ? `Appartement : ${submission.gite}` : null,
     `Nom : ${submission.name}`,
@@ -41,9 +53,7 @@ export async function sendContactEmail(submission: ContactSubmission): Promise<v
     submission.message,
   ].filter((line): line is string => line !== null);
 
-  await transport.sendMail({
-    from: process.env.SMTP_USER,
-    to: business.contact.email,
+  await sendToHost({
     replyTo: submission.email,
     subject: `Nouvelle demande de contact — ${submission.name}`,
     text: lines.join("\n"),

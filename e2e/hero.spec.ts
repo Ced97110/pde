@@ -43,7 +43,7 @@ test("rolls the hero button label on keyboard focus", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/fr");
   await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
-  const link = page.locator(".hero a.btn");
+  const link = page.locator(".hero .hero-book");
   await expect(link).toBeVisible();
   await link.focus();
   await expect
@@ -114,8 +114,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width, height });
     await page.goto("/fr");
-    const button = page.locator(".hero").getByRole("link", { name: "Réserver" });
-    await expect(button).toHaveAttribute("href", "/fr/contact");
+    const button = page.locator(".hero").getByRole("button", { name: "Réserver" });
+    await expect(button).toHaveAttribute("href", "/fr/reservation");
     // The photograph never covers the ground of the button: its corner answers as the button.
     expect(await button.evaluate((link) => {
       const { left, top } = link.getBoundingClientRect();
@@ -129,18 +129,10 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   });
 }
 
-test("takes the hero button to the contact form", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/fr");
-  await page.locator(".hero").getByRole("link", { name: "Réserver" }).click();
-  await expect(page).toHaveURL(/\/fr\/contact$/);
-  await expect(page.getByLabel("Nom complet")).toBeVisible();
-});
-
 test("translates the hero button", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en");
-  await expect(page.locator(".hero").getByRole("link", { name: "Book" })).toHaveAttribute("href", "/en/contact");
+  await expect(page.locator(".hero").getByRole("button", { name: "Book" })).toHaveAttribute("href", "/en/reservation");
 });
 
 test("keeps Réserver out of the header bar, and offers it inside the menu", async ({ page }) => {
@@ -156,7 +148,7 @@ test("keeps Réserver out of the header bar, and offers it inside the menu", asy
 test("reveals the button with the intro, and never leaves it hidden", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/fr");
-  const button = page.locator(".hero").getByRole("link", { name: "Réserver" });
+  const button = page.locator(".hero").getByRole("button", { name: "Réserver" });
   await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
   await expect(button).toBeVisible({ timeout: 3_000 });
   await expect(button).toHaveCSS("opacity", "1", { timeout: 3_000 });
