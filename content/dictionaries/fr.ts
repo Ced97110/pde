@@ -20,6 +20,7 @@ export const fr = {
       "Appartements en bord de mer, sur la plage du bourg de Sainte-Anne, Guadeloupe",
   },
   home: {
+    journeyLabel: "Les étapes, du lagon à la maison",
     manifesto:
       "Votre appartement se situe sur la plage de Sainte-Anne, ce qui vous permet de vous baigner à toute heure.",
     beachPhotoAlt: "Chambre ouverte sur le balcon, les palmiers et la mer",

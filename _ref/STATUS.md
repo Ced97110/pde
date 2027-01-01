@@ -259,3 +259,18 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Problem: the fade over 9rem read as a band of mauve behind the title. Fix: a longer fade and more air above the title.
 - Tests rewritten because the thing they described was replaced: order of the sections and colour of the night (journey), section before the host (host), colour of the footer (footer). Pictures: _ref/carte/fondu/.
 - Not checked: a real phone, a real graphics card (the canvas is about a fifth taller, so a little more to draw), Safari, Firefox. On screens taller than wide (tablets) the switch of the ink can be seen, since the photograph does not fill them.
+
+## The walk from the lagoon to the house (2027-01-01)
+- On request: the hero no longer leaves the screen. Seven steps (0 to 6), one screen of scroll each, every one a photograph and the sentence it proves. Order: lagoon from afar (hero), swimmers, shore, beach, market, house, dawn. The visitor comes closer each time; the last step is the conclusion (40 m away, hence the swim at sunrise).
+- Files: lib/journey/steps.ts (screens scrolled to step number, landings, speed limit), lib/journey/sight.ts (sight test before drawing), lib/journey/scene.ts (three.js), components/Journey.tsx (stage, loading, fallback), components/SmoothScroll.tsx (Lenis, wheel only, home page only), content/journey.ts (photographs, sentences, framing).
+- How it moves: each photograph is projected on a passage that runs away from the camera, so it is the plain photograph at its step and gets a real parallax when the camera walks in. The next one opens where the camera is heading.
+- Rules held by tests (lib/journey/__tests__, e2e/walk.spec.ts): never more than 0.5 step a second, even on a jump to the end; the scene settles on a step when the scroll stops in between; one whole sentence at a time; at most two photographs drawn.
+- lvh and svh: the stage and the count of screens use lvh, which does not change when the bars of a phone fold; the words and the button keep to svh, so the bars never cover them.
+- Without JavaScript or under reduced motion the photographs follow one another above their sentences. Without WebGL they fade.
+- Nothing of the scene is fetched before the visitor scrolls, points or types: three.js and the photographs do not weigh on the first load.
+- Problem: a black scene, "glTexSubImage2D: offset overflows texture dimensions". Cause: three.js takes the size of an <img> on the page for the size of the picture. Fix: createImageBitmap, flipped, instead of the <img>.
+- Problem: Lighthouse mobile at 82 before this work (LCP 4.6 s). Cause: the intro hid photograph and title until the script was ready. Fix: on phones the photograph shows from the first paint and only the title moves; AVIF, and quality 60 for the hero (171 KB in WebP, now 62 KB).
+- Photographs: baignade, rivage, transats, aube are the owner's own phone pictures. marche.webp (800 x 465) came with a batch of web previews: soft on a large screen, licence unknown, to settle before going live. One picture of that batch ("Sainte-Anne" letters) carries a Dreamstime watermark and was not used.
+- Known repeat: the dawn of step 6 is close to the "sunrise" section further down, and to a gallery picture.
+- Not checked: a real phone, a real graphics card, Safari, Firefox.
+- Flaky, seen again under load and not touched: page-layout "opens the contact page on a short title".

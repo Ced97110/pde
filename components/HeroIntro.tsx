@@ -16,17 +16,20 @@ function revealChars(split: SplitText) {
   return { targets: split.chars, vars: { y: "0.5em", autoAlpha: 0, duration: 0.8, stagger: { amount: 0.5 } } };
 }
 
-// The title opens on the water as the photo opens.
+// The title opens on the water as the photo opens. On a phone the photo is there from the first paint and only the title
+// moves: waiting for the script would hide the largest picture of the page for seconds on a slow network.
+const OPENS_PHOTO = "(min-width: 768px)";
 function playIntro(onDone: () => void): SplitText | null {
   const title = document.querySelector<HTMLElement>(".hero-title");
   if (!title) return null;
   const split = revealTitle(title);
-  gsap.set(".hero-media", { clipPath: "inset(50% 50% round 32px)" });
+  const opensPhoto = window.matchMedia(OPENS_PHOTO).matches;
+  if (opensPhoto) gsap.set(".hero-media", { clipPath: "inset(50% 50% round 32px)" });
   gsap.set(BOOK_BUTTON, { autoAlpha: 0 });
   delete document.documentElement.dataset.heroIntro;
 
   const chars = revealChars(split);
-  gsap
+  const timeline = gsap
     .timeline({
       defaults: { ease: ROLL_EASE },
       onComplete: () => {
@@ -36,8 +39,8 @@ function playIntro(onDone: () => void): SplitText | null {
       },
     })
     .from(chars.targets, chars.vars, 0)
-    .to(".hero-media", { clipPath: "inset(0% 0% round 0px)", duration: 0.8 }, 1.4)
-    .to(BOOK_BUTTON, { autoAlpha: 1, duration: 0.4, ease: "none" }, 1.8);
+    .to(BOOK_BUTTON, { autoAlpha: 1, duration: 0.4, ease: "none" }, opensPhoto ? 1.8 : 1);
+  if (opensPhoto) timeline.to(".hero-media", { clipPath: "inset(0% 0% round 0px)", duration: 0.8 }, 1.4);
 
   return split;
 }

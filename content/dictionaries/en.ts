@@ -22,6 +22,7 @@ export const en: Dictionary = {
       "Seaside holiday rentals right on the town beach of Sainte-Anne, Guadeloupe",
   },
   home: {
+    journeyLabel: "The steps, from the lagoon to the house",
     manifesto: 
       "Your apartment is right on the beach in Sainte-Anne, so you can swim at any hour.",
     beachPhotoAlt: "Bedroom opening onto the balcony, the palm trees and the sea",
