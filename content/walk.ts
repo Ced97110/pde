@@ -33,10 +33,32 @@ export const walk: WalkStep[] = [
     focus: [0.5, 0.5],
     shade: 0.42,
     place: { fr: "L'allée", en: "The path" },
-    sentence: { fr: "Vous baigner à toute heure", en: "Swim at any hour" },
+    sentence: { fr: "Descendre à la mer pieds nus", en: "Walk down to the sea barefoot" },
     alt: {
       fr: "L'allée fleurie qui mène du portail à la plage, entre les palmiers",
       en: "The flowered path that leads from the gate to the beach, between the palm trees",
+    },
+  },
+  {
+    src: "/images/sainte-anne/baignade.jpg",
+    focus: [0.515, 0.5],
+    shade: 0.43,
+    place: { fr: "Le lagon", en: "The lagoon" },
+    sentence: { fr: "Vous baigner à toute heure", en: "Swim at any hour" },
+    alt: {
+      fr: "Trois paires de jambes dressées hors de l'eau, devant la plage et ses cocotiers",
+      en: "Three pairs of legs sticking out of the water, off the beach and its coconut palms",
+    },
+  },
+  {
+    src: "/images/sainte-anne/nautique.jpg",
+    focus: [0.29, 1],
+    shade: 0.54,
+    place: { fr: "La base nautique", en: "The water sports centre" },
+    sentence: { fr: "Profiter des activités de la base nautique", en: "Enjoy the activities of the water sports centre" },
+    alt: {
+      fr: "Un voilier et des kayaks colorés posés sur le sable, un trimaran au mouillage dans l'eau turquoise",
+      en: "A sailing dinghy and bright kayaks on the sand, a trimaran moored in the turquoise water",
     },
   },
 ];

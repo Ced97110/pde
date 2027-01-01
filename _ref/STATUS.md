@@ -460,3 +460,6 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Not checked: a real trackpad, Safari, a real phone.
 - Seen once: e2e/units.spec.ts "keeps the white text readable on each photo at 1440px" read 4.42 instead of 4.5 while three suites ran together; 12 passes out of 12 when run alone. Cause not found.
 - On request (2027-01-01, later): no white page any more. The opening text stands in white over the view from the balcony (`walkOpening` in content/walk.ts), and the separate balcony screen with its sentence is gone, since the same photograph cannot show twice in a row. The path finishes the sentence.
+- Principle of the story (owner, 2027-01-01): each image is a premise, a fact the eye checks, which makes the next one obvious; the conclusion is the bedroom, then the apartments. Never displayed.
+- On request (same day): the swimmers' legs (sainte-anne/baignade.jpg) carry "Vous baigner à toute heure", after the path. The path now says "Descendre à la mer pieds nus", written by the session: to approve.
+- On request (same day): then sainte-anne/nautique.jpg, "Profiter des activités de la base nautique" (owner's words). Rights and exact beach of this photograph are still to confirm with the owner.

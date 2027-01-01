@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { worstWhiteContrast } from "./contrast";
 
-const STEPS = 1;
+const STEPS = 3;
 const step = (page: Page, index: number) => page.locator(".walk-step").nth(index);
 const topOf = (page: Page, index: number) => step(page, index).evaluate((el) => Math.round(el.getBoundingClientRect().top));
 
@@ -86,6 +86,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     for (const [index, photo, words] of [
       [0, /vue-balcon/, ["h2", "p"]],
       [1, /allee-plage/, [".walk-sentence"]],
+      [2, /baignade/, [".walk-sentence"]],
+      [3, /nautique/, [".walk-sentence"]],
     ] as const) {
       const screen = step(page, index);
       await screen.evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: "instant" }));
