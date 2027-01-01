@@ -331,6 +331,27 @@ for (const [width, height] of [[320, 568], [667, 375], [844, 390]]) {
   });
 }
 
+test("loads the map only on screen, and its sharp pictures only with the first dive", async ({ page }) => {
+  const files: string[] = [];
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    if (/^\/map\/[^/]+$/.test(pathname)) files.push(pathname);
+  });
+  await page.goto("/fr");
+  const view = page.locator(".island-view");
+  // One screen before the map comes into view, nothing of it has been asked for.
+  await view.evaluate((element) => window.scrollTo({ top: element.getBoundingClientRect().top + window.scrollY - 2 * window.innerHeight, behavior: "instant" }));
+  await page.waitForTimeout(1000);
+  expect(files).toEqual([]);
+  await scrollToView(page);
+  await expect(page.locator(".island")).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
+  await page.waitForTimeout(1000);
+  expect(files).toHaveLength(5);
+  expect(files.filter((file) => /satellite-4096|detail-/.test(file))).toEqual([]);
+  await page.locator("[data-place=gosier]").click();
+  await expect.poll(() => files.filter((file) => /satellite-4096|detail-gosier/.test(file)).length).toBe(5);
+});
+
 test("names the photographer on a photograph from Wikimedia Commons", async ({ page }) => {
   await open(page, 390, 844);
   const island = page.locator(".island");

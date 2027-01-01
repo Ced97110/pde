@@ -317,3 +317,11 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - The two stills are not even downloaded any more, except without JavaScript or when WebGL fails, where the loader would turn for ever.
 - The loader now shows the 3D footer logo (lib/logo3d, with its wave running up the sand and back), on request, in place of a flat logo with sliding waves (which itself replaced a beating Guadeloupe). No flat logo shows first: the ring waits alone. The logo is destroyed once the map shows.
 - Known cost: the 3D logo is drawn by the main thread, so it can stall for a moment while the map builds its relief; the ring (a CSS transform) keeps turning. Under reduced motion the logo is still.
+
+## Lighter map (2027-01-01)
+- Request: "lazy-load the map". It already loaded nothing before coming on screen; the waste was what it loaded next: 7.2 MB on computers, 3.2 MB on phones, even for a visitor who never chose a place.
+- Now 1.9 MB and 2.2 MB. terrain-4096.jpg (2.2 MB) held back the first picture of the map on computers: terrain.jpg serves every screen. The sharp quarters (satellite-4096, 1 MB) come with the first dive; satellite-8192 (3.7 MB) is no longer used. Under reduced motion there is no dive, so neither the quarters nor the fine picture of the place load.
+- Checked before removing anything: the island at 2 pixels per point and three frozen moments of a dive (`islandMap.hold`) look the same with and without the heavy files. The pictures cover the map at the end of the dive, which is where the finest ones used to show.
+- Time until the map shows, at 10 Mbit/s with software rendering, one run each: computer 8.9 s to 6.2 s, phone 5.5 s to 4.9 s.
+- satellite-8192-*.jpg and terrain-4096.jpg stay in public/map, unused, not downloaded.
+- Trap: the canvas starts about 300 px above the section, so the map counts as on screen before .island-view does.

@@ -278,12 +278,11 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
     if (head[0] !== 0x1f || head[1] !== 0x8b) return packed;
     return new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   };
-  // A light picture of the whole archipelago first; the sharp quarters replace it once the map is shown.
-  // The slopes that carry the light: about 22 m per pixel on wide screens, 45 m on phones.
+  // Light pictures of the whole archipelago: 45 m per pixel is as sharp as the screen shows the whole island.
   const [reliefBuffer, texture, terrain, coast, shade] = await Promise.all([
     isSmall ? coarseRelief() : fineRelief().catch(coarseRelief),
     loader.loadAsync("/map/satellite-2048.jpg").then(prepare),
-    data(isSmall || !canHoldLarge ? "/map/terrain.jpg" : "/map/terrain-4096.jpg"),
+    data("/map/terrain.jpg"),
     data("/map/coast.png"),
     data("/map/shade-dusk.jpg"),
   ]);
@@ -813,11 +812,14 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
     void renderer.compileAsync(rehearsal, camera, scene);
   }
 
-  // 10 m per pixel on wide screens, 20 m on phones and on graphics cards with small textures.
-  if (canHoldLarge) {
+  // Twice as sharp for the dives: loaded with the first one, and never for a visitor who only looks at the island.
+  let isRefined = !canHoldLarge;
+  const refine = () => {
+    if (isRefined) return;
+    isRefined = true;
     for (const { material, row, column } of quarters) {
       loader
-        .loadAsync(isSmall ? `/map/satellite-4096-${row}${column}.jpg` : `/map/satellite-8192-${row}${column}.jpg`)
+        .loadAsync(`/map/satellite-4096-${row}${column}.jpg`)
         .then((sharp) => {
           if (isDisposed) return sharp.dispose();
           material.uniforms.uMap.value = prepare(sharp);
@@ -826,11 +828,15 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
         })
         .catch(() => undefined);
     }
-  }
+  };
 
   return {
     select(id, isInstant) {
-      if (id) sharpen(id);
+      // Without a dive the photographs cover the map at once: nothing finer would be seen.
+      if (id && !isInstant) {
+        sharpen(id);
+        refine();
+      }
       // Resting on a place, with the next one close by: no need to fall from the sky again.
       const next = id && routes.has(id) ? anchors.get(id) : null;
       const isGlide = Boolean(selected && !flight && next && isNeighbour(pose, next));
