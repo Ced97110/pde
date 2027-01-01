@@ -24,9 +24,9 @@ export interface JourneyStep {
   alt: LocalizedText;
 }
 
-// Each photograph proves its sentence and brings the visitor closer: the lagoon from afar, at its edge, at the table,
+// Each photograph proves its sentence and brings the visitor closer: the lagoon from afar, at its edge, out on it, at the table,
 // on the sand, in the town, at the door. The last one is the evening, back from the water.
-// Steps 0 and 6 carry the owner's own texts, word for word.
+// Steps 0 and 7 carry the owner's own texts, word for word.
 export const journey: JourneyStep[] = [
   {
     src: "/images/hero/plage.jpg",
@@ -62,6 +62,24 @@ export const journey: JourneyStep[] = [
     alt: {
       fr: "Une eau turquoise et peu profonde, des baigneurs, un vieux tronc couché sur le sable",
       en: "Shallow turquoise water, swimmers, and an old trunk lying on the sand",
+    },
+  },
+  {
+    src: "/images/sainte-anne/nautique.jpg",
+    width: 2000,
+    height: 1278,
+    focus: [0.29, 1],
+    goal: [0.56, 0.66],
+    walls: 0.5,
+    water: [0.64, 0.95],
+    place: { fr: "Les activités nautiques", en: "Water sports" },
+    sentence: {
+      fr: "Partez à la voile ou en kayak depuis la plage",
+      en: "Set off from the beach under sail or by kayak",
+    },
+    alt: {
+      fr: "Un voilier et des kayaks colorés posés sur le sable, un trimaran au mouillage dans l'eau turquoise",
+      en: "A sailing dinghy and bright kayaks on the sand, a trimaran moored in the turquoise water",
     },
   },
   {

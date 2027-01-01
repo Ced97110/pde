@@ -409,10 +409,10 @@ html:not([data-journey="live"]) .journey-anchor {
   display: none;
 }
 
-/* Live: one stage stays on screen for seven screens of scroll. It is as tall as the large screen of a phone, so nothing
+/* Live: one stage stays on screen for eight screens of scroll. It is as tall as the large screen of a phone, so nothing
    moves when its bars fold; the words keep to the small screen, so the bars never cover them. */
 html[data-journey="live"] .journey {
-  height: 700lvh;
+  height: 800lvh;
 }
 
 html[data-journey="live"] .journey-stage {
@@ -558,7 +558,7 @@ html[data-journey="live"] .journey-rail {
   pointer-events: none;
 }
 
-.journey[data-step="6"] .journey-marker svg {
+.journey[data-step="7"] .journey-marker svg {
   visibility: hidden;
 }
 

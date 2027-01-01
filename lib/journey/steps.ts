@@ -1,7 +1,7 @@
 // The walk from the lagoon to the house and back to the water. The scroll is counted in screens, turned into a step
-// number from 0 to 6, and everything on the stage (photographs, sentences, marker) reads that one number.
+// number from 0 to 7, and everything on the stage (photographs, sentences, marker) reads that one number.
 
-export const LAST_STEP = 6;
+export const LAST_STEP = 7;
 // Steps per second: no photograph is ever skipped, however fast the page is scrolled.
 export const MAX_SPEED = 0.5;
 // Share of a screen, on each side of a step, where the scene stands still and its sentence can be read.

@@ -18,7 +18,7 @@ interface JourneyProps {
   label: string;
 }
 
-// The stage stays on screen while the page scrolls seven screens. Without JavaScript or under reduced motion the
+// The stage stays on screen while the page scrolls eight screens. Without JavaScript or under reduced motion the
 // photographs simply follow one another, each above its sentence (html[data-journey] in app/globals.css).
 export function Journey({ locale, label }: JourneyProps) {
   const rootRef = useRef<HTMLElement>(null);

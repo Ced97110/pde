@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import { LAST_STEP, MAX_SPEED, sentenceOpacity, stepAt, walk, type Walk } from "../steps";
 
 describe("stepAt", () => {
-  it("goes from 0 to 6 and never backwards", () => {
+  it("goes from 0 to the last step and never backwards", () => {
     let previous = 0;
     for (let screens = -1; screens <= 8; screens += 0.01) {
       const step = stepAt(screens);
       expect(step).toBeGreaterThanOrEqual(previous);
       previous = step;
     }
-    expect([stepAt(-1), stepAt(0), stepAt(LAST_STEP), stepAt(20)]).toEqual([0, 0, 6, 6]);
+    expect([stepAt(-1), stepAt(0), stepAt(LAST_STEP), stepAt(20)]).toEqual([0, 0, LAST_STEP, LAST_STEP]);
   });
 
   it("stands still around each step", () => {

@@ -5,6 +5,7 @@ import { worstWhiteContrast } from "./contrast";
 const SENTENCES = [
   "La plage du bourg à Sainte-Anne est la plus belle plage de Guadeloupe : sable blanc fin, eau turquoise protégée par la barrière de corail, cocotiers penchés, petites criques… Après une journée de farniente ou d’exploration de l’île, rentrez admirer les couchers de soleil exceptionnels sur les crêtes de la Basse-Terre, Marie-Galante et l’archipel des Saintes puis laissez-vous bercer par le chant des grenouilles une fois la nuit tombée.",
   "Une eau calme, protégée par la barrière de corail",
+  "Partez à la voile ou en kayak depuis la plage",
   "Les restaurants vous attendent sur le sable",
   "Une plage idéale pour les familles et les enfants",
   "Le marché et ses artisans sont à cinq minutes à pied",
@@ -33,12 +34,12 @@ const open = async (page: Page, [width, height]: readonly [number, number], path
 for (const size of SCREENS) {
   const [width, height] = size;
 
-  test(`stops on each of the seven steps, with its whole sentence, at ${width}px`, async ({ page }) => {
+  test(`stops on each of the eight steps, with its whole sentence, at ${width}px`, async ({ page }) => {
     test.setTimeout(60_000);
     await open(page, size);
-    for (let index = 0; index <= 6; index++) {
+    for (let index = 0; index <= 7; index++) {
       // Left off-centre on purpose: the scene settles on the step all the same.
-      await scrollTo(page, Math.min(index + 0.2, 6) * height);
+      await scrollTo(page, Math.min(index + 0.2, 7) * height);
       await expect.poll(() => stepOf(page), { timeout: 20_000 }).toBe(index);
       // The stage has not left the screen.
       expect(await page.locator(".journey-stage").boundingBox()).toEqual({ x: 0, y: 0, width, height });
@@ -81,13 +82,13 @@ test("never walks faster than half a step a second, nor skips a photograph, on a
     };
     requestAnimationFrame(sample);
     Object.assign(window, { samples });
-    window.scrollTo({ top: element.getBoundingClientRect().top + window.scrollY + 6 * window.innerHeight, behavior: "instant" });
+    window.scrollTo({ top: element.getBoundingClientRect().top + window.scrollY + 7 * window.innerHeight, behavior: "instant" });
   });
-  await expect.poll(() => stepOf(page), { timeout: 40_000 }).toBe(6);
+  await expect.poll(() => stepOf(page), { timeout: 40_000 }).toBe(7);
   const samples = await page.evaluate(() => (window as unknown as { samples: [number, number, string][] }).samples);
   const at = (step: number) => samples.find((entry) => entry[1] >= step)![0];
-  for (let index = 1; index <= 6; index++) expect(at(index - 0.01) - at(index - 0.99)).toBeGreaterThanOrEqual(1_900);
-  expect(new Set(samples.flatMap((entry) => entry[2].split(" ").filter(Boolean)))).toEqual(new Set(["0", "1", "2", "3", "4", "5", "6"]));
+  for (let index = 1; index <= 7; index++) expect(at(index - 0.01) - at(index - 0.99)).toBeGreaterThanOrEqual(1_900);
+  expect(new Set(samples.flatMap((entry) => entry[2].split(" ").filter(Boolean)))).toEqual(new Set(["0", "1", "2", "3", "4", "5", "6", "7"]));
   samples.forEach((entry) => expect(entry[2].split(" ").length).toBeLessThanOrEqual(2));
 });
 
@@ -96,7 +97,7 @@ test("takes the visitor to a step from the path, with the mouse and the keyboard
   await scrollTo(page, 0);
   const top = await topOf(page);
   const stops = page.getByRole("navigation", { name: "Les étapes, du lagon à la maison" }).getByRole("link");
-  await expect(stops).toHaveText(["Le lagon", "La baignade", "Les restaurants", "La plage", "Le marché", "La maison", "Le couchant"]);
+  await expect(stops).toHaveText(["Le lagon", "La baignade", "Les activités nautiques", "Les restaurants", "La plage", "Le marché", "La maison", "Le couchant"]);
   for (const box of await stops.evaluateAll((all) => all.map((stop) => stop.getBoundingClientRect().toJSON()))) {
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
   }
@@ -114,7 +115,7 @@ for (const size of SCREENS) {
   test(`keeps the white sentences readable on every photograph at ${size[0]}px`, async ({ page }) => {
     test.setTimeout(60_000);
     await open(page, size);
-    for (let index = 0; index <= 6; index++) {
+    for (let index = 0; index <= 7; index++) {
       await scrollTo(page, index * size[1]);
       await expect.poll(() => stepOf(page), { timeout: 15_000 }).toBe(index);
       const lines = page.locator(".journey-sentence").nth(index).locator("> *");
@@ -141,7 +142,7 @@ test("follows the wheel, smoothed by Lenis, and never traps it", async ({ page }
   await open(page, SCREENS[0]);
   await expect(page.locator("html")).toHaveClass(/lenis/);
   await page.mouse.move(700, 500);
-  const end = (await topOf(page)) + 7 * 900;
+  const end = (await topOf(page)) + 8 * 900;
   // Down to a few hundred pixels past the walk, still on the photograph that follows it.
   for (let index = 0; index < Math.ceil((end + 100) / 400); index++) await page.mouse.wheel(0, 400);
   await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 10_000 }).toBeGreaterThan(end);
