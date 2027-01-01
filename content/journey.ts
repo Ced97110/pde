@@ -89,8 +89,8 @@ export const journey: JourneyStep[] = [
     ],
     place: { fr: "Le lagon", en: "The lagoon" },
     sentence: {
-      fr: "La plage du bourg à Sainte-Anne est la plus belle plage de Guadeloupe : sable blanc fin, eau turquoise protégée par la barrière de corail, cocotiers penchés, petites criques…\nAprès une journée de farniente ou d'exploration de l'île, rentrez admirer les couchers de soleil exceptionnels sur les crêtes de la Basse-Terre, Marie-Galante et l'archipel des Saintes puis laissez-vous bercer par le chant des grenouilles une fois la nuit tombée.",
-      en: "The town beach of Sainte-Anne is the most beautiful beach in Guadeloupe: fine white sand, turquoise water sheltered by the coral reef, leaning coconut palms, small coves…\nAfter a day spent lazing or exploring the island, come home to admire the exceptional sunsets over the ridges of Basse-Terre, Marie-Galante and the Saintes archipelago, then let the song of the frogs lull you once night has fallen.",
+      fr: "La plage du bourg à Sainte-Anne est la plus belle plage de Guadeloupe : sable blanc fin, eau turquoise protégée par la barrière de corail, cocotiers penchés, petites criques…",
+      en: "The town beach of Sainte-Anne is the most beautiful beach in Guadeloupe: fine white sand, turquoise water sheltered by the coral reef, leaning coconut palms, small coves…",
     },
     alt: {
       fr: "La plage du bourg de Sainte-Anne : eau turquoise, sable clair, rangée de cocotiers et baigneurs",
