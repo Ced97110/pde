@@ -2,88 +2,105 @@ import { test, expect, type Page } from "@playwright/test";
 import { worstWhiteContrast } from "./contrast";
 
 const STEPS = 2;
-const current = (page: Page) => page.locator(".walk-step[data-current]");
-
-// Screens of scroll since the stage was pinned.
-const walkTo = (page: Page, screens: number) =>
-  page.locator("#plage").evaluate((el, count) => {
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + window.innerHeight * count, behavior: "instant" });
-  }, screens);
+const step = (page: Page, index: number) => page.locator(".walk-step").nth(index);
+const topOf = (page: Page, index: number) => step(page, index).evaluate((el) => Math.round(el.getBoundingClientRect().top));
 
 const open = async (page: Page, width: number, height: number) => {
   await page.setViewportSize({ width, height });
   await page.goto("/fr");
   await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 5_000 });
+  await expect(page.locator(".walk-stage")).toHaveAttribute("data-live", "");
+  await page.waitForLoadState("networkidle");
+  await page.mouse.move(width / 2, height / 2);
 };
 
+// One notch, then the glide and a pause.
+const notch = async (page: Page, direction = 1) => {
+  await page.mouse.wheel(0, 100 * direction);
+  await page.waitForTimeout(1700);
+};
+
+test("slides one whole screen at each notch of the wheel, down then up", async ({ page }) => {
+  await open(page, 1440, 900);
+  for (let index = 0; index <= STEPS; index++) {
+    await notch(page);
+    expect(await topOf(page, index), `down, screen ${index}`).toBe(0);
+  }
+  await notch(page);
+  expect(Math.round((await page.locator("#plage").boundingBox())!.y + (await page.locator("#plage").boundingBox())!.height)).toBe(0);
+  for (let index = STEPS; index >= 0; index--) {
+    await notch(page, -1);
+    expect(await topOf(page, index), `up, screen ${index}`).toBe(0);
+  }
+  await notch(page, -1);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("slows down on arrival", async ({ page }) => {
+  await open(page, 1440, 900);
+  const places = await page.evaluate(
+    () =>
+      new Promise<[number, number][]>((resolve) => {
+        const seen: [number, number][] = [];
+        const start = performance.now();
+        const look = () => {
+          seen.push([performance.now() - start, window.scrollY]);
+          if (performance.now() - start < 2200) requestAnimationFrame(look);
+          else resolve(seen);
+        };
+        look();
+        document.querySelector(".hero")!.dispatchEvent(new WheelEvent("wheel", { deltaY: 100, bubbles: true, cancelable: true }));
+      }),
+  );
+  const end = places.at(-1)![1];
+  expect(end).toBeGreaterThan(800);
+  const reached = (share: number) => places.find(([, y]) => y >= end * share)![0];
+  // The last tenth of the way takes longer than the first half.
+  expect(reached(0.995) - reached(0.9)).toBeGreaterThan(reached(0.5) - reached(0.01));
+});
+
+test("turns a single page for a long trackpad gesture", async ({ page }) => {
+  await open(page, 1440, 900);
+  for (let delta = 90; delta >= 2; delta *= 0.94) {
+    await page.mouse.wheel(0, delta);
+    await page.waitForTimeout(16);
+  }
+  await page.waitForTimeout(1500);
+  expect(await topOf(page, 0)).toBe(0);
+});
+
+test("leaves the rest of the page to a free scroll", async ({ page }) => {
+  await open(page, 1440, 900);
+  const start = await page.locator("#plage").evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY + 1200);
+  await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), start);
+  await page.waitForTimeout(300);
+  await notch(page);
+  expect(Math.round((await page.evaluate(() => window.scrollY)) - start)).toBe(100);
+});
+
 for (const [width, height] of [[1440, 900], [390, 844]]) {
-  test.describe(`at ${width}px`, () => {
-    test("opens on the owner's words alone, on white, whole under the header", async ({ page }) => {
-      await open(page, width, height);
-      await walkTo(page, 0);
-      await expect(current(page)).toHaveClass(/walk-message/);
-      await expect(current(page).locator("h2")).toHaveText("Directement sur la plus belle plage de l’île");
-      await expect(current(page).locator("p")).toHaveText(/^Votre appartement se situe sur la plage de Sainte-Anne, ce qui vous permet de\s:$/);
-      const title = (await current(page).locator("h2").boundingBox())!;
-      const last = (await current(page).locator("p").last().boundingBox())!;
-      expect(title.y).toBeGreaterThanOrEqual(56);
-      expect(last.y + last.height).toBeLessThanOrEqual(height);
-    });
-
-    test("gives way to the balcony at the first movement, then shows each screen in turn, readable", async ({ page }) => {
-      test.setTimeout(90_000);
-      await open(page, width, height);
-      await walkTo(page, 0);
-      await walkTo(page, 0.12);
-      await expect(page.locator(".walk-step").nth(1).locator("img")).toHaveAttribute("src", /vue-balcon/);
-      for (let index = 1; index <= STEPS; index++) {
-        if (index > 1) await walkTo(page, index - 0.5);
-        const step = page.locator(".walk-step").nth(index);
-        if (index === 2) await expect(step.locator("img")).toHaveAttribute("src", /allee-plage/);
-        await expect(step).toHaveAttribute("data-current", "", { timeout: 8_000 });
-        await expect(page.locator(".walk-step[data-shown]")).toHaveCount(1);
-        expect(Math.round((await page.locator(".walk-stage").boundingBox())!.y)).toBe(0);
-        await expect.poll(() => step.locator("img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
-        await expect(step.locator(".walk-words")).toHaveCSS("opacity", "1");
-        await expect(step.locator(".walk-veil")).toHaveCSS("opacity", "1");
-        const box = (await step.locator(".walk-sentence").boundingBox())!;
-        await page.addStyleTag({ content: ".walk-words { visibility: hidden }" }).then(async (style) => {
-          const shot = await page.screenshot({ clip: box });
-          expect.soft(await worstWhiteContrast(page, shot), `step ${index}`).toBeGreaterThanOrEqual(4.5);
-          await style.evaluate((element) => (element as Element).remove());
-        });
-      }
-    });
+  test(`shows the owner's words, then a readable sentence on each photograph, at ${width}px`, async ({ page }) => {
+    await open(page, width, height);
+    await expect(step(page, 0).locator("h2")).toHaveText("Directement sur la plus belle plage de l’île");
+    await expect(step(page, 0).locator("p")).toHaveText(/^Votre appartement se situe sur la plage de Sainte-Anne, ce qui vous permet de\s:$/);
+    for (const [index, photo] of [[1, /vue-balcon/], [2, /allee-plage/]] as const) {
+      const screen = step(page, index);
+      await screen.evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: "instant" }));
+      await expect(screen.locator("img")).toHaveAttribute("src", photo);
+      await expect.poll(() => screen.locator("img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+      await expect(screen.locator(".walk-words")).toHaveCSS("opacity", "1");
+      await expect(screen.locator(".walk-veil")).toHaveCSS("opacity", "1");
+      const box = (await screen.locator(".walk-sentence").boundingBox())!;
+      const style = await page.addStyleTag({ content: ".walk-words { visibility: hidden }" });
+      expect(await worstWhiteContrast(page, await page.screenshot({ clip: box })), `screen ${index}`).toBeGreaterThanOrEqual(4.5);
+      await style.evaluate((element) => (element as Element).remove());
+    }
   });
 }
 
-test("leaves the white page at one notch of the wheel", async ({ page }) => {
-  await open(page, 1440, 900);
-  await walkTo(page, 0);
-  await expect(page.locator(".walk-message")).toHaveAttribute("data-current", "");
-  await page.mouse.move(720, 450);
-  await page.mouse.wheel(0, 120);
-  await expect(page.locator(".walk-step").nth(1)).toHaveAttribute("data-current", "", { timeout: 8_000 });
+test("shows every sentence without motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/fr");
+  await expect(page.locator(".walk-words")).toHaveCount(STEPS);
+  for (const words of await page.locator(".walk-words").all()) await expect(words).toHaveCSS("opacity", "1");
 });
-
-test("comes back to the white page on the way up", async ({ page }) => {
-  await open(page, 1440, 900);
-  await walkTo(page, 0.5);
-  await expect(page.locator(".walk-step").nth(1)).toHaveAttribute("data-current", "", { timeout: 8_000 });
-  await walkTo(page, 0);
-  await expect(page.locator(".walk-message")).toHaveAttribute("data-current", "", { timeout: 8_000 });
-  await expect(page.locator(".walk-message")).toHaveCSS("opacity", "1");
-});
-
-for (const mode of ["reduced motion", "a low screen"]) {
-  test(`lays the screens one after another under ${mode}`, async ({ page }) => {
-    const isLow = mode === "a low screen";
-    await page.setViewportSize(isLow ? { width: 667, height: 375 } : { width: 1440, height: 900 });
-    if (!isLow) await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/fr");
-    const tops = await page.locator(".walk-step").evaluateAll((steps) => steps.map((step) => step.getBoundingClientRect().top));
-    expect(tops).toHaveLength(STEPS + 1);
-    tops.slice(1).forEach((top, index) => expect(top).toBeGreaterThan(tops[index]));
-    await expect(page.locator(".walk-words").last()).toHaveCSS("opacity", "1");
-  });
-}

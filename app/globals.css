@@ -430,7 +430,8 @@ html[data-hero-intro="pending"] .hero-book {
   background: var(--ground);
 }
 
-/* The walk (components/Walk.tsx). Without motion, without JavaScript or on a low screen its screens follow one another. */
+/* The story (components/Walk.tsx): whole screens in the flow of the page. With a wheel, components/SmoothScroll.tsx
+   slides from one to the next. */
 .walk-step {
   position: relative;
   height: 100svh;
@@ -446,7 +447,6 @@ html[data-hero-intro="pending"] .hero-book {
   text-align: center;
 }
 
-.walk-media,
 .walk-veil {
   position: absolute;
   inset: 0;
@@ -454,7 +454,7 @@ html[data-hero-intro="pending"] .hero-book {
 
 .walk-words {
   position: absolute;
-  inset: auto 0 calc(100% - 100svh + 4rem);
+  inset: auto 0 4rem;
   display: grid;
   justify-items: center;
   gap: 0.75rem;
@@ -473,46 +473,27 @@ html[data-hero-intro="pending"] .hero-book {
   text-wrap: balance;
 }
 
-/* Pinned: one step at a time. The height is one screen for each step, the white page included (3). */
-@media (min-height: 600px) {
-  html[data-motion="live"] .walk {
-    height: 300svh;
+/* The photograph first, in full light; then the shade and the words. They leave faster than they come. */
+html[data-motion="live"] .walk-stage[data-live] :is(.walk-veil, .walk-words) {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+html[data-motion="live"] .walk-stage[data-live] [data-current] :is(.walk-veil, .walk-words) {
+  opacity: 1;
+  transition: opacity 0.6s 0.35s;
+}
+
+/* Under a finger the page comes to rest on the same places, with the momentum of the phone. */
+@media (hover: none) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  html:has(.walk) {
+    scroll-snap-type: y proximity;
   }
 
-  html[data-motion="live"] .walk-stage {
-    position: sticky;
-    top: 0;
-    height: 100lvh;
-    overflow: hidden;
-  }
-
-  html[data-motion="live"] .walk-step {
-    position: absolute;
-    inset: 0;
-    height: auto;
-  }
-
-  html[data-motion="live"] .walk-message {
-    bottom: auto;
-    height: 100svh;
-  }
-
-  html[data-motion="live"] .walk-step:not(.walk-message, [data-shown]) {
-    opacity: 0;
-  }
-
-  /* The photograph first, in full light; then the shade and the words. They leave faster than they come. */
-  html[data-motion="live"] :is(.walk-veil, .walk-words, .walk-message) {
-    transition: opacity 0.25s;
-  }
-
-  html[data-motion="live"] .walk-step:not([data-current]) :is(.walk-veil, .walk-words),
-  html[data-motion="live"] .walk-stage:has([data-shown]) .walk-message:not([data-current]) {
-    opacity: 0;
-  }
-
-  html[data-motion="live"] .walk-step[data-current] :is(.walk-veil, .walk-words) {
-    transition: opacity 0.6s 0.35s;
+  .walk-step {
+    scroll-margin-top: -5rem;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
 }
 
