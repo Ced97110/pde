@@ -1673,3 +1673,312 @@ body:has(.mobile-booking-bar) footer {
   white-space: nowrap;
   visibility: hidden;
 }
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Choosing the stay: dates and guests (components/StayPicker.tsx). It is drawn with the ink of the place it stands in:
+   white in the panel of the hero, dark on the reservation page. */
+.stay-picker {
+  --on: var(--ink);
+  --off: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  color: var(--on);
+}
+
+.stay-hint {
+  min-height: 1.5em;
+  padding-right: 3rem;
+  font-weight: 500;
+}
+
+.stay-calendar {
+  position: relative;
+  display: grid;
+  gap: 2rem;
+}
+
+.stay-month + .stay-month {
+  display: none;
+}
+
+.stay-month-name {
+  height: 2.5rem;
+  text-align: center;
+  font-weight: 500;
+  line-height: 2.5rem;
+}
+
+.stay-month-name::first-letter {
+  text-transform: uppercase;
+}
+
+.stay-turn {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  cursor: pointer;
+}
+
+.stay-turn-previous {
+  left: 0;
+}
+
+.stay-turn-next {
+  right: 0;
+}
+
+.stay-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 2px;
+}
+
+.stay-weekday {
+  height: 1.75rem;
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+.stay-day {
+  height: 2.5rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.stay-day[data-between] {
+  background: color-mix(in srgb, var(--on) 14%, transparent);
+}
+
+@media (hover: hover) {
+  .stay-day:enabled:hover {
+    box-shadow: inset 0 0 0 1px var(--on);
+  }
+}
+
+.stay-day[aria-pressed="true"] {
+  background: var(--on);
+  color: var(--off);
+  font-weight: 500;
+}
+
+.stay-picker :is(.stay-day, .stay-turn, .stay-stepper button):disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.stay-picker :focus-visible {
+  outline-color: var(--on);
+  outline-offset: -4px;
+}
+
+.stay-picker .stay-day[aria-pressed="true"]:focus-visible {
+  outline-color: var(--off);
+}
+
+.stay-foot {
+  display: grid;
+  gap: 0.75rem 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--on) 30%, transparent);
+}
+
+.stay-stepper {
+  display: grid;
+  grid-template-columns: 1fr 2.75rem 1.5rem 2.75rem;
+  align-items: center;
+  text-align: center;
+}
+
+.stay-stepper > span {
+  text-align: left;
+}
+
+.stay-stepper output {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.stay-stepper button {
+  height: 2.75rem;
+  cursor: pointer;
+}
+
+.stay-submit {
+  min-height: 2.75rem;
+  background: var(--on);
+  color: var(--off);
+}
+
+@media (min-width: 768px) {
+  .stay-calendar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stay-month + .stay-month {
+    display: block;
+  }
+
+  .stay-foot {
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+  }
+
+  .stay-submit {
+    justify-self: end;
+  }
+}
+
+/* The button of the hero grows into the panel (components/HeroBooking.tsx): same ground, same foot, same middle. */
+.hero-booking {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-panel {
+  --foot: 3rem;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(44rem, 100vw - 2 * var(--page-margin));
+  max-height: calc(100svh - 6rem - var(--foot));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--accent);
+  translate: -50% 0;
+}
+
+@media (min-width: 640px) {
+  .hero-panel {
+    --foot: 4rem;
+  }
+}
+
+.hero-panel-content {
+  position: relative;
+  padding: 1.25rem;
+}
+
+.hero-panel .stay-picker {
+  --on: #fff;
+  --off: var(--ink);
+}
+
+.hero-panel-close {
+  position: absolute;
+  z-index: 1;
+  top: 0.5rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: #fff;
+  cursor: pointer;
+}
+
+.hero-panel-close:focus-visible {
+  outline-color: #fff;
+  outline-offset: -6px;
+}
+
+/* The panel takes the place of the title. */
+.hero-words {
+  transition: opacity 300ms ease-out;
+}
+
+.hero:has(.hero-booking[data-open]) .hero-words {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-words {
+    transition: none;
+  }
+}
+
+/* The reservation page (components/Reservation.tsx). */
+.stay-sheet {
+  max-width: 46.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+}
+
+.stay-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  background: var(--surface-alt);
+}
+
+.stay-bar + .stay-sheet {
+  margin-top: 0.75rem;
+}
+
+.stay-bar dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem clamp(1.5rem, 5vw, 4rem);
+}
+
+.stay-offer {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.stay-offer:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.stay-rate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--surface-alt) 35%, transparent);
+}
+
+.stay-offer[data-chosen] .stay-rate {
+  background: var(--surface-alt);
+}
+
+.stay-rate > ul {
+  flex: 1 1 11rem;
+}
+
+@media (min-width: 640px) {
+  .stay-offer {
+    grid-template-columns: 2fr 3fr;
+  }
+
+  .stay-rate {
+    grid-column: 1 / -1;
+  }
+
+  .stay-rate > p {
+    text-align: right;
+  }
+}
+
+.stay-sum > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.5rem;
+  border-top: 1px solid var(--line);
+}

@@ -376,3 +376,13 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - lib/map3d/scene.ts, frameOverview: the camera stands over the islands (pitch 90 degrees, azimuth 0). Trap: the probe camera needs `up` set to the north, or looking straight down has no top. The dives to the places are unchanged (they still arrive at 45 degrees).
 - Both stills taken again (they only show without JavaScript or WebGL): canvas alone, pins, panel and loader hidden, the edge fade switched off for the shot (a line changed by hand and put back). Portrait: 390 x 844 at 2.5, `--rise` 300px. Landscape: 1680 x 880, with the soft edges of the old picture. `--middle` for tablets is now 165.6vw: the smaller islands pull the frame 0.0475 degree south, about 7.4 % of the width.
 - Checked by pictures, 3D against still: 390x844, 768x1024, 820x1180, 1440x900; the 3D map also at 844x390.
+
+## Reservation (2027-01-01)
+- Built: the button of the hero grows into a calendar with the number of guests (components/HeroBooking.tsx, StayPicker.tsx), then /[locale]/reservation: bar of the stay, apartments with their price, summary, request by e-mail (components/Reservation.tsx). Prices: lib/stay.ts, from content/pricing.ts.
+- The model page (book-secure.com) was not seen: it answers robots with a 403 and a captcha, even once its host is allowed. Ask the owner for a screenshot instead of trying again.
+- There is no calendar of occupied nights: the page sends a request and never says that the dates are free.
+- To confirm with the owner: a night costs a seventh of the week of its season; the 15 € of a short stay are counted once per apartment, the cleaning once per apartment; 90 nights at most.
+- Problem: on "Continuer" the title of the next step ended behind the header. Cause: a smooth scroll aimed at a page whose height was changing. Fix: flushSync, then an instant scroll. Test: e2e/reservation.spec.ts.
+- Problem: "opens the contact page on a short title" failed about once in twelve runs. Cause: the form of the Suspense fallback is replaced by the real one while the test reads its place. Fix: the test reads again until the form stands.
+- Problem: the server logged "blocking-prerender-current-time" on /[locale]/reservation. Cause: the day was read while Next prepared the page ahead. Fix: `await connection()` before reading it.
+- Problem: pages without their script after a new build. Cause: stopping `npx next start` leaves its `next-server` child alive on port 3000, which serves the old build. Fix: stop `next-server` itself before building again.

@@ -5,12 +5,12 @@ import { getDictionary, isLocale } from "@/content/dictionaries";
 import { units, type UnitSlug } from "@/content/units";
 import { reviews } from "@/content/reviews";
 import { policies } from "@/content/pricing";
+import { HeroBooking } from "@/components/HeroBooking";
 import { HeroIntro } from "@/components/HeroIntro";
 import { BeachParallax } from "@/components/BeachParallax";
 import { IslandMap } from "@/components/IslandMap";
 import { Nightfall } from "@/components/Nightfall";
 import { ReviewCard } from "@/components/ReviewCard";
-import { RollingLabel } from "@/components/RollingLabel";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { ScrollWords } from "@/components/ScrollWords";
 import { SmoothScroll } from "@/components/SmoothScroll";
@@ -60,9 +60,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             <p className="label">{dict.hero.place}</p>
             <h1 className="hero-title mt-3">{typographic(dict.hero.title)}</h1>
           </div>
-          <Link href={`/${locale}/contact`} className="hero-book btn btn-primary relative">
-            <RollingLabel text={dict.nav.book} />
-          </Link>
+          <HeroBooking locale={locale} label={dict.nav.book} text={dict.booking} />
         </div>
       </section>
 

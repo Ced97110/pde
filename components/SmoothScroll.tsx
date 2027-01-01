@@ -16,7 +16,7 @@ export function SmoothScroll() {
       void import("lenis").then(({ default: Lenis }) => {
         if (isOver) return;
         gsap.registerPlugin(ScrollTrigger);
-        const lenis = new Lenis({ anchors: true, prevent: (node) => node.matches("dialog, .island-card, .island-list") });
+        const lenis = new Lenis({ anchors: true, prevent: (node) => node.matches("dialog, .island-card, .island-list, .hero-panel") });
         const tick = (seconds: number) => lenis.raf(seconds * 1000);
         lenis.on("scroll", ScrollTrigger.update);
         gsap.ticker.add(tick);
