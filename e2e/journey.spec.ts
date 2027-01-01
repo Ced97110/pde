@@ -186,27 +186,49 @@ test("keeps a still picture and the whole list without JavaScript", async ({ bro
   const page = await context.newPage();
   await page.goto("http://localhost:3000/fr");
   await expect(page.locator(".island-still")).toBeVisible();
+  await expect(page.locator(".island-loader")).toBeHidden();
   await expect(page.locator(".island-canvas")).toBeHidden();
   await expect(page.locator(".island-list button")).toHaveCount(9);
   await context.close();
 });
 
-test("shows an upright still on an upright screen, and keeps the name of the house inside it", async ({ page }) => {
+test("waits for the 3D map with a beating Guadeloupe and no picture, and keeps the name of the house on a phone", async ({ page }) => {
   test.slow();
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  const stills: string[] = [];
+  page.on("request", (request) => request.url().includes("/map/overview") && stills.push(request.url()));
+  await page.route("**/map/satellite-2048.jpg", async (route) => {
+    await gate;
+    await route.continue();
+  });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/fr");
-  const still = page.locator(".island-still");
-  const source = () => still.evaluate((image: HTMLImageElement) => image.currentSrc);
   await scrollToView(page);
-  await expect.poll(source).toContain("/map/overview-portrait.webp");
-  // The same box as the canvas that replaces it: the island must not jump.
-  expect(await still.boundingBox()).toEqual(await page.locator(".island-canvas").boundingBox());
+  const loader = page.getByRole("status").filter({ hasText: "La carte se charge" });
+  await expect(loader).toBeVisible();
+  await expect(page.locator(".island-loader-heart")).toHaveCSS("animation-name", "island-loader-beat");
+  await expect(page.locator(".island-still")).toHaveCount(0);
+  release();
   await expect(page.locator(".island")).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
+  await expect(page.locator(".island-loader")).toBeHidden();
+  expect(stills).toEqual([]);
   const tag = (await page.locator(".island-home .island-tag").boundingBox())!;
   expect(tag.x).toBeGreaterThanOrEqual(0);
   expect(tag.x + tag.width).toBeLessThanOrEqual(390);
-  await page.setViewportSize({ width: 844, height: 390 });
-  await expect.poll(source).toContain("/map/overview.webp");
+});
+
+test("puts a still in the place of the map where WebGL is missing", async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/fr");
+  await scrollToView(page);
+  const still = page.locator(".island-still");
+  await expect(still).toBeVisible();
+  await expect.poll(() => still.evaluate((image: HTMLImageElement) => image.currentSrc)).toContain("/map/overview-portrait.webp");
+  await expect(page.locator(".island-loader")).toBeHidden();
 });
 
 test("lets the map fill the screen on phones, with the places in one strip at its foot", async ({ page }) => {

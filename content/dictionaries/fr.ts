@@ -67,6 +67,7 @@ export const fr = {
     nextPhoto: "Photo suivante",
     photoCount: "Photo {index} sur {total}",
     stillAlt: "La Guadeloupe vue du ciel, en relief, avec les routes qui partent de Sainte-Anne",
+    loading: "La carte se charge",
     credit: "Photographies aériennes, relief et fonds marins : IGN. Routes : © les contributeurs d’OpenStreetMap. Relief sur téléphone : Terrain Tiles.",
     places: {
       malendure: { name: "Malendure", text: "Les tortues de Malendure." },

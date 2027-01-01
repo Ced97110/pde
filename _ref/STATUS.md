@@ -284,3 +284,8 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Problem: "Votre appartement" ran off the side of phones, under the pin of La Pointe des Châteaux. Cause: the name always stood to the right of its pin. Fix: below the pin on upright phones.
 - If the look or the framing of the map changes, take both stills again. The upright one: 390 x 844 at 2.5 pixels per point, `--rise` at 300px, `melt` hidden, pins hidden. `--middle` in globals.css is where the island is centred in it; check it on a phone and on a tablet (the tablet also frames the small islands).
 - Checked by pictures, still against 3D map: 360x640, 390x660, 390x844, 768x1024, 820x1180. Not checked: a real phone, Safari, Firefox.
+
+## Loader instead of the still (2027-01-01)
+- On request: no picture before the 3D map. components/MapLoader.tsx shows Guadeloupe beating like a heart in a turning ring, then the map fades in. The outline comes from public/map/coast.png (_ref/carte/scripts/silhouette.py).
+- The two stills are not even downloaded any more, except without JavaScript or when WebGL fails, where the loader would turn for ever.
+- Only whole elements are transformed, so the animation should keep running while the scene is built. Under reduced motion nothing moves.

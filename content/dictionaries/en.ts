@@ -69,6 +69,7 @@ export const en: Dictionary = {
     nextPhoto: "Next photo",
     photoCount: "Photo {index} of {total}",
     stillAlt: "Guadeloupe seen from above, in relief, with the roads leaving Sainte-Anne",
+    loading: "The map is loading",
     credit: "Aerial photographs, relief and sea floor: IGN. Roads: © OpenStreetMap contributors. Relief on phones: Terrain Tiles.",
     places: {
       malendure: { name: "Malendure", text: "The turtles of Malendure." },
