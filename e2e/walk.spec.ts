@@ -1,6 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
 import { worstWhiteContrast } from "./contrast";
 
+// The walk is parked: no page shows it until the owner picks its new place (_ref/STATUS.md).
+test.skip(true, "the walk is not on the site for now");
+
 const SENTENCES = [
   "Une eau calme, protégée par la barrière de corail",
   "Les restaurants vous attendent sur le sable",
