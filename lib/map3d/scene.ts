@@ -227,7 +227,7 @@ const FRAGMENT = /* glsl */ `
       photo = texture2D(uMap, vPhoto).rgb;
       // Raised ground is land too, unless the picture shows plain sea there.
       float notSea = 1.0 - smoothstep(0.012, 0.03, photo.b - photo.r);
-      land = max(smoothstep(0.25, 0.6, coast.r), smoothstep(0.03, 0.09, vWorld.y) * notSea);
+      land = max(smoothstep(0.25, 0.6, coast.r), smoothstep(0.03, 0.09, vWorld.y * DOUBLED) * notSea);
       #ifdef FINE
         // The shore is where the measured ground meets the level of the sea.
         land = mix(land, smoothstep(-0.05, 0.35, fine.a), fineness);
@@ -248,7 +248,7 @@ const FRAGMENT = /* glsl */ `
     #ifdef FINE
       // The fine picture shows the shallows; further out its squares of sea would show, so the open sea keeps
       // the picture of the whole map.
-      water = mix(texture2D(uWide, place).rgb, photo, fineness * (1.0 - smoothstep(8.0, 20.0, depth)));
+      water = mix(texture2D(uWide, place).rgb, photo, fineness * (1.0 - smoothstep(1.5, 5.0, depth)));
     #endif
     vec3 colour = land < 1.0 ? sea(water, coast.b, depth, view) : vec3(0.0);
     if (land > 0.0) {
@@ -275,7 +275,7 @@ const FRAGMENT = /* glsl */ `
       vec3 lighted = albedo * (sunlight + skylight);
       // Towns and villages switch their lights on: pale, built ground near the sea level glows warm.
       float spread = max(photo.r, max(photo.g, photo.b)) - min(photo.r, min(photo.g, photo.b));
-      float built = smoothstep(0.33, 0.55, light) * (1.0 - smoothstep(0.1, 0.24, spread)) * (1.0 - smoothstep(0.35, 0.7, vWorld.y));
+      float built = smoothstep(0.33, 0.55, light) * (1.0 - smoothstep(0.1, 0.24, spread)) * (1.0 - smoothstep(0.35, 0.7, vWorld.y * DOUBLED));
       lighted += vec3(1.0, 0.68, 0.32) * built * (0.5 + 0.5 * noise(vWorld.xz * 24.0).x) * 1.7;
       colour = mix(colour, lighted, land);
     }
@@ -402,7 +402,8 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
       uniforms: { ...shared, uMap: { value: map }, uCrop: { value: crop } },
       vertexShader: VERTEX,
       fragmentShader: FRAGMENT,
-      defines,
+      // The altitudes written in the shader were chosen on heights doubled.
+      defines: { ...defines, DOUBLED: (2 / EXAGGERATION).toFixed(1) },
     });
 
   // The land, in four quarters so each can carry its own sharp picture. One vertex per altitude cell on wide
