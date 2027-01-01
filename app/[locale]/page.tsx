@@ -45,13 +45,13 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <section className="hero relative flex items-end justify-center overflow-hidden">
         <div className="hero-media absolute inset-0" suppressHydrationWarning>
           <Image
-            src="/images/hero/cocotier.jpg"
+            src="/images/hero/cocotier-ciel.jpg"
             alt=""
             fill
             preload
             quality={60}
             sizes="max(100vw, 150vh)"
-            className="object-cover object-[27%_100%]"
+            className="object-cover"
           />
           <script dangerouslySetInnerHTML={{ __html: HERO_PHOTO_FADE }} />
         </div>

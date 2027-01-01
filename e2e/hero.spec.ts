@@ -282,3 +282,23 @@ test("still shows the hero photo when its script fails", async ({ page }) => {
   await page.goto("/fr");
   await expect.poll(() => opacityOf(page), { timeout: 6_000 }).toBe(1);
 });
+
+// The top of the palm in the 2000x1535 photo, as a share of its height. Sky was added above it so that no screen cuts it.
+const PALM_TOP = 240 / 1535;
+
+for (const [width, height] of [[1920, 1080], [1440, 900], [1024, 768], [768, 1024], [390, 844], [844, 390]]) {
+  test(`keeps the whole top of the palm under the header at ${width}x${height}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height });
+    await page.goto("/fr");
+    const top = await heroPhoto(page).evaluate((el: HTMLImageElement, share) => {
+      const box = el.getBoundingClientRect();
+      const scale = Math.max(box.width / el.naturalWidth, box.height / el.naturalHeight);
+      const high = el.naturalHeight * scale;
+      const focus = parseFloat(getComputedStyle(el).objectPosition.split(" ")[1]) / 100;
+      return box.top - (high - box.height) * focus + high * share;
+    }, PALM_TOP);
+    const header = (await page.getByRole("banner").boundingBox())!;
+    expect(top).toBeGreaterThanOrEqual(header.y + header.height);
+  });
+}

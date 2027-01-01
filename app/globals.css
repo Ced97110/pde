@@ -343,7 +343,16 @@ html[data-journey="live"] .journey-sentence {
 
 /* Flat shade under the white title: value set by e2e/hero.spec.ts, which measures the contrast. */
 .hero-media img {
-  filter: brightness(0.75);
+  filter: brightness(0.7);
+  /* Sky was added above the palm (public/images/hero/cocotier-ciel.jpg): its top stays whole, under the header. */
+  object-position: 27% 30%;
+}
+
+/* A very wide screen cuts more height: the cut goes to the sand. */
+@media (min-aspect-ratio: 2 / 1) {
+  .hero-media img {
+    object-position: 27% 0%;
+  }
 }
 
 /* The same in the walk, gone with its words: `--words` is their opacity (components/Journey.tsx). */
