@@ -89,6 +89,28 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
   // The pictures hide the map once the camera has arrived.
   useEffect(() => scene.current?.cover(Boolean(selected) && reached === selected), [selected, reached]);
 
+  // The photographs cover the whole screen: meanwhile the page behind them neither scrolls nor takes the keyboard.
+  const stage = useRef<HTMLDivElement>(null);
+  const isCovering = Boolean(selected) && reached === selected;
+  useEffect(() => {
+    if (!isCovering || !stage.current) return;
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    root.style.overflow = "hidden";
+    const silenced: HTMLElement[] = [];
+    for (let element: HTMLElement = stage.current; element.parentElement && element !== document.body; element = element.parentElement) {
+      for (const sibling of element.parentElement.children) {
+        if (sibling === element || !(sibling instanceof HTMLElement) || sibling.inert) continue;
+        sibling.inert = true;
+        silenced.push(sibling);
+      }
+    }
+    return () => {
+      root.style.overflow = overflow;
+      for (const element of silenced) element.inert = false;
+    };
+  }, [isCovering]);
+
   const point = (id: string | null) => {
     setPointed(id);
     scene.current?.point(id);
@@ -135,8 +157,8 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
 
   return (
     <div className="island" data-ready={isReady || undefined} data-failed={isFailed || undefined} onKeyDown={(event) => event.key === "Escape" && selected && comeBack()}>
-      {/* The pictures of the chosen place take over the map, down to the foot of the screen; the strip of places stays written over them. */}
-      <div className="island-stage">
+      {/* The pictures of the chosen place cover the whole screen; the strip of places stays written over them, at its foot. */}
+      <div ref={stage} className="island-stage">
         {current && (
           <div className="island-card" data-shown={reached === current.id || undefined} aria-live="polite">
             <PlacePhotos key={current.id} photos={placeCards[current.id].photos} locale={locale} text={text} onBack={comeBack}>

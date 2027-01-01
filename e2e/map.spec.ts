@@ -181,24 +181,33 @@ test("lets the map fill the screen on phones, with the places in one strip at it
 });
 
 for (const [width, height] of [[1920, 1080], [1440, 900], [844, 390], [390, 844], [320, 640]]) {
-  test(`fills the map with the pictures of the chosen place at ${width}x${height}, its words inside the margins`, async ({ page }) => {
+  test(`covers the whole screen with the pictures of the chosen place at ${width}x${height}, its words inside the margins`, async ({ page }) => {
     await open(page, width, height);
     const island = page.locator(".island");
-    await island.locator(".island-list").getByRole("button", { name: /La plage/ }).click();
+    // The map is left off line with the screen, a third of a screen down: the pictures cover the screen all the same.
+    await page.evaluate(() => window.scrollTo({ top: document.querySelector(".island-view")!.getBoundingClientRect().top + window.scrollY - window.innerHeight / 3, behavior: "instant" }));
+    await island.locator(".island-list").getByRole("button", { name: /La plage/ }).evaluate((button: HTMLElement) => button.click());
+    await expect(island.locator(".island-card[data-shown]")).toHaveCount(1);
     const box = async (selector: string) => (await island.locator(selector).first().boundingBox())!;
-    const [photos, words, list, view] = [await box(".island-photos"), await box(".island-words"), await box(".island-list"), await box(".island-view")];
-    // The picture covers the whole map, edge to edge; the words stand clear of the strip of places.
-    expect([photos.x, photos.width]).toEqual([0, width]);
-    expect(photos.y).toBe(view.y);
-    expect(photos.height).toBe(view.height);
+    const [photos, words, list] = [await box(".island-photos"), await box(".island-words"), await box(".island-list")];
+    // The picture covers the whole screen, edge to edge, over the header; the strip of places stands at its foot and
+    // the words clear of the strip.
+    expect(photos).toEqual({ x: 0, y: 0, width, height });
+    expect(await page.evaluate(() => [[2, 2], [window.innerWidth / 2, 30], [window.innerWidth - 3, window.innerHeight / 2]].every(([x, y]) => document.elementFromPoint(x, y)?.closest(".island-card")))).toBe(true);
+    expect(list.y + list.height).toBe(height);
     expect(words.y + words.height).toBeLessThanOrEqual(list.y + 0.5);
+    // The page behind neither scrolls nor takes the keyboard.
+    const before = await page.evaluate(() => window.scrollY);
+    await page.mouse.wheel(0, 600);
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    expect(await page.locator(".site-header").evaluate((header: HTMLElement) => header.inert)).toBe(true);
     // Every line of text keeps to the margins of the page and is never cut.
     const margin = Math.min(Math.max(16, width * 0.0333), 48);
     for (const line of await island.locator(".island-words > *").all()) {
       const text = (await line.boundingBox())!;
       expect(text.x).toBeGreaterThanOrEqual(margin - 0.5);
       expect(text.x + text.width).toBeLessThanOrEqual(width - margin + 0.5);
-      expect(text.y).toBeGreaterThanOrEqual(view.y);
+      expect(text.y).toBeGreaterThanOrEqual(0);
     }
     // Big enough for a finger, like everywhere else on the site.
     for (const target of await island.locator(".island-card a:not(.island-photo-credit), .island-card button").all()) expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(24);
