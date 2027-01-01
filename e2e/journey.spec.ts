@@ -276,6 +276,48 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   });
 }
 
+for (const [width, height] of [[1440, 900], [390, 844]]) {
+  test(`keeps the way back in reach when the page has scrolled past the top of the map at ${width}px`, async ({ page }) => {
+    await open(page, width, height);
+    const island = page.locator(".island");
+    await scrollToView(page);
+    await expect(island).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
+    for (const distance of [60, 300]) {
+      await scrollToView(page);
+      await page.evaluate((top) => window.scrollBy({ top, behavior: "instant" }), distance);
+      await island.locator("[data-place=gosier]").evaluate((button: HTMLElement) => button.click());
+      const back = island.locator(".island-back");
+      // What a finger would touch at the centre of the button is the button, not the header.
+      await expect.poll(() => back.evaluate((element) => {
+        const { x, y, width: w, height: h } = element.getBoundingClientRect();
+        return element.contains(document.elementFromPoint(x + w / 2, y + h / 2));
+      })).toBe(true);
+      await back.click();
+      await expect(island.locator(".island-card")).toHaveCount(0);
+    }
+  });
+}
+
+for (const [width, height] of [[320, 568], [667, 375], [844, 390]]) {
+  test(`keeps the labels over the pictures clear of each other at ${width}x${height}`, async ({ page }) => {
+    await open(page, width, height);
+    const island = page.locator(".island");
+    for (const id of ["pointe_chateaux", "grande_vigie"]) {
+      await island.locator(`[data-place=${id}]`).click();
+      await island.getByRole("button", { name: "Photo suivante" }).click();
+      await expect(island.locator(".island-photo-credit")).toBeVisible();
+      const boxes = await Promise.all([".island-back", ".island-photo-credit", width < height ? ".island-turn" : ".island-words"].map(async (selector) => (await island.locator(selector).boundingBox())!));
+      // The words never rise above the picture either.
+      const [words, photos] = [(await island.locator(".island-words").boundingBox())!, (await island.locator(".island-photos").boundingBox())!];
+      expect(words.y).toBeGreaterThanOrEqual(photos.y - 0.5);
+      boxes.forEach((a, index) => boxes.slice(index + 1).forEach((b) => {
+        const overlap = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 1;
+        expect(overlap, `${id}: ${JSON.stringify([a, b])}`).toBe(false);
+      }));
+    }
+  });
+}
+
 test("names the photographer on a photograph from Wikimedia Commons", async ({ page }) => {
   await open(page, 390, 844);
   const island = page.locator(".island");

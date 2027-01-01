@@ -278,3 +278,8 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - On request: the picture now runs under the words (phones) and under the strip of places (every screen). Contrast over a pure white picture: 5.2 at least on the strip (veil at 80 %), 6.9 on the panels (88 %).
 - On request: the way back is written out, "Revenir à la carte", in the upper corner on every screen (it was a bare cross on phones, a link among the words on wide screens). Escape does the same. The keyboard focus returns to the place in the strip.
 - A tall phone shows about a third of the width of a landscape picture: `focus` in content/placeCards.ts says which third. Check it on a phone size for every new picture.
+
+## Audit of the pictures on the map (2027-01-01)
+- Problem: "Revenir à la carte" opened hidden behind the header once the page had scrolled 60 px past the top of the map. Cause: it was fixed to the top of the picture, and every test had lined the page up first. Fix: `position: sticky` under the header; tested at 60 and 300 px past.
+- Problem: labels overlapped on short phones (320 x 568, and phones held sideways). Cause: sideways phones took the upright layout. Fix: side panel in landscape, tighter spacing on short screens. Swept: 9 places, every picture, FR and EN, ten screen sizes. Left: at 568 x 320 (a 2016 iPhone SE sideways) the two longest photographer lines touch the words.
+- Two tests fail when the machine is loaded and pass alone, before and after this work: navigation "keeps what the guest typed", units "white text readable at 1440px".
