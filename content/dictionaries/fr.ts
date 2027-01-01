@@ -36,7 +36,7 @@ export const fr = {
       "Ici, vous êtes reçus par la famille, pas par une réception. Vous avez une question avant de réserver ? C'est Marie-Claude qui vous répond.",
     hostUnits:
       "3 appartements, un T1 sur jardin et deux T2 vue mer, avec la possibilité de prendre vos repas sur votre terrasse privative. Climatisation, wifi, TV. Parking privé. Idéal en couple, en famille, entre amis ou en privatisation (jusqu'à 10 personnes).",
-    nightTitle: "Puis laissez-vous bercer par le chant des grenouilles une fois la nuit tombée",
+    nightTitle: "Laissez-vous bercer par le chant des grenouilles une fois la nuit tombée",
     reviewsCta: "Lire tous les avis",
     introText:
       "Trois hébergements tout confort posés sur la plage de Sainte-Anne, à deux pas des commerces, restaurants, du marché et du centre-ville.",

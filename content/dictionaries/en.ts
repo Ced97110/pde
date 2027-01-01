@@ -38,7 +38,7 @@ export const en: Dictionary = {
       "You are welcomed here by the family, not a front desk. Got a question before you book? Marie-Claude answers it herself.",
     hostUnits:
       "3 apartments, a garden studio and two one-bedroom flats with a sea view, where you can have your meals on your private terrace. Air conditioning, wifi, TV. Private parking. Ideal for couples, families and friends, or book the whole place (up to 10 guests).",
-    nightTitle: "Then let the tree frogs sing you to sleep once night has fallen",
+    nightTitle: "Let the tree frogs sing you to sleep once night has fallen",
     reviewsCta: "Read all the reviews",
     introText:
       "Three fully-equipped apartments right on the beach in Sainte-Anne, steps from shops, restaurants, the market and the town centre.",
