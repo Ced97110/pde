@@ -68,14 +68,15 @@ test("has the first photograph ready before the first notch", async ({ page }) =
 });
 
 for (const [width, height] of [[1440, 900], [390, 844]]) {
-  test(`keeps the booking button at hand, in the same place, down to the foot of the page at ${width}px`, async ({ page }) => {
+  test(`keeps the booking button in the same place all along the story, and only there, at ${width}px`, async ({ page }) => {
     await open(page, width, height);
     const button = page.locator(".hero-book");
     await expect(button).toBeVisible();
     const home = (await button.boundingBox())!;
-    const end = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
-    for (let share = 0; share <= 1; share += 0.05) {
-      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), end * share);
+    const go = (top: number) => page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top);
+    const last = await step(page, STEPS).evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    for (let share = 0; share <= 1; share += 0.1) {
+      await go(last * share);
       expect(await button.boundingBox(), `at ${Math.round(share * 100)} %`).toEqual(home);
       const isOnTop = await button.evaluate((el) => {
         const box = el.getBoundingClientRect();
@@ -83,14 +84,14 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
       });
       expect(isOnTop, `at ${Math.round(share * 100)} %`).toBe(true);
     }
-    // At the very foot nothing can be scrolled out from under it.
-    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
-    for (const link of await page.locator("footer a, footer p").all()) {
-      const box = await link.boundingBox();
-      if (!box) continue;
-      const isApart = box.y + box.height <= home.y || box.x + box.width <= home.x || box.x >= home.x + home.width;
-      expect(isApart, (await link.textContent()) ?? "").toBe(true);
+    const foot = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (const top of [last + height, (last + foot) / 2, foot]) {
+      await go(top);
+      await expect(button).toBeHidden();
     }
+    // Back in the story, it is back too.
+    await go(last);
+    await expect(button).toBeVisible();
   });
 
   test(`keeps the sentences clear of the button, which opens the calendar in the middle of the story, at ${width}px`, async ({ page }) => {

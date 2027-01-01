@@ -1939,23 +1939,25 @@ body:has(.mobile-booking-bar) footer {
 }
 
 /* The button of the hero grows into the panel (components/HeroBooking.tsx): same ground, same foot, same middle. */
-/* The button keeps its place on the screen all the way down the home page: the pictures pass behind it. */
+/* The button keeps its place on the screen all along the story: the pictures pass behind it. */
 .hero-booking {
   position: fixed;
   z-index: 40;
   bottom: calc(var(--cta-foot) + env(safe-area-inset-bottom));
   left: 50%;
   translate: -50% 0;
+  transition: opacity 300ms ease-out, visibility 300ms;
 }
 
-/* A hairline, so that it still shows on the night blue of the map and the footer. */
+/* The story is over (components/HeroBooking.tsx). */
+.hero-booking[data-away] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* A hairline, so that it still shows on the darkest pictures. */
 .hero-book {
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.5);
-}
-
-/* The last lines of the page stop above the button. */
-body:has(.hero-booking) footer {
-  padding-bottom: calc(var(--cta-foot) + 5rem);
 }
 
 .hero-panel {
@@ -2015,6 +2017,7 @@ body:has(.hero-booking) footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-booking,
   .hero-words {
     transition: none;
   }
