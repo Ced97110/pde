@@ -264,6 +264,13 @@ h3,
   background: var(--highlight);
 }
 
+/* White like the plates of the next sentences: the water of the photograph is too dark under the ink. */
+.hero-plate {
+  padding: 1.25rem 1.75rem;
+  text-align: center;
+  background: var(--ground);
+}
+
 .hero-title {
   max-width: 64rem;
   margin-inline: auto;
@@ -272,15 +279,15 @@ h3,
 }
 
 /* The inline bootstrap hides these before paint; the delayed reveal covers a failed intro. */
-html[data-hero-intro="pending"] .hero-media,
 html[data-hero-intro="pending"] .hero-book {
   visibility: hidden;
   animation: hero-failsafe 0s 3s forwards;
 }
 
-/* On a phone the title never waits for the script: it is what the visitor came to read. */
+/* On a phone the title and the photograph show from the first paint, before any script (components/HeroIntro.tsx). */
 @media (min-width: 768px) {
-  html[data-hero-intro="pending"] .hero-title {
+  html[data-hero-intro="pending"] .hero-title,
+  html[data-hero-intro="pending"] .hero-media {
     visibility: hidden;
     animation: hero-failsafe 0s 3s forwards;
   }
@@ -289,6 +296,228 @@ html[data-hero-intro="pending"] .hero-book {
 @keyframes hero-failsafe {
   to {
     visibility: visible;
+  }
+}
+
+/* The journey from the lagoon to the house. At rest, and without JavaScript or under reduced motion, its photographs
+   follow one another, each above its sentence. */
+.journey {
+  position: relative;
+  background: var(--ground);
+}
+
+.journey-photo {
+  position: relative;
+  height: 75svh;
+}
+
+.journey-sentence {
+  padding: 2rem var(--page-margin) 4rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.journey-anchor {
+  position: absolute;
+}
+
+.journey-canvas,
+.journey-rail,
+html:not([data-journey="live"]) .journey-anchor {
+  display: none;
+}
+
+/* Live: one stage stays on screen for seven screens of scroll. It is as tall as the large screen of a phone, so nothing
+   moves when its bars fold; the words keep to the small screen, so the bars never cover them. */
+html[data-journey="live"] .journey {
+  height: calc(700lvh - 5rem);
+}
+
+html[data-journey="live"] .journey-stage {
+  position: sticky;
+  top: 5rem;
+  height: calc(100lvh - 5rem);
+  overflow: hidden;
+}
+
+html[data-journey="live"] .hero {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(100svh - 5rem);
+  overflow: visible;
+  background: none;
+}
+
+html[data-journey="live"] .hero-media {
+  bottom: auto;
+  height: calc(100lvh - 5rem);
+}
+
+html[data-journey="live"] .hero-copy {
+  z-index: 3;
+}
+
+html[data-journey="live"] .hero-copy > :not(.hero-book) {
+  opacity: var(--sentence-0, 1);
+}
+
+html[data-journey="live"] .journey-photo {
+  position: absolute;
+  inset: 0;
+  display: none;
+  height: auto;
+  opacity: 0;
+}
+
+html[data-journey="live"] .journey-photo[data-near] {
+  display: block;
+}
+
+html[data-journey="live"] .journey-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+
+html[data-journey="live"] .journey[data-canvas] .journey-canvas {
+  visibility: visible;
+}
+
+/* Painted once, by the canvas. */
+html[data-journey="live"] .journey[data-canvas] .journey-photo {
+  visibility: hidden;
+}
+
+/* Each sentence lands where the title stood, above the button that never leaves. */
+html[data-journey="live"] .journey-sentence {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100lvh - 100svh + 3rem + 2.475rem + 1rem);
+  left: 50%;
+  width: max-content;
+  max-width: min(30rem, 100% - 2 * var(--page-margin));
+  padding: 1.5rem 1.75rem;
+  background: var(--ground);
+  opacity: var(--shown);
+  transform: translate(-50%, calc((1 - var(--shown)) * 0.75rem));
+  pointer-events: none;
+}
+
+html[data-journey="live"] .journey-rail {
+  --stop: 2.25rem;
+  position: absolute;
+  z-index: 4;
+  top: 1rem;
+  right: 0;
+  display: block;
+  width: 2.25rem;
+  padding-block: 0.25rem;
+  background: var(--ground);
+}
+
+/* The path itself, from the first point to the last. */
+.journey-rail::before {
+  content: "";
+  position: absolute;
+  top: calc(0.25rem + var(--stop) / 2);
+  bottom: calc(0.25rem + var(--stop) / 2);
+  left: calc(50% - 0.5px);
+  width: 1px;
+  background: var(--line);
+}
+
+.journey-rail a {
+  position: relative;
+  display: grid;
+  height: var(--stop);
+  place-items: center;
+}
+
+.journey-rail a:focus-visible {
+  outline-offset: -2px;
+}
+
+.journey-dot {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--ground);
+  transition: transform 200ms ease-out;
+}
+
+.journey-rail a:hover .journey-dot {
+  transform: scale(1.6);
+}
+
+.journey-marker {
+  position: absolute;
+  z-index: 1;
+  top: calc(0.25rem + (var(--stop) - 1.25rem) / 2);
+  left: calc(50% - 0.625rem);
+  display: grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  transform: translateY(calc(var(--step, 0) * var(--stop)));
+  pointer-events: none;
+}
+
+.journey[data-step="6"] .journey-marker svg {
+  visibility: hidden;
+}
+
+.journey-name {
+  position: absolute;
+  right: 100%;
+  padding: 0.5rem 0.75rem;
+  background: var(--ground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.journey-rail a:focus-visible .journey-name {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .journey-rail a:hover .journey-name {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 640px) {
+  html[data-journey="live"] .journey-sentence {
+    bottom: calc(100lvh - 100svh + 4rem + 2.475rem + 1.5rem);
+  }
+}
+
+@media (min-width: 768px) {
+  html[data-journey="live"] .journey-rail {
+    top: calc((100svh - 5rem) / 2);
+    transform: translateY(-50%);
+  }
+
+  .journey-sentence .title-type {
+    font-size: var(--type-h3);
+  }
+}
+
+/* One line where there is room, to hide less of the photograph. */
+@media (min-width: 1024px) {
+  html[data-journey="live"] .journey-sentence {
+    max-width: calc(100% - 10rem);
+    padding-block: 1.25rem;
   }
 }
 
@@ -953,31 +1182,6 @@ body:has(.mobile-booking-bar) footer {
   font-size: var(--type-h4);
   line-height: 1;
   text-decoration: none;
-}
-
-.sunrise-photo {
-  width: 100%;
-  height: 75svh;
-  object-fit: cover;
-}
-
-.sunrise-title {
-  padding: 2rem var(--page-margin) 0;
-}
-
-@media (min-width: 1024px) and (orientation: landscape) {
-  .sunrise-photo {
-    height: calc(100svh - 5rem);
-    object-position: 50% 78%;
-  }
-
-  .sunrise-title {
-    position: absolute;
-    top: 26%;
-    right: var(--page-margin);
-    left: 50%;
-    padding: 0;
-  }
 }
 
 /* The shoes at the water's edge and the ridges on the horizon stay in frame at every width. */

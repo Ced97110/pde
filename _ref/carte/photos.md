@@ -7,8 +7,8 @@ From Wikimedia Commons, 960 px thumbnails cropped to 3:2. The licences ask for t
 - malendure.jpg: "Malendure et ilets pigeon - Guadeloupe - 2006.JPG", Grook Da Oger, CC BY-SA 2.5 — https://commons.wikimedia.org/wiki/File:Malendure_et_ilets_pigeon_-_Guadeloupe_-_2006.JPG
 - bains_jaunes.jpg: "Bains jaunes - Basse Terre - Guadeloupe - Aout 2006.JPG", sent by the owner from Wikimedia Commons — https://commons.wikimedia.org/wiki/File:Bains_jaunes_-_Basse_Terre_-_Guadeloupe_-_Aout_2006.JPG (author and licence to read on the page; people can be recognised on it)
 
-Sent by the owner in the conversation on 2027-01-01, 2000 px wide, no author or licence in the files; the owner confirmed on 2027-01-01 that they are cleared for the site: gosier-phare, pointe_chateaux-croix, grande_vigie-falaises, malendure-plage, ecrevisses-cascade, soufriere-dome, bains_jaunes-bassin (people can be recognised on it).
+Sent by the owner in the conversation on 2027-01-01, 2000 px wide, no author or licence in the files; the owner confirmed on 2027-01-01 that they are cleared for the site: gosier-phare, pointe_chateaux-croix, grande_vigie-falaises, malendure-plage, ecrevisses-cascade, soufriere-dome, bourg-place, bains_jaunes-bassin (people can be recognised on it).
 
 The beach uses the owner's own photographs (images/hero/plage.jpg, gallery 2026-10-31-9 and 2026-12-29-1). The Commons picture of the beach (960 px) and the aerial crop of the Écrevisses were removed on 2027-01-01.
 
-Aerial crops of the IGN photograph, about 1.1 km wide: soufriere (second picture), bourg (temporary, its only one). Candidate for bourg: https://commons.wikimedia.org/wiki/File:Market_in_Saint-Anne.JPG
+Aerial crop of the IGN photograph, about 1.1 km wide: soufriere (second picture).

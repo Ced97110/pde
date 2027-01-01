@@ -22,6 +22,7 @@ export const en: Dictionary = {
       "Seaside holiday rentals right on the town beach of Sainte-Anne, Guadeloupe",
   },
   home: {
+    journeyLabel: "The steps, from the lagoon to the house",
     manifesto: 
       "Your apartment is right on the beach in Sainte-Anne, so you can swim at any hour.",
     beachPhotoAlt: "Bedroom opening onto the balcony, the palm trees and the sea",
@@ -31,8 +32,6 @@ export const en: Dictionary = {
       "You are welcomed here by the family, not a front desk. Got a question before you book? Marie-Claude answers it herself.",
     hostUnits:
       "3 apartments, a garden studio and two one-bedroom flats with a sea view, where you can have your meals on your private terrace. Air conditioning, wifi, TV. Private parking. Ideal for couples, families and friends, or book the whole place (up to 10 guests).",
-    sunriseTitle: "Swim at sunrise, in perfect peace",
-    sunrisePhotoAlt: "Sunrise over the lagoon, palm trees at the water's edge",
     lagoonTitle: "By the lagoon",
     lagoonBeach:
       "The town beach of Sainte-Anne is the most beautiful beach in Guadeloupe: fine white sand, turquoise water sheltered by the coral reef, leaning palm trees, small coves.",

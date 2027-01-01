@@ -1,5 +1,4 @@
 import { test, expect, type Page } from "@playwright/test";
-import { worstInkContrast } from "./contrast";
 
 const open = async (page: Page, width: number, height: number, route = "/fr") => {
   await page.setViewportSize({ width, height });
@@ -10,36 +9,10 @@ const open = async (page: Page, width: number, height: number, route = "/fr") =>
 test("follows one day, from the room to the night", async ({ page }) => {
   await open(page, 1440, 900);
   const order = await page.locator("main section").evaluateAll((list) =>
-    list.map((el) => ["hero", "manifesto", "beach-cover", "sunrise", "lagoon", "host", "reviews", "distances", "night", "beach"].find((name) => el.classList.contains(name))),
+    list.map((el) => ["journey", "manifesto", "beach-cover", "lagoon", "host", "reviews", "distances", "night", "beach"].find((name) => el.classList.contains(name))),
   );
-  expect(order).toEqual(["hero", "manifesto", "beach", "beach-cover", "sunrise", "lagoon", "host", "reviews", "distances", "night"]);
+  expect(order).toEqual(["journey", "manifesto", "beach", "beach-cover", "lagoon", "host", "reviews", "distances", "night"]);
 });
-
-for (const [width, height] of [[1920, 1080], [1440, 900], [1024, 768]]) {
-  test(`writes the sunrise title in a readable sky at ${width}px`, async ({ page }) => {
-    await open(page, width, height);
-    const title = page.locator(".sunrise-title");
-    await title.scrollIntoViewIfNeeded();
-    const photo = page.locator(".sunrise-photo");
-    await photo.evaluate((image: HTMLImageElement) => image.decode());
-    expect(await photo.evaluate((image: HTMLImageElement) => image.currentSrc)).toContain("paysage");
-    const box = (await title.boundingBox())!;
-    await title.evaluate((el) => (el.style.visibility = "hidden"));
-    expect(await worstInkContrast(page, await page.screenshot({ clip: box }))).toBeGreaterThanOrEqual(3);
-  });
-}
-
-for (const [width, height] of [[768, 1024], [1024, 1366], [390, 844], [320, 640]]) {
-  test(`puts the sunrise title under the upright photo at ${width}x${height}`, async ({ page }) => {
-    await open(page, width, height);
-    const photo = page.locator(".sunrise-photo");
-    await photo.scrollIntoViewIfNeeded();
-    await photo.evaluate((image: HTMLImageElement) => image.decode());
-    expect(await photo.evaluate((image: HTMLImageElement) => image.currentSrc)).toContain("portrait");
-    const [image, title] = [(await photo.boundingBox())!, (await page.locator(".sunrise-title").boundingBox())!];
-    expect(title.y).toBeGreaterThanOrEqual(image.y + image.height);
-  });
-}
 
 // Where the house stands in the 1400x934 photo, as shares of its width and height.
 const HOUSE = { left: 0.515, right: 0.57, top: 0.57, bottom: 0.64 };
@@ -141,7 +114,6 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
 test("is translated", async ({ page }) => {
   await open(page, 1440, 900, "/en");
   await expect(page.locator(".distances h2")).toHaveText("From your door");
-  await expect(page.locator(".sunrise-title")).toHaveText("Swim at sunrise, in perfect peace");
 });
 
 for (const route of ["/fr", "/en", "/fr/situation"]) {
@@ -293,7 +265,7 @@ test("turns the pictures of a place with the arrows, the keyboard or a swipe", a
   await expect(island.getByRole("img", { name: "Le sommet fumant de la Soufrière et une cascade dans la forêt" })).toBeInViewport({ ratio: 0.9 });
   await expect(island.getByRole("link", { name: "Voir la page des Îles de Guadeloupe" })).toHaveAttribute("href", /lesilesdeguadeloupe\.com\/decouvrir\/espaces-naturels\/le-volcan-la-soufriere\/$/);
   await island.locator(".island-list").getByRole("button", { name: /Le bourg/ }).click();
-  await expect(island.getByRole("img", { name: "Le bourg de Sainte-Anne vu du ciel" })).toBeVisible();
+  await expect(island.getByRole("img", { name: "La place de Sainte-Anne, ses palmiers et le clocher de l’église" })).toBeVisible();
   await expect(count).toHaveCount(0);
 });
 
