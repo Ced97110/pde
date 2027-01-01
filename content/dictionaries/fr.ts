@@ -42,7 +42,6 @@ export const fr = {
   },
   distances: {
     title: "Depuis votre porte",
-    photoAlt: "Des chaussures laissées au bord de l'eau, deux baigneurs et la Basse-Terre à l'horizon",
     walk: "à pied",
     drive: "en voiture",
   },

@@ -44,7 +44,6 @@ export const en: Dictionary = {
   },
   distances: {
     title: "From your door",
-    photoAlt: "Shoes left at the water's edge, two swimmers and Basse-Terre on the horizon",
     walk: "on foot",
     drive: "by car",
   },

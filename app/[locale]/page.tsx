@@ -134,15 +134,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       </section>
 
       <section className="distances evening pt-20 sm:pt-28">
-        <Image
-          src="/images/aube/chaussures.jpg"
-          alt={typographic(dict.distances.photoAlt)}
-          width={1600}
-          height={1200}
-          sizes="(min-width: 768px) 100vw, 170vw"
-          className="distance-photo w-full"
-        />
-        <div className="distances-title px-[var(--page-margin)] pt-28">
+        <div className="distances-title px-[var(--page-margin)]">
           <h2 data-reveal className="section-title text-persienne">
             {dict.distances.title}
           </h2>
