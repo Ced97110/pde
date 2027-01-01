@@ -177,7 +177,10 @@ for (const [width, height] of [[1920, 1080], [1440, 900], [1024, 768], [768, 102
     expect(hero).toMatchObject({ x: 0, y: 0, width, height });
     const photo = page.locator(".hero img");
     await expect(photo).toHaveCount(1);
-    expect(await photo.boundingBox()).toEqual(hero);
+    // On a wide screen the picture is pressed into the screen: a hair more or less than its height.
+    const box = (await photo.boundingBox())!;
+    expect(box).toMatchObject({ x: 0, y: 0, width });
+    expect(Math.abs(box.height - height)).toBeLessThanOrEqual(height > width / 2 ? 1 : height);
   });
 
   test(`keeps the white text readable over the photo at ${width}px`, async ({ page }) => {
@@ -283,22 +286,29 @@ test("still shows the hero photo when its script fails", async ({ page }) => {
   await expect.poll(() => opacityOf(page), { timeout: 6_000 }).toBe(1);
 });
 
-// The top of the palm in the 2000x1535 photo, as a share of its height. Sky was added above it so that no screen cuts it.
+// In the 2000x1535 photo, as shares of its height: the top of the palm, and the sand at its foot. Sky was added above
+// the palm so that no screen cuts it.
 const PALM_TOP = 240 / 1535;
+const SAND = 1425 / 1535;
 
-for (const [width, height] of [[1920, 1080], [1440, 900], [1024, 768], [768, 1024], [390, 844], [844, 390]]) {
-  test(`keeps the whole top of the palm under the header at ${width}x${height}`, async ({ page }) => {
+for (const [width, height] of [[1920, 1080], [1536, 864], [1440, 900], [1280, 800], [1024, 768], [768, 1024], [390, 844], [844, 390]]) {
+  test(`shows the palm from its top to the sand at ${width}x${height}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width, height });
     await page.goto("/fr");
-    const top = await heroPhoto(page).evaluate((el: HTMLImageElement, share) => {
+    const [top, sand, pressed] = await heroPhoto(page).evaluate((el: HTMLImageElement, shares) => {
       const box = el.getBoundingClientRect();
-      const scale = Math.max(box.width / el.naturalWidth, box.height / el.naturalHeight);
+      // The picture box before it is pressed, and the photograph laid in it by `object-fit: cover`.
+      const scale = Math.max(el.offsetWidth / el.naturalWidth, el.offsetHeight / el.naturalHeight);
       const high = el.naturalHeight * scale;
       const focus = parseFloat(getComputedStyle(el).objectPosition.split(" ")[1]) / 100;
-      return box.top - (high - box.height) * focus + high * share;
-    }, PALM_TOP);
-    const header = (await page.getByRole("banner").boundingBox())!;
-    expect(top).toBeGreaterThanOrEqual(header.y + header.height);
+      const pressed = box.height / el.offsetHeight;
+      return [...shares.map((share) => box.top + (high * share - (high - el.offsetHeight) * focus) * pressed), pressed];
+    }, [PALM_TOP, SAND]);
+    // Sky above the palm, and never a picture pressed by more than an eighth.
+    expect(top).toBeGreaterThanOrEqual(24);
+    expect(pressed).toBeGreaterThanOrEqual(0.875);
+    // A phone held sideways is too low for both: it keeps the palm.
+    if (width / height < 2) expect(sand).toBeLessThanOrEqual(height);
   });
 }
