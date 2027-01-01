@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { worstWhiteContrast } from "./contrast";
 
-const STEPS = 2;
+const STEPS = 1;
 const step = (page: Page, index: number) => page.locator(".walk-step").nth(index);
 const topOf = (page: Page, index: number) => step(page, index).evaluate((el) => Math.round(el.getBoundingClientRect().top));
 
@@ -83,17 +83,23 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await open(page, width, height);
     await expect(step(page, 0).locator("h2")).toHaveText("Directement sur la plus belle plage de l’île");
     await expect(step(page, 0).locator("p")).toHaveText(/^Votre appartement se situe sur la plage de Sainte-Anne, ce qui vous permet de\s:$/);
-    for (const [index, photo] of [[1, /vue-balcon/], [2, /allee-plage/]] as const) {
+    for (const [index, photo, words] of [
+      [0, /vue-balcon/, ["h2", "p"]],
+      [1, /allee-plage/, [".walk-sentence"]],
+    ] as const) {
       const screen = step(page, index);
       await screen.evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: "instant" }));
       await expect(screen.locator("img")).toHaveAttribute("src", photo);
       await expect.poll(() => screen.locator("img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
-      await expect(screen.locator(".walk-words")).toHaveCSS("opacity", "1");
+      await expect(screen.locator(".walk-words, .walk-opening")).toHaveCSS("opacity", "1");
       await expect(screen.locator(".walk-veil")).toHaveCSS("opacity", "1");
-      const box = (await screen.locator(".walk-sentence").boundingBox())!;
-      const style = await page.addStyleTag({ content: ".walk-words { visibility: hidden }" });
-      expect(await worstWhiteContrast(page, await page.screenshot({ clip: box })), `screen ${index}`).toBeGreaterThanOrEqual(4.5);
-      await style.evaluate((element) => (element as Element).remove());
+      for (const text of words) {
+        await expect(screen.locator(text)).toHaveCSS("color", "rgb(255, 255, 255)");
+        const box = (await screen.locator(text).boundingBox())!;
+        const style = await page.addStyleTag({ content: ".walk-words, .walk-opening { visibility: hidden }" });
+        expect.soft(await worstWhiteContrast(page, await page.screenshot({ clip: box })), `screen ${index}, ${text}`).toBeGreaterThanOrEqual(4.5);
+        await style.evaluate((element) => (element as Element).remove());
+      }
     }
   });
 }
@@ -102,5 +108,5 @@ test("shows every sentence without motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/fr");
   await expect(page.locator(".walk-words")).toHaveCount(STEPS);
-  for (const words of await page.locator(".walk-words").all()) await expect(words).toHaveCSS("opacity", "1");
+  for (const words of await page.locator(".walk-words, .walk-opening").all()) await expect(words).toHaveCSS("opacity", "1");
 });

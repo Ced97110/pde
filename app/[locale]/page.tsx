@@ -66,7 +66,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <section id="plage" className="beach-intro walk">
         <Walk locale={locale}>
           <div className="max-w-xl">
-            <h2 className="section-title text-persienne">{typographic(dict.home.walkTitle)}</h2>
+            <h2 className="section-title">{typographic(dict.home.walkTitle)}</h2>
             <p className="mt-5">{typographic(dict.home.walkText)}</p>
           </div>
         </Walk>

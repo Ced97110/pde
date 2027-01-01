@@ -3,12 +3,12 @@
 import Image from "next/image";
 import { useEffect, useRef, type ReactNode } from "react";
 import type { Locale } from "@/content/business";
-import { walk } from "@/content/walk";
+import { walk, walkOpening, type WalkPhoto } from "@/content/walk";
 import { typographic } from "@/lib/typography";
 
 interface WalkProps {
   locale: Locale;
-  // The white page that opens the story.
+  // The text that opens the story, over the first photograph.
   children: ReactNode;
 }
 
@@ -35,19 +35,13 @@ export function Walk({ locale, children }: WalkProps) {
 
   return (
     <div ref={rootRef} className="walk-stage">
-      <div className="walk-step walk-message">{children}</div>
+      <div className="walk-step walk-message">
+        <Photo photo={walkOpening} locale={locale} />
+        <div className="walk-opening">{children}</div>
+      </div>
       {walk.map((step) => (
         <div key={step.src} className="walk-step">
-          <Image
-            src={step.src}
-            alt={step.alt[locale]}
-            fill
-            quality={75}
-            sizes="(max-width: 767px) 60vh, max(100vw, 150vh)"
-            className="object-cover"
-            style={{ objectPosition: `${step.focus[0] * 100}% ${step.focus[1] * 100}%` }}
-          />
-          <div className="walk-veil" style={{ backgroundColor: `rgb(0 0 0 / ${step.shade})` }} />
+          <Photo photo={step} locale={locale} />
           <div className="walk-words">
             <p className="label leading-normal!">{step.place[locale]}</p>
             <p className="walk-sentence">{typographic(step.sentence[locale])}</p>
@@ -55,5 +49,22 @@ export function Walk({ locale, children }: WalkProps) {
         </div>
       ))}
     </div>
+  );
+}
+
+function Photo({ photo, locale }: { photo: WalkPhoto; locale: Locale }) {
+  return (
+    <>
+      <Image
+        src={photo.src}
+        alt={photo.alt[locale]}
+        fill
+        quality={75}
+        sizes="(max-width: 767px) 60vh, max(100vw, 150vh)"
+        className="object-cover"
+        style={{ objectPosition: `${photo.focus[0] * 100}% ${photo.focus[1] * 100}%` }}
+      />
+      <div className="walk-veil" style={{ backgroundColor: `rgb(0 0 0 / ${photo.shade})` }} />
+    </>
   );
 }

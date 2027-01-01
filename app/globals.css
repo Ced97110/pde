@@ -422,7 +422,7 @@ html[data-hero-intro="pending"] .hero-book {
   }
 }
 
-/* The residence: its text on a white page, then the walk to the sea. It is the curtain that lifts off the photograph of the balcony, whose
+/* The residence: its text over the view from the balcony, then the walk to the sea. It is the curtain that lifts off the photograph of the balcony, whose
    stage starts var(--curtain-height) above its end: it must stay at least that tall. */
 .beach-intro {
   position: relative;
@@ -444,7 +444,12 @@ html[data-hero-intro="pending"] .hero-book {
   min-height: 100svh;
   place-items: center;
   padding: 5rem var(--page-margin) 2rem;
+  color: #ffffff;
   text-align: center;
+}
+
+.walk-opening {
+  position: relative;
 }
 
 .walk-veil {
@@ -474,12 +479,12 @@ html[data-hero-intro="pending"] .hero-book {
 }
 
 /* The photograph first, in full light; then the shade and the words. They leave faster than they come. */
-html[data-motion="live"] .walk-stage[data-live] :is(.walk-veil, .walk-words) {
+html[data-motion="live"] .walk-stage[data-live] :is(.walk-veil, .walk-words, .walk-opening) {
   opacity: 0;
   transition: opacity 0.25s;
 }
 
-html[data-motion="live"] .walk-stage[data-live] [data-current] :is(.walk-veil, .walk-words) {
+html[data-motion="live"] .walk-stage[data-live] [data-current] :is(.walk-veil, .walk-words, .walk-opening) {
   opacity: 1;
   transition: opacity 0.6s 0.35s;
 }
