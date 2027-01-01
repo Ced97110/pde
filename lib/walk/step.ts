@@ -18,3 +18,13 @@ export function chase(shown: number, target: number, seconds: number, pace: numb
   const speed = Math.min(pace, Math.abs(gap) * ARRIVAL);
   return shown + Math.sign(gap) * Math.min(Math.abs(gap), speed * seconds);
 }
+
+// The share of the way between two steps on which the decor moves; on the rest it stands still, with its sentence.
+const MOVING = 2 / 3;
+
+// The picture the decor is sent to after `place` screens: it makes its whole way to the next step over the first two
+// thirds of the scroll between them, then rests there for the last third.
+export function decorAt(place: number): number {
+  const step = Math.floor(place);
+  return step + Math.min(1, (place - step) / MOVING);
+}

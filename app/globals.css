@@ -324,11 +324,9 @@ h3,
 
 /* Fills the screen, under the clear header. The text sits low, in ink on the plain water:
    no veil, so the sea keeps its colour. */
-/* A screen of the story is as tall as the display at its largest (lvh): on a phone whose bars have gone, nothing of the
-   next screen shows. What it holds is placed in the part that always shows (svh). */
+/* A screen of the story is measured on what is left of the display when the bars of the phone are out (svh). */
 .hero {
   min-height: 100svh;
-  min-height: 100lvh;
   /* Starts under the header. */
   margin-top: -5rem;
   background: var(--highlight);
@@ -370,7 +368,6 @@ h3,
   .hero-media {
     --gap: calc(5rem + 12px);
     --room: calc(100svh - var(--gap));
-    --room: calc(100lvh - var(--gap));
     --wide: max(100vw, var(--room) * 2000 / 1182, var(--gap) * 2000 / 149);
   }
 
@@ -448,7 +445,6 @@ html[data-hero-intro="pending"] .hero-book {
   /* Dark until the photograph is there: the words are white. */
   background: var(--persienne);
   height: 100svh;
-  height: 100lvh;
   overflow: hidden;
 }
 
@@ -456,10 +452,8 @@ html[data-hero-intro="pending"] .hero-book {
   display: grid;
   height: auto;
   min-height: 100svh;
-  min-height: 100lvh;
   place-items: center;
   padding: 5rem var(--page-margin) 2rem;
-  padding-bottom: calc(2rem + 100lvh - 100svh);
   color: #ffffff;
   text-align: center;
 }
@@ -469,18 +463,18 @@ html[data-hero-intro="pending"] .hero-book {
 }
 
 /* With its script: a stage that stays on the screen for one screen of scroll a picture, each picture coming over the
-   one before (its opacity is set by the script). */
+   one before (its opacity is set by the script). The stage is measured on what is left of the display when the bars of
+   the phone are out (svh), and so are the scroll and the place of the words. Only the photographs go further down, to
+   the foot of the whole display (lvh): once the bars are gone, no empty band shows under the stage. */
 html[data-motion="live"] .walk-stage[data-live] {
   height: calc(var(--pictures) * 100svh);
-  height: calc(var(--pictures) * 100lvh);
+  overflow: clip;
 }
 
 html[data-motion="live"] .walk-stage[data-live] .walk-pin {
   position: sticky;
   top: 0;
   height: 100svh;
-  height: 100lvh;
-  overflow: hidden;
 }
 
 html[data-motion="live"] .walk-stage[data-live] .walk-step {
@@ -488,6 +482,11 @@ html[data-motion="live"] .walk-stage[data-live] .walk-step {
   inset: 0;
   height: auto;
   min-height: 0;
+  overflow: visible;
+}
+
+html[data-motion="live"] .walk-stage[data-live] .walk-step > :is(img, .walk-veil) {
+  height: 100lvh !important;
 }
 
 .walk-veil {
@@ -499,7 +498,6 @@ html[data-motion="live"] .walk-stage[data-live] .walk-step {
   position: absolute;
   /* Above the booking button, which stays on the screen. */
   inset: auto 0 calc(var(--cta-foot) + 4.5rem);
-  bottom: calc(100lvh - 100svh + var(--cta-foot) + 4.5rem);
   display: grid;
   justify-items: center;
   gap: 0.75rem;
@@ -526,7 +524,7 @@ html[data-motion="live"] .walk-stage[data-live] :is(.walk-veil, .walk-words, .wa
 
 html[data-motion="live"] .walk-stage[data-live] [data-current] :is(.walk-veil, .walk-words, .walk-opening) {
   opacity: 1;
-  transition: opacity 0.6s 0.35s;
+  transition: opacity 0.6s 0.1s;
 }
 
 /* The path of the story, at the edge of the screen: a point a screen, and a marker that goes from point to point as

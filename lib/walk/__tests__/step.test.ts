@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chase, stepAt } from "../step";
+import { chase, decorAt, stepAt } from "../step";
 
 describe("stepAt", () => {
   it("counts the screens gone by", () => {
@@ -40,5 +40,22 @@ describe("chase", () => {
 
   it("never passes its target", () => {
     expect(chase(2.95, 3, 10, 0.5)).toBe(3);
+  });
+});
+
+describe("decorAt", () => {
+  it("rests on each step", () => {
+    expect(decorAt(2)).toBe(2);
+    expect(decorAt(3)).toBe(3);
+  });
+
+  it("makes its whole way over the first two thirds of the scroll between two steps", () => {
+    expect(decorAt(2 + 1 / 3)).toBeCloseTo(2.5);
+    expect(decorAt(2 + 2 / 3)).toBeCloseTo(3);
+  });
+
+  it("stands still on the last third", () => {
+    expect(decorAt(2.7)).toBe(3);
+    expect(decorAt(2.99)).toBe(3);
   });
 });

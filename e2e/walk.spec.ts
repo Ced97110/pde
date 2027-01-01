@@ -48,6 +48,29 @@ test("lets the wheel choose where the page stops", async ({ page }) => {
   expect(Math.round(await page.evaluate(() => window.scrollY))).toBe(2.3 * 900 + 100);
 });
 
+test("moves the decor over two thirds of the way between two steps, then rests it with its whole sentence", async ({ page }) => {
+  await open(page, 1440, 900);
+  const words = (index: number) => step(page, index).locator(".walk-words");
+  // On a step: its picture and its sentence.
+  await go(page, 2 * 900);
+  await expect.poll(() => decor(page)).toBe(2);
+  await expect(words(1)).toHaveCSS("opacity", "1");
+  // A third of the way: the decor is half-way, and no sentence shows.
+  await go(page, (2 + 1 / 3) * 900);
+  await expect.poll(() => decor(page)).toBeCloseTo(2.5, 2);
+  await expect(words(1)).toHaveCSS("opacity", "0");
+  await expect(words(2)).toHaveCSS("opacity", "0");
+  expect(await opacity(page, 2)).toBeCloseTo(0.5, 2);
+  // Two thirds: the decor is there. It no longer moves on the last third, where the sentence shows whole.
+  for (const share of [0.68, 0.8, 0.95, 1]) {
+    await go(page, (2 + share) * 900);
+    await expect.poll(() => decor(page), `at ${share}`).toBe(3);
+    expect(await opacity(page, 2)).toBe(1);
+    await expect(words(2), `at ${share}`).toHaveCSS("opacity", "1");
+    await expect(step(page, 2).locator(".walk-veil")).toHaveCSS("opacity", "1");
+  }
+});
+
 test("moves the decor on by half a step a second at most, each picture in its turn", async ({ page }) => {
   test.setTimeout(40_000);
   await open(page, 1440, 900);
