@@ -103,7 +103,7 @@ test("follows the wheel, smoothed by Lenis, and never traps it", async ({ page }
   await open(page, SCREENS[0]);
   await expect(page.locator("html")).toHaveClass(/lenis/);
   await page.mouse.move(700, 500);
-  for (let index = 0; index < 20; index++) await page.mouse.wheel(0, 400);
+  for (let index = 0; index < 17; index++) await page.mouse.wheel(0, 400);
   await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 10_000 }).toBeGreaterThan(7 * 900);
   await expect(page.locator(".manifesto")).toBeInViewport();
 });
