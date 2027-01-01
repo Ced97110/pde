@@ -1,6 +1,8 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { mapPlaces } from "@/content/map";
+import { placeCards } from "@/content/placeCards";
 import { units } from "@/content/units";
 import { weeklyRates } from "@/content/pricing";
 import { fr } from "@/content/dictionaries/fr";
@@ -35,6 +37,20 @@ describe("unit photos", () => {
     expect(new Set(all).size).toBe(all.length);
     for (const src of all) {
       expect(existsSync(path.join(process.cwd(), "public", src))).toBe(true);
+    }
+  });
+});
+
+describe("place photos", () => {
+  it("gives every place of the map at least one photo, each a real file with its description in both languages", () => {
+    for (const { id } of mapPlaces) {
+      const { photos } = placeCards[id];
+      expect(photos.length, id).toBeGreaterThan(0);
+      expect(new Set(photos.map(({ src }) => src)).size, id).toBe(photos.length);
+      for (const { src, alt } of photos) {
+        expect(existsSync(path.join(process.cwd(), "public", src)), src).toBe(true);
+        expect(alt.fr && alt.en, src).toBeTruthy();
+      }
     }
   });
 });

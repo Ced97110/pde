@@ -5,8 +5,8 @@ Lire d'abord `_ref/STATUS.md` (journal des problèmes, causes et solutions) et `
 
 ## Où en est la carte
 - `components/IslandMap.tsx` : carte 3D (three.js, `lib/map3d/scene.ts`), bande de 9 lieux, survol de la route au clic.
-- Au clic : une fiche (`.island-card`) avec photo, nom, résumé (`content/placeCards.ts`, FR/EN), temps et distance, lien vers la page du lieu sur lesilesdeguadeloupe.com.
-- Téléphone (< 768 px) : fiche AU-DESSUS de la carte (`.island-stage` en colonne), photo en grand 2:1, nom écrit sur la photo, croix pour revenir. Ordinateur : fiche dans le coin haut gauche de la carte.
+- Au clic (depuis le 01/01/2027) : la plongée, puis les photos du lieu prennent toute la carte, bord à bord (`components/PlacePhotos.tsx`, liste `photos` dans `content/placeCards.ts`) ; le texte reste dans les marges. Ajouter une photo = un fichier dans `public/map/photos/` et une ligne dans `photos`.
+- Téléphone (< 768 px) : photo en haut sur toute la largeur, texte dessous, croix pour revenir. Ordinateur : texte dans un panneau en bas à gauche de la photo. La bande des lieux reste au pied.
 - La plongée (vue rapprochée) a été supprimée à la demande du propriétaire.
 - Passe « photoréaliste » (30/12) : relief, lumière, ombres portées et fonds marins viennent de l'IGN RGE ALTI ; vue à 45° sur ordinateur. Détail, limites et ce qui n'est pas fait (bâtiments en volume) : dernière section de `_ref/STATUS.md`.
 
@@ -20,7 +20,7 @@ Lire d'abord `_ref/STATUS.md` (journal des problèmes, causes et solutions) et `
 - Aperçu Vercel : chaque envoi sur la branche lance trois constructions (projets `pde`, `pde-dyz9`, `pieddsleau`) ; grouper les envois.
 
 ## Ce qui reste à faire
-1. Photos : 3 fiches gardent une vue aérienne provisoire — bourg, ecrevisses, soufriere. Le propriétaire doit envoyer l'image dans la conversation (liens dans `_ref/carte/photos.md`). Installer en 960x640 dans `public/map/photos/<id>.jpg`, corriger le texte `alt` dans `content/placeCards.ts`.
+1. Photos : seul le bourg garde une vue aérienne provisoire ; la cascade n’a qu’une photo. Confirmer l’origine et les droits des 7 photos envoyées le 01/01/2027 (voir `_ref/carte/photos.md`).
 2. Liens Îles de Guadeloupe : 7 adresses jamais ouvertes (trouvées par moteur de recherche), 6 en anglais ; aucune pour gosier et malendure. Le propriétaire doit dire si elles s'ouvrent ; lui demander les adresses françaises.
 3. Question posée, sans réponse : sur ordinateur, sortir aussi la fiche de la carte pour que la route ne passe jamais dessous ?
 4. Demande d'origine non satisfaite : AFFICHER la page du site des Îles de Guadeloupe dans la carte (seul un lien existe). Impossible à tester depuis une session (voir pièges).

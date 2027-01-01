@@ -1149,130 +1149,157 @@ body:has(.mobile-booking-bar) footer {
   margin: 0 var(--page-margin) 1.25rem;
 }
 
-/* The card of the chosen place: its photograph, then a few words. */
+/* The chosen place: its photographs fill the map, edge to edge, down to the strip of places. */
 .island-stage {
+  --strip: 4.25rem;
   position: relative;
 }
 
 .island-card {
   position: absolute;
-  top: 1rem;
-  left: var(--page-margin);
+  inset: 0 0 var(--strip);
   z-index: 2;
-  width: 21rem;
-  background: rgb(4 28 51 / 0.88);
   opacity: 0;
   pointer-events: none;
 }
 
-/* The card is there from the click, for screen readers; it melts into the picture once the dive has ended. */
+/* It is there from the click, for screen readers. Once the dive has ended, it opens from the place itself, which the
+   camera holds a little above the middle of the map (COVERED in lib/map3d/scene.ts). */
 .island-card[data-shown] {
-  /* Not quite 1, which nobody can see. With a fully opaque card over part of the canvas, Chromium stops showing the rest
-     of the map on some phone sizes (360 x 640, 430 x 932). */
+  /* Not quite 1, which nobody can see. With something fully opaque over part of the canvas, Chromium stops showing the
+     rest of the map on some phone sizes (360 x 640, 430 x 932). */
   opacity: 0.999;
   pointer-events: auto;
-  transition: opacity 0.6s ease-out;
+  transition: opacity 0.3s ease-out;
+  animation: island-open 0.9s var(--ease-menu);
 }
 
-/* Someone moving through the card with the keyboard must see where they are. */
+@keyframes island-open {
+  from {
+    clip-path: circle(0 at 50% calc(50% - 2rem));
+  }
+  to {
+    clip-path: circle(75% at 50% calc(50% - 2rem));
+  }
+}
+
+/* Someone moving through it with the keyboard must see where they are. */
 .island-card:focus-within {
   opacity: 0.999;
 }
 
-.island-photo {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
+.island-place {
+  position: relative;
+  height: 100%;
   background: var(--night);
 }
 
-.island-words {
-  padding: 0.75rem 1rem 1rem;
+.island-photos {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
 
-/* Who took the photograph, written in its upper corner so the card keeps its height. */
+.island-photos:focus-visible {
+  outline-color: var(--lamp);
+  outline-offset: -2px;
+}
+
+.island-photos li {
+  position: relative;
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.island-photo {
+  object-fit: cover;
+}
+
+/* The words keep to the margins of the page, over the foreground of the photograph. */
+.island-words {
+  position: absolute;
+  bottom: var(--page-margin);
+  left: var(--page-margin);
+  width: 24rem;
+  padding: 1.25rem;
+  background: rgb(4 28 51 / 0.88);
+}
+
+/* Who took the photograph, written in its upper corner. */
 .island-photo-credit {
   position: absolute;
   top: 0;
-  left: 0;
+  left: var(--page-margin);
   padding: 0 0.5rem;
   font-size: 0.75rem;
   line-height: 1.5rem;
   background: rgb(4 28 51 / 0.88);
 }
 
-@media (max-height: 760px) {
-  .island-photo {
-    aspect-ratio: 2 / 1;
+/* Turning the photographs: two arrows, and how many there are. */
+.island-turn {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.island-turn button {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 2.75rem;
+  border: 1px solid currentColor;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.island-turn button:first-child svg {
+  transform: scaleX(-1);
+}
+
+.island-turn button[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .island-turn button:not([aria-disabled="true"]):hover {
+    background: var(--lamp);
+    border-color: var(--lamp);
+    color: var(--night);
   }
 }
 
-/* On a phone the photograph leads: the name is written on it, and the words below stay short so the island remains in sight. */
+/* On a phone the words stand under the photograph, which keeps its full width and all the height they leave. */
 @media (max-width: 767px) {
-  /* One screen for both: the dive fills it, then the card takes the top and the place slides into the part below
-     (`cover` in lib/map3d/scene.ts). The map keeps its size, so nothing jumps when the card comes. */
-  .island-card {
-    top: 0;
-    right: 0;
-    left: 0;
+  .island-place {
     display: grid;
-    grid-template-columns: auto 1fr;
-    width: auto;
-    padding-bottom: 0.625rem;
-    background: var(--night);
+    grid-template-rows: minmax(0, 1fr) auto;
   }
 
   .island-words {
-    display: contents;
+    position: static;
+    width: auto;
+    padding: 0.75rem var(--page-margin);
+    background: none;
   }
 
-  .island-photo,
-  .island-words > * {
-    grid-column: 1 / -1;
-  }
-
-  .island-photo {
-    grid-row: 1;
-    aspect-ratio: 2 / 1;
-    /* On a phone held sideways, some of the map must remain under the card. */
-    max-height: 36svh;
-  }
-
-  .island-words > * {
-    margin-inline: 0.75rem;
-  }
-
-  .island-words .island-name {
-    grid-row: 1;
-    align-self: end;
-    justify-self: start;
-    margin: 0;
-    padding: 0.25rem 0.75rem;
-    font-size: 1rem;
-    background: rgb(4 28 51 / 0.88);
-  }
-
-  .island-words .island-name + p {
-    margin-top: 0.5rem;
-  }
-
-  /* The time is already written under the name in the strip below. */
-  .island-words .island-facts {
-    display: none;
-  }
-
-  .island-words .island-page {
-    justify-self: start;
-    margin-top: 0.375rem;
+  .island-turn {
+    justify-content: space-between;
+    margin-top: 0.75rem;
   }
 
   /* The way back is a cross on the photograph; its words stay for screen readers. */
   .island-words .island-back {
-    grid-row: 1;
-    align-self: start;
-    justify-self: end;
+    position: absolute;
+    top: 0;
+    right: 0;
     width: 2.75rem;
     height: 2.75rem;
     margin: 0;
@@ -1308,20 +1335,23 @@ body:has(.mobile-booking-bar) footer {
 .island-page {
   display: block;
   width: fit-content;
-  margin-top: 0.5rem;
+  margin-top: 0.375rem;
+  line-height: 1.5rem;
   color: var(--lamp);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
 .island-back {
-  margin-top: 0.5rem;
+  margin-top: 0.375rem;
+  line-height: 1.5rem;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
 /* The places stand on the bare page where the sea has faded: no bar, only the hairline that the reviews carry too. */
 .island-list {
+  height: var(--strip);
   display: flex;
   gap: 0.75rem;
   padding-inline: var(--page-margin);
@@ -1379,8 +1409,13 @@ body:has(.mobile-booking-bar) footer {
 
 @media (prefers-reduced-motion: reduce) {
   .island-pin,
-  .island-card[data-shown] {
+  .island-card[data-shown],
+  .island-turn button {
     transition: none;
+  }
+
+  .island-card[data-shown] {
+    animation: none;
   }
 }
 

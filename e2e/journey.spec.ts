@@ -202,42 +202,79 @@ test("lets the map fill the screen on phones, with the places in one strip at it
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
-test("shows a card with the photograph and a summary of the chosen place", async ({ page }) => {
+for (const [width, height] of [[1920, 1080], [1440, 900], [844, 390], [390, 844], [320, 640]]) {
+  test(`fills the map with the pictures of the chosen place at ${width}x${height}, its words inside the margins`, async ({ page }) => {
+    await open(page, width, height);
+    const island = page.locator(".island");
+    await island.locator(".island-list").getByRole("button", { name: /La plage/ }).click();
+    const box = async (selector: string) => (await island.locator(selector).first().boundingBox())!;
+    const [photos, words, list, view] = [await box(".island-photos"), await box(".island-words"), await box(".island-list"), await box(".island-view")];
+    // The picture goes from side to side of the screen, and the strip of places stays under it.
+    expect([photos.x, photos.width]).toEqual([0, width]);
+    expect(photos.y).toBe(view.y);
+    expect(photos.height).toBeGreaterThan(view.height * 0.25);
+    expect(Math.max(photos.y + photos.height, words.y + words.height)).toBeLessThanOrEqual(list.y + 0.5);
+    // Every line of text keeps to the margins of the page and is never cut.
+    const margin = Math.min(Math.max(16, width * 0.0333), 48);
+    for (const line of await island.locator(".island-words > :not(.island-back)").all()) {
+      const text = (await line.boundingBox())!;
+      expect(text.x).toBeGreaterThanOrEqual(margin - 0.5);
+      expect(text.x + text.width).toBeLessThanOrEqual(width - margin + 0.5);
+      expect(text.y).toBeGreaterThanOrEqual(view.y);
+    }
+    // Big enough for a finger, like everywhere else on the site.
+    for (const target of await island.locator(".island-words a, .island-words button").all()) expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
+
+test("turns the pictures of a place with the arrows, the keyboard or a swipe", async ({ page }) => {
   await open(page, 1440, 900);
+  await scrollToView(page);
   const island = page.locator(".island");
+  await island.locator(".island-list").getByRole("button", { name: /La plage/ }).click();
+  const [previous, next, count, photos] = [island.getByRole("button", { name: "Photo précédente" }), island.getByRole("button", { name: "Photo suivante" }), island.locator(".island-turn"), island.locator(".island-photos")];
+  await expect(count).toContainText("1 / 3");
+  await expect(previous).toHaveAttribute("aria-disabled", "true");
+  await next.click();
+  await expect(count).toContainText("2 / 3");
+  const shown = island.getByRole("img", { name: "Un restaurant sous les cocotiers, sur le sable de la plage" });
+  await expect(shown).toBeInViewport({ ratio: 0.9 });
+  await expect.poll(() => shown.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+  await page.keyboard.press("ArrowRight");
+  await expect(count).toContainText("3 / 3");
+  await expect(next).toHaveAttribute("aria-disabled", "true");
+  await photos.evaluate((element) => element.scrollTo({ left: 0, behavior: "instant" }));
+  await expect(count).toContainText("1 / 3");
+  // Another place starts again at its first picture; one picture alone has nothing to turn.
   await island.locator(".island-list").getByRole("button", { name: /La Soufrière/ }).click();
-  const card = island.locator(".island-card");
-  await expect(card.locator("h3")).toHaveText("La Soufrière");
-  await expect(card).toContainText("Le volcan actif de la Guadeloupe");
-  const photo = card.getByRole("img", { name: "Le dôme de la Soufrière vu du ciel" });
-  await expect(photo).toBeVisible();
-  expect(await photo.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth)).toBe(960);
-  await expect(card.getByRole("link", { name: "Voir la page des Îles de Guadeloupe" })).toHaveAttribute("href", /lesilesdeguadeloupe\.com\/decouvrir\/espaces-naturels\/le-volcan-la-soufriere\/$/);
-  // The card stays small: the map keeps most of the screen.
-  const [box, view] = [(await card.boundingBox())!, (await island.locator(".island-view").boundingBox())!];
-  expect(box.width * box.height).toBeLessThan(view.width * view.height * 0.22);
+  await expect(count).toContainText("1 / 2");
+  await expect(island.getByRole("img", { name: "Le sommet fumant de la Soufrière et une cascade dans la forêt" })).toBeInViewport({ ratio: 0.9 });
+  await expect(island.getByRole("link", { name: "Voir la page des Îles de Guadeloupe" })).toHaveAttribute("href", /lesilesdeguadeloupe\.com\/decouvrir\/espaces-naturels\/le-volcan-la-soufriere\/$/);
+  await island.locator(".island-list").getByRole("button", { name: /Le bourg/ }).click();
+  await expect(island.getByRole("img", { name: "Le bourg de Sainte-Anne vu du ciel" })).toBeVisible();
+  await expect(count).toHaveCount(0);
 });
 
-test("names the photographer on a photograph from Wikimedia Commons, without making the card taller", async ({ page }) => {
+test("names the photographer on a photograph from Wikimedia Commons", async ({ page }) => {
   await open(page, 390, 844);
   const island = page.locator(".island");
   await island.locator(".island-list").getByRole("button", { name: /La Pointe des Châteaux/ }).click();
+  await expect(island.locator(".island-photo-credit")).toHaveCount(0);
+  await island.getByRole("button", { name: "Photo suivante" }).click();
   const credit = island.locator(".island-card").getByRole("link", { name: "Photo : KoS, CC BY-SA 3.0" });
   await expect(credit).toHaveAttribute("href", "https://commons.wikimedia.org/wiki/File:Pointe_des_chateaux_Guadeloupe.JPG");
   // It is written on the photograph, clear of the cross.
-  const [box, photo, back] = [(await credit.boundingBox())!, (await island.locator(".island-photo").boundingBox())!, (await island.locator(".island-back").boundingBox())!];
+  const [box, photo, back] = [(await credit.boundingBox())!, (await island.locator(".island-photos").boundingBox())!, (await island.locator(".island-back").boundingBox())!];
   expect(box.y).toBeGreaterThanOrEqual(photo.y);
   expect(box.y + box.height).toBeLessThanOrEqual(photo.y + photo.height);
   expect(box.x + box.width).toBeLessThan(back.x);
-  // The card still spans the screen, edge to edge.
-  const card = (await island.locator(".island-card").boundingBox())!;
-  expect([card.x, card.width]).toEqual([0, 390]);
-  // The aerial crops are credited under the map, not on the card.
-  await island.locator(".island-list").getByRole("button", { name: /La Soufrière/ }).click();
+  // The aerial crops are credited under the map, not on the photograph.
+  await island.locator(".island-list").getByRole("button", { name: /Le bourg/ }).click();
   await expect(island.locator(".island-photo-credit")).toHaveCount(0);
 });
 
-test("melts the card into the picture at the end of the dive", async ({ page }) => {
+test("opens the pictures of the place at the end of the dive", async ({ page }) => {
   // The other map tests ask for less motion: this one takes the dive.
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/fr");

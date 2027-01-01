@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Dictionary, Locale } from "@/content/dictionaries";
 import { distances } from "@/content/distances";
 import { HOME, mapPlaces } from "@/content/map";
+import { PlacePhotos } from "@/components/PlacePhotos";
 import { placeCards } from "@/content/placeCards";
 import type { MapScene } from "@/lib/map3d/scene";
 import { typographic } from "@/lib/typography";
@@ -21,13 +22,12 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
   const [selected, setSelected] = useState<string | null>(null);
   const [pointed, setPointed] = useState<string | null>(null);
   const [isReady, setIsReady] = useState(false);
-  // The place the camera has reached. The card is in the page from the click, but shows when the dive ends.
+  // The place the camera has reached. Its pictures and words are in the page from the click, but show when the dive ends.
   const [reached, setReached] = useState<string | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<MapScene | null>(null);
   const view = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  const card = useRef<HTMLDivElement>(null);
   // The place chosen before the scene was ready.
   const chosen = useRef<string | null>(null);
 
@@ -61,8 +61,9 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
           scene.current = created;
           // A handle for taking pictures of a dive stopped half-way: islandMap.hold(0.5). Never on the real site.
           if (process.env.NODE_ENV !== "production") Object.assign(window, { islandMap: created });
-          created.cover(coveredBy(card.current));
-          if (chosen.current) created.select(chosen.current, true);
+          if (!chosen.current) return;
+          created.select(chosen.current, true);
+          created.cover(true);
         })
         // Without WebGL the still picture and the list stay, and every place remains readable.
         .catch(() => undefined);
@@ -83,16 +84,8 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
     };
   }, []);
 
-  // On a phone the card stands across the top of the map: the scene centres the place in what is left below it.
-  useLayoutEffect(() => {
-    const element = card.current;
-    if (!element) return;
-    const measure = () => scene.current?.cover(coveredBy(element));
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    measure();
-    return () => observer.disconnect();
-  }, [selected]);
+  // The pictures hide the map once the camera has arrived.
+  useEffect(() => scene.current?.cover(Boolean(selected) && reached === selected), [selected, reached]);
 
   const point = (id: string | null) => {
     setPointed(id);
@@ -134,18 +127,11 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
 
   return (
     <div className="island" data-ready={isReady || undefined} onKeyDown={(event) => event.key === "Escape" && selected && choose(null)}>
-      {/* The card of the chosen place stands clear of the road: above the map on a phone, in its upper corner on a wide screen. */}
+      {/* The pictures of the chosen place take over the map; the strip of places stays at their foot. */}
       <div className="island-stage">
         {current && (
-          <div ref={card} className="island-card" data-shown={reached === current.id || undefined} aria-live="polite">
-            {/* eslint-disable-next-line @next/next/no-img-element -- a small fixed picture, already sized for the card */}
-            <img key={current.id} className="island-photo" src={`/map/photos/${current.id}.jpg`} alt={typographic(placeCards[current.id].alt[locale])} width={960} height={640} />
-            {placeCards[current.id].credit && (
-              <a className="island-photo-credit" href={placeCards[current.id].credit!.source} target="_blank" rel="noopener noreferrer">
-                {typographic(text.photoBy.replace("{by}", placeCards[current.id].credit!.by))}
-              </a>
-            )}
-            <div className="island-words">
+          <div className="island-card" data-shown={reached === current.id || undefined} aria-live="polite">
+            <PlacePhotos key={current.id} photos={placeCards[current.id].photos} locale={locale} text={text}>
               <h3 className="island-name title-type">{typographic(current.name)}</h3>
               {/* The owner's own words first, then what a visitor may want to know. */}
               <p className="island-lead">{typographic(current.about)}</p>
@@ -159,7 +145,7 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
               <button type="button" className="island-back" onClick={() => choose(null)}>
                 {typographic(text.back)}
               </button>
-            </div>
+            </PlacePhotos>
           </div>
         )}
       <div ref={view} className="island-view">
@@ -201,11 +187,6 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
       <p className="island-credit">{text.credit}</p>
     </div>
   );
-}
-
-// The height the card takes from the map, when it spans it from side to side.
-function coveredBy(card: HTMLElement | null) {
-  return card && card.offsetWidth === card.parentElement!.clientWidth ? card.offsetHeight : 0;
 }
 
 // A white pin with a little volume: lit from the upper left, darker towards its point.

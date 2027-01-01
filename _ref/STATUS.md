@@ -259,3 +259,12 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Problem: the fade over 9rem read as a band of mauve behind the title. Fix: a longer fade and more air above the title.
 - Tests rewritten because the thing they described was replaced: order of the sections and colour of the night (journey), section before the host (host), colour of the footer (footer). Pictures: _ref/carte/fondu/.
 - Not checked: a real phone, a real graphics card (the canvas is about a fifth taller, so a little more to draw), Safari, Firefox. On screens taller than wide (tablets) the switch of the ink can be seen, since the photograph does not fill them.
+
+## Pictures take over the map (2027-01-01)
+- On request: several pictures of each place, full-bleed, with its words inside the page margins. Layout chosen by the owner among three. Replaces the small card: the road is hidden while the pictures show, and comes back with "Revenir à l'île entière".
+- After the dive the first picture opens in a growing circle from the place itself (clip-path, 0.9 s; none under reduced motion). Pictures turn by swipe (native scroll snap), arrows, or the left and right keys. Only the next picture is loaded ahead. The 3D map stops drawing while it is hidden (`cover` in lib/map3d/scene.ts).
+- Lenis was not added: it smooths the scroll of the page, which this task does not touch, and a swipe is better left to the phone.
+- Problem: axe found that the picture strip could not be reached from the keyboard. Cause: a scrolling list without anything to focus. Fix: `tabIndex` when there is more than one picture.
+- Problem: a test saw only 61 % of the picture. Cause: a click on the strip never scrolls the page, and the test had not brought the map on screen. Fix: `scrollToView` in the test.
+- Lighthouse on /fr (local, simulated phone): performance 83-84 before and after this work, desktop 99; accessibility 96, best practices 100, SEO 100. Cause of the missing points on phones, older than this work: LCP 4.3 s is the hero title, kept hidden until the intro script runs (components/HeroIntro.tsx). Accessibility: manifesto words at 12 % opacity before their reveal. Not changed: both are design decisions of the owner.
+- Not checked: a real phone, Safari, Firefox; response time of the click on a real graphics card.
