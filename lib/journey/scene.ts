@@ -18,6 +18,11 @@ import { smooth } from "./steps";
 // Each photograph is thrown on a passage that runs away from the camera: near at its edges, FAR_DEPTH at the goal.
 // Seen from its step it is the plain photograph; a step forward gives its walls and its ground a real parallax.
 const FAR_DEPTH = 3.4;
+// Share of that depth walked before the next photograph takes over: more than this bends trees and walls.
+const STRIDE = 0.4;
+// The next photograph comes through a veil this wide, so that no edge is ever seen. 1 is half the screen's diagonal.
+const VEIL = 1.3;
+const FARTHEST = 1.7;
 const VIEW_ANGLE = 50;
 const SIGHT = 30;
 const MAX_PIXEL_RATIO = 1.75;
@@ -41,16 +46,8 @@ const FRAGMENT = /* glsl */ `
   varying vec2 vUv;
   varying float vReach;
 
-  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float noise(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-  }
-
   void main() {
-    float edge = vReach + (noise(vUv * 9.0) - 0.5) * 0.2;
-    float alpha = opening <= 0.0 ? 1.0 : smoothstep(opening - 0.22, opening, edge);
+    float alpha = opening <= 0.0 ? 1.0 : smoothstep(opening - ${VEIL.toFixed(1)}, opening, vReach);
     if (alpha < 0.004) discard;
     vec2 at = vUv;
     float down = 1.0 - vUv.y;
@@ -84,6 +81,10 @@ export interface JourneyScene {
   draw: (step: number, seconds: number) => number[];
   dispose: () => void;
 }
+
+// How far the next photograph shows through this one, `past` steps after it.
+const GONE = 0.96;
+const openingAt = (past: number) => smooth(0.08, GONE, past) * (FARTHEST + VEIL);
 
 export function createJourneyScene(canvas: HTMLCanvasElement, steps: JourneyStep[], onLost: () => void): JourneyScene {
   const renderer = new WebGLRenderer({ canvas, antialias: false, depth: false, stencil: false, powerPreference: "low-power" });
@@ -171,17 +172,16 @@ export function createJourneyScene(canvas: HTMLCanvasElement, steps: JourneyStep
       const drawn: number[] = [];
       photos.forEach(({ mesh, ray, box: bounds }, index) => {
         const past = step - index;
-        const arrival = index === 0 ? 0 : 0.06;
+        const arrival = index === 0 ? 0 : 0.14;
         // Before its turn a photograph waits beyond the sight of the camera; after it, it lies behind.
         const forward =
-          past < -1 ? (past + 1) * 400 : past < 0 ? arrival * (1 + past) : arrival + FAR_DEPTH * 1.1 * Math.min(past, 1) ** 1.7;
+          past < -1 ? (past + 1) * 1000 : past < 0 ? arrival * (1 + past) : arrival + FAR_DEPTH * STRIDE * Math.min(past, 1) ** 1.5;
         mesh.position.set(-ray.x * forward, -ray.y * forward, forward);
         mesh.updateMatrixWorld();
-        const opening = smooth(0.2, 0.98, past) * 1.45;
-        mesh.material.uniforms.opening.value = opening;
+        mesh.material.uniforms.opening.value = openingAt(past);
         mesh.material.uniforms.time.value = seconds;
-        const isCovered = past < 0 && past >= -1 && smooth(0.2, 0.98, past + 1) === 0;
-        mesh.visible = !isCovered && past < 1 && isInSight(box.copy(bounds).translate(mesh.position), camera);
+        const isCovered = past < 0 && past >= -1 && openingAt(past + 1) === 0;
+        mesh.visible = !isCovered && past < GONE && isInSight(box.copy(bounds).translate(mesh.position), camera);
         if (mesh.visible) drawn.push(index);
       });
       renderer.render(scene, camera);

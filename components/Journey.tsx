@@ -100,7 +100,7 @@ export function Journey({ locale, label, children }: JourneyProps) {
       root.dataset.step = String(nearest);
       for (let index = 0; index <= LAST_STEP; index++) {
         root.style.setProperty(`--sentence-${index}`, sentenceOpacity(step, index).toFixed(3));
-        if (index > 0) figures[index - 1].style.opacity = smooth(0.3, 0.7, step - index + 1).toFixed(3);
+        if (index > 0) figures[index - 1].style.opacity = smooth(0.1, 0.9, step - index + 1).toFixed(3);
         if (index === nearest) links[index].setAttribute("aria-current", "step");
         else links[index].removeAttribute("aria-current");
       }

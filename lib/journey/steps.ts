@@ -28,12 +28,12 @@ export interface Walk {
 
 // One frame of the walk towards a step. The speed eases in and out and never passes MAX_SPEED.
 export function walk({ step, speed }: Walk, target: number, seconds: number): Walk {
-  const wanted = clamp((target - step) * 3, -MAX_SPEED, MAX_SPEED);
-  const nextSpeed = speed + (wanted - speed) * (1 - Math.exp(-12 * seconds));
+  const wanted = clamp((target - step) * 1.5, -MAX_SPEED, MAX_SPEED);
+  const nextSpeed = speed + (wanted - speed) * (1 - Math.exp(-6 * seconds));
   const next = step + nextSpeed * seconds;
   if (Math.abs(target - next) < 0.0005 && Math.abs(nextSpeed) < 0.005) return { step: target, speed: 0 };
   return { step: clamp(next, 0, LAST_STEP), speed: nextSpeed };
 }
 
-// A sentence stays whole around its step and is gone half-way to the next.
-export const sentenceOpacity = (step: number, index: number) => 1 - smooth(0.25, 0.48, Math.abs(step - index));
+// A sentence stays whole around its step and is gone before half-way to the next.
+export const sentenceOpacity = (step: number, index: number) => 1 - smooth(0.14, 0.42, Math.abs(step - index));
