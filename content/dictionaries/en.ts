@@ -26,7 +26,11 @@ export const en: Dictionary = {
       "The town beach of Sainte-Anne is the most beautiful beach in Guadeloupe: fine white sand, turquoise water sheltered by the coral reef, leaning coconut palms, small coves… After a day spent lazing or exploring the island, come home to admire the exceptional sunsets over the ridges of Basse-Terre, Marie-Galante and the Saintes archipelago, then let the song of the frogs lull you once night has fallen.",
       "Your apartment is on the beach of Sainte-Anne, so you can swim at any hour, enjoy the activities of the water sports centre and taste the Creole specialities (lobster, accras, colombo, bokits, coconut sorbet…) beside the lagoon.",
     ],
-    beachIntroPhotoAlt: "The town beach of Sainte-Anne: turquoise water, pale sand, a row of coconut palms and swimmers",
+    residenceTitle: "Résidence Les Eaux Bleues",
+    residencePhotoAlts: [
+      "From the balcony: the garden, the coconut palms and the sea at the end of the path",
+      "The flowered path that leads from the gate to the beach, between the palm trees",
+    ],
     manifesto: 
       "Your apartment is right on the beach in Sainte-Anne, so you can swim at any hour.",
     beachPhotoAlt: "Bedroom opening onto the balcony, the palm trees and the sea",
