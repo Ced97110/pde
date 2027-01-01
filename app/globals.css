@@ -66,8 +66,10 @@
 }
 
 html {
+  /* The height of the header, at the top of a page: the logo (6rem) and 0.5rem above and under it. */
+  --header: 7rem;
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: var(--header);
 }
 
 body {
@@ -238,20 +240,20 @@ h3,
   }
 }
 
-/* The header keeps 80px of the page, so nothing moves when its bar changes. At the top of a page the bar is clear;
+/* The header keeps the same height of the page, so nothing moves when its bar changes. At the top of a page the bar is clear;
    once the page has scrolled (components/HeaderScroll.tsx) it turns white and lower. */
 .site-header {
-  --bar: 5rem;
+  --bar: var(--header);
   --disc: 56px;
   position: sticky;
   z-index: 50;
   top: 0;
-  height: 5rem;
+  height: var(--header);
   pointer-events: none;
 }
 
 .site-header[data-scrolled] {
-  --bar: 3.5rem;
+  --bar: 4.75rem;
   --disc: 44px;
 }
 
@@ -328,7 +330,7 @@ h3,
 .hero {
   min-height: 100svh;
   /* Starts under the header. */
-  margin-top: -5rem;
+  margin-top: calc(-1 * var(--header));
   background: var(--highlight);
 }
 
@@ -355,33 +357,34 @@ h3,
 }
 
 /* The top of the palm stays `--gap` under the header, at every size: the palm stands under the logo, which it must not
-   touch. The picture (public/images/hero/cocotier-seul.jpg, 2000x1331) is laid out by hand: its top frond is at
-   51.3 % of its width and 11.19 % of its height (149 px), and every move turns around that point, which therefore
+   touch. The picture (public/images/hero/cocotier-seul-ciel.jpg, 2000x1472: cocotier-seul.jpg with
+   141 px of its own sky mirrored on top, to make room for the logo) is laid out by hand: its top frond is at
+   51.3 % of its width and 19.7 % of its height (290 px), and every move turns around that point, which therefore
    never moves.
    - Width: the screen's, or more when the picture must also reach the bottom (1182 px from the frond to its foot)
-     or the top (149 px above the frond).
+     or the top (290 px above the frond).
    - A very wide screen is lower than the photograph, and would cut the rocks the palm stands on and the water in
      front. From the frond to that water the photograph counts 900 px for 2000 of width: there the picture is pressed
-     in height, by 12 % at most.
+     in height, by 12 % at most, and never so much that the sky no longer reaches the top.
    tan(atan2()) divides one length by another. */
 @supports (top: calc(1px * tan(atan2(1px, 1px)))) {
   .hero-media {
-    --gap: calc(5rem + 12px);
+    --gap: calc(var(--header) + 12px);
     --room: calc(100svh - var(--gap));
-    --wide: max(100vw, var(--room) * 2000 / 1182, var(--gap) * 2000 / 149);
+    --wide: max(100vw, var(--room) * 2000 / 1182, var(--gap) * 2000 / 290);
   }
 
   .hero-media img {
     inset: auto !important;
-    top: calc(var(--gap) - var(--wide) * 149 / 2000) !important;
+    top: calc(var(--gap) - var(--wide) * 290 / 2000) !important;
     /* The palm in the middle of the screen, as far as the picture can go without a gap. */
     left: clamp(100vw - var(--wide), 50vw - var(--wide) * 0.513, 0px) !important;
     width: var(--wide) !important;
-    height: calc(var(--wide) * 1331 / 2000) !important;
+    height: calc(var(--wide) * 1472 / 2000) !important;
     max-width: none;
     object-fit: fill;
-    transform-origin: 51.3% 11.19%;
-    scale: 1 clamp(0.88, tan(atan2(var(--room) * 2000 / 900, var(--wide))), 1);
+    transform-origin: 51.3% 19.7%;
+    scale: 1 clamp(max(0.88, tan(atan2(var(--gap) * 2000 / 290, var(--wide)))), tan(atan2(var(--room) * 2000 / 900, var(--wide))), 1);
   }
 }
 
@@ -453,7 +456,7 @@ html[data-hero-intro="pending"] .hero-book {
   height: auto;
   min-height: 100svh;
   place-items: center;
-  padding: 5rem var(--page-margin) 2rem;
+  padding: var(--header) var(--page-margin) 2rem;
   color: #ffffff;
   text-align: center;
 }
@@ -677,7 +680,7 @@ summary::-webkit-details-marker {
 .menu-disc {
   position: absolute;
   z-index: 1;
-  top: calc((var(--bar, 5rem) - var(--disc, 56px)) / 2);
+  top: calc((var(--bar, var(--header)) - var(--disc, 56px)) / 2);
   right: 12px;
   width: var(--disc, 56px);
   height: var(--disc, 56px);
@@ -1258,7 +1261,7 @@ body:has(.mobile-booking-bar) footer {
 
 .island-view {
   position: relative;
-  height: calc(100svh - 5rem);
+  height: calc(100svh - var(--header));
   min-height: 26rem;
 }
 
@@ -1291,7 +1294,7 @@ body:has(.mobile-booking-bar) footer {
     width: 100%;
     height: calc(100% + var(--rise));
     object-fit: cover;
-    object-position: 0 calc(var(--rise) + (max(100svh - 5rem, 26rem) - min(130px, (100svh - 5rem) * 0.2)) / 2 - var(--middle));
+    object-position: 0 calc(var(--rise) + (max(100svh - var(--header), 26rem) - min(130px, (100svh - var(--header)) * 0.2)) / 2 - var(--middle));
     mask-image: linear-gradient(transparent, #000 var(--rise), #000 calc(100% - 186px), transparent calc(100% - 76px));
   }
 }
@@ -2038,7 +2041,7 @@ html[data-story-step="end"] .hero-booking:not([data-open]) {
   bottom: 0;
   left: 50%;
   width: min(44rem, 100vw - 2 * var(--page-margin));
-  max-height: calc(100svh - 6rem - var(--foot));
+  max-height: calc(100svh - var(--header) - 1rem - var(--foot));
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--accent);

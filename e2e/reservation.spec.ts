@@ -23,7 +23,7 @@ for (const [width, height] of [[1440, 900], [1024, 768], [390, 844], [360, 640],
     const box = (await panel(page).boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(width);
-    expect(box.y).toBeGreaterThanOrEqual(80);
+    expect(box.y).toBeGreaterThanOrEqual(112);
     expect(box.y + box.height).toBeLessThanOrEqual(height);
     const submit = panel(page).getByRole("button", { name: "Voir les appartements" });
     await submit.scrollIntoViewIfNeeded();
@@ -68,7 +68,7 @@ for (const width of [1440, 390]) {
     const title = page.getByRole("heading", { name: "Vos coordonnées" });
     await expect(title).toBeFocused();
     // Under the white header, not behind it.
-    expect((await title.boundingBox())!.y).toBeGreaterThanOrEqual(56);
+    expect((await title.boundingBox())!.y).toBeGreaterThanOrEqual(76);
     await page.getByLabel("Nom complet").fill("Test Utilisateur");
     await page.getByLabel("E-mail").fill("test@example.com");
     await page.getByRole("button", { name: "Envoyer la demande" }).click();

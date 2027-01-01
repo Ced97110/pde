@@ -23,16 +23,16 @@ test.describe("layout at 1440px", () => {
     expect(Math.round(legal!.x + legal!.width)).toBe(1392);
   });
 
-  test("shows the logo at three times its header size, in place of the name", async ({ page }) => {
+  test("shows the logo at twice its header size, in place of the name", async ({ page }) => {
     const logo = footer(page).locator("img");
     await expect(logo).toHaveAttribute("src", /logo-eaux-bleues\.svg/);
     await expect(logo).toHaveAttribute("alt", "Les Eaux Bleues");
     await logo.scrollIntoViewIfNeeded();
     await expect.poll(() => logo.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
-    // 64px is the header logo at the top of a page.
+    // 96px is the header logo at the top of a page.
     const box = await logo.boundingBox();
-    expect(box!.width).toBe(64 * 3);
-    expect(box!.height).toBe(64 * 3);
+    expect(box!.width).toBe(96 * 2);
+    expect(box!.height).toBe(96 * 2);
     await expect(footer(page).locator(".wordmark")).toHaveCount(0);
   });
 

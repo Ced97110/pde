@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 // A few pixels of tolerance, so the bounce at the top of a phone screen does not flicker.
 const SCROLLED_AFTER = 8;
 // The height of the white bar (--bar in app/globals.css).
-const LOW_BAR = 56;
+const LOW_BAR = 76;
 
 // Marks the header once it must turn white and lower (.site-header in app/globals.css): when the story has left the
 // screen (the hero is its first picture), or, on a page without a hero, when the page has left its top.

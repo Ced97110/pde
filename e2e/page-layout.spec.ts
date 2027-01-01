@@ -49,7 +49,7 @@ for (const route of PLAIN) {
   test(`opens ${route} with the section space of the home page`, async ({ page }) => {
     await open(page, route, 1440, 900);
     const title = await page.locator("main h1").first().boundingBox();
-    expect(Math.round(title!.y)).toBe(80 + 112);
+    expect(Math.round(title!.y)).toBe(112 + 112);
     const main = await page.locator("main > div").first().evaluate((el) => getComputedStyle(el).paddingBottom);
     expect(main).toBe("112px");
   });

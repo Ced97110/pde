@@ -4,7 +4,7 @@ import type { Dictionary, Locale } from "@/content/dictionaries";
 import { FooterLogo } from "./FooterLogo";
 import { RollingLabel } from "./RollingLabel";
 
-// Three times the 64px header logo.
+// Twice the 96px header logo.
 const LOGO_SIZE = 192;
 
 interface FooterProps {
