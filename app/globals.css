@@ -391,7 +391,54 @@ html[data-hero-intro="pending"] .hero-book {
   }
 }
 
-/* The beach, in one photograph and its text. It is the curtain that lifts off the photograph of the balcony, whose
+/* Photographs that slide in one frame (components/PhotoStrip.tsx). */
+.photo-strip ul {
+  display: flex;
+  aspect-ratio: 2 / 1;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.photo-strip li {
+  position: relative;
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+
+/* On a phone the photographs are swiped: the arrows would push the text off the screen. */
+.photo-strip-turn {
+  display: none;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.photo-strip-turn button {
+  display: grid;
+  width: 2.75rem;
+  height: 2rem;
+  place-items: center;
+}
+
+.photo-strip-turn button:first-child svg {
+  transform: scaleX(-1);
+}
+
+@media (min-width: 640px) {
+  .photo-strip ul {
+    aspect-ratio: 3 / 2;
+  }
+
+  .photo-strip-turn {
+    display: flex;
+  }
+}
+
+/* The residence, in its photographs and its text. It is the curtain that lifts off the photograph of the balcony, whose
    stage starts var(--manifesto-height) above its end: it must stay at least that tall. */
 .beach-intro {
   position: relative;

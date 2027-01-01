@@ -9,6 +9,7 @@ import { HeroIntro } from "@/components/HeroIntro";
 import { BeachParallax } from "@/components/BeachParallax";
 import { IslandMap } from "@/components/IslandMap";
 import { Manifesto } from "@/components/Manifesto";
+import { PhotoStrip } from "@/components/PhotoStrip";
 import { Nightfall } from "@/components/Nightfall";
 import { ReviewCard } from "@/components/ReviewCard";
 import { RollingLabel } from "@/components/RollingLabel";
@@ -70,19 +71,14 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
       <Manifesto text={dict.home.manifesto} />
 
-      <section id="plage" className="beach-intro grid min-h-svh items-center gap-10 px-[var(--page-margin)] py-20 sm:py-28 lg:grid-cols-2 lg:gap-x-12">
-        <div className="grid gap-3">
-          {RESIDENCE_PHOTOS.map((src, index) => (
-            <div key={src} data-reveal="photo" className="relative aspect-[3/2] overflow-hidden">
-              <Image
-                src={src}
-                alt={dict.home.residencePhotoAlts[index]}
-                fill
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="object-cover"
-              />
-            </div>
-          ))}
+      <section id="plage" className="beach-intro grid min-h-svh content-start items-center gap-6 lg:content-center px-[var(--page-margin)] py-8 sm:gap-10 sm:py-20 lg:grid-cols-2 lg:gap-x-12">
+        <div data-reveal="photo" className="min-w-0">
+          <PhotoStrip
+            photos={RESIDENCE_PHOTOS.map((src, index) => ({ src, alt: dict.home.residencePhotoAlts[index] }))}
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            previousLabel={dict.map.previousPhoto}
+            nextLabel={dict.map.nextPhoto}
+          />
         </div>
         <div data-reveal className="max-w-xl">
           <h2 className="section-title text-persienne">{dict.home.residenceTitle}</h2>
