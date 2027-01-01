@@ -63,6 +63,7 @@ export const placeCards: Record<string, PlaceCard> = {
       en: "Guadeloupe’s airport (code PTP), still often called Pôle Caraïbes. From the residence: Route de Durivage, Boulevard de la Criée as far as Le Gosier, the Pointe-à-Pitre ring road, then the N1 and Route de l’Alliance to the terminal.",
     },
     photos: [
+      { src: "/map/photos/aeroport-aerogare.jpg", alt: { fr: "L’aérogare de l’aéroport derrière son parking bordé de palmiers", en: "The airport terminal behind its car park lined with palm trees" } },
       { src: "/map/photos/aeroport-vue-aerienne.jpg", focus: "61% 40%", alt: { fr: "L’aérogare et la piste de l’aéroport vues du ciel", en: "The terminal and the runway of the airport seen from the sky" } },
     ],
   },
@@ -127,6 +128,7 @@ export const placeCards: Record<string, PlaceCard> = {
     },
     photos: [
       { src: "/map/photos/soufriere-dome.jpg", alt: { fr: "Le sommet fumant de la Soufrière et une cascade dans la forêt", en: "The steaming summit of La Soufrière and a waterfall in the forest" }, focus: "48% 40%" },
+      { src: "/map/photos/soufriere-cratere.jpg", alt: { fr: "Les fumerolles s’élèvent d’un gouffre au sommet de la Soufrière, entre les sentiers balisés", en: "Steam rises from a chasm at the summit of La Soufrière, between the marked paths" }, focus: "40% 50%" },
       {
         src: "/map/photos/soufriere.jpg",
         alt: { fr: "Le dôme de la Soufrière vu du ciel", en: "The dome of La Soufrière seen from the air" },
