@@ -329,6 +329,31 @@ test("loads the map only when it comes near, and its sharp pictures only with th
   expect(files.filter((file) => /detail-|relief-[a-z]/.test(file))).toHaveLength(2);
 });
 
+test("gives a sharp screen the finer pictures of the island once it is in view, and an ordinary screen none", async ({ browser }) => {
+  const asked = async (deviceScaleFactor: number) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor });
+    const page = await context.newPage();
+    const files: string[] = [];
+    page.on("request", (request) => /4096/.test(request.url()) && files.push(new URL(request.url()).pathname));
+    await page.goto("/fr");
+    await scrollToView(page);
+    await expect(page.locator(".island")).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
+    if (deviceScaleFactor > 1) await expect.poll(() => files.length).toBe(6);
+    await page.waitForTimeout(1500);
+    await context.close();
+    return files.sort();
+  };
+  expect(await asked(1)).toEqual([]);
+  expect(await asked(2)).toEqual([
+    "/map/satellite-4096-00.jpg",
+    "/map/satellite-4096-01.jpg",
+    "/map/satellite-4096-10.jpg",
+    "/map/satellite-4096-11.jpg",
+    "/map/shore-4096.webp",
+    "/map/terrain-4096.webp",
+  ]);
+});
+
 test("names the photographer on a photograph from Wikimedia Commons", async ({ page }) => {
   await open(page, 390, 844);
   const island = page.locator(".island");

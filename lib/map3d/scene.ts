@@ -58,6 +58,9 @@ const ARC_ID = "arc";
 const HOME_ID = "home";
 // The field of view of the whole island, in degrees. A place is seen through a wider one (ARRIVAL_FOV).
 const ISLAND_FOV = 32;
+// The pictures of the whole map hold 45 m per point. A screen that shows the island finer than this many metres per
+// pixel gets pictures twice as fine, after the first ones.
+const SHARP_SCREEN = 80;
 const RETURN_SECONDS = 1.4;
 // The dive looks north, as maps do, then turns towards the road it came by, but never by more than this: a spin
 // on top of the fall makes people sick.
@@ -131,6 +134,7 @@ const FRAGMENT = /* glsl */ `
   uniform sampler2D uMap;
   uniform sampler2D uTerrain;
   uniform sampler2D uCoast;
+  uniform sampler2D uShore; // the land and the sea: the red of uCoast, or a finer picture on sharp screens
   uniform sampler2D uShade;
   uniform vec3 uSun;
   uniform vec3 uHaze;
@@ -227,7 +231,7 @@ const FRAGMENT = /* glsl */ `
       photo = texture2D(uMap, vPhoto).rgb;
       // Raised ground is land too, unless the picture shows plain sea there.
       float notSea = 1.0 - smoothstep(0.012, 0.03, photo.b - photo.r);
-      land = max(smoothstep(0.25, 0.6, coast.r), smoothstep(0.03, 0.09, vWorld.y * DOUBLED) * notSea);
+      land = max(smoothstep(0.25, 0.6, texture2D(uShore, place).r), smoothstep(0.03, 0.09, vWorld.y * DOUBLED) * notSea);
       #ifdef FINE
         // The shore is where the measured ground meets the level of the sea.
         land = mix(land, smoothstep(-0.05, 0.35, fine.a), fineness);
@@ -359,13 +363,14 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
     return new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   };
   // Light pictures of the whole archipelago: 45 m per pixel is as sharp as the screen shows the whole island.
-  const [reliefBuffer, texture, terrain, coast, shade] = await Promise.all([
+  const [reliefBuffer, texture, firstTerrain, coast, shade] = await Promise.all([
     packedRelief(isSmall ? "/map/relief.bin.gz" : "/map/relief-1024.bin.gz").catch(coarseRelief),
     loader.loadAsync("/map/satellite-2048.jpg").then(prepare),
     data("/map/terrain.jpg"),
     data("/map/coast.webp"),
     data("/map/shade-dusk.jpg"),
   ]);
+  let terrain = firstTerrain;
   const relief = new Uint16Array(reliefBuffer);
   const grid = relief.length === FINE_GRID * FINE_GRID ? FINE_GRID : MAP_GRID;
 
@@ -388,6 +393,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   const shared = {
     uTerrain: { value: terrain },
     uCoast: { value: coast },
+    uShore: { value: coast },
     uShade: { value: shade },
     uSun: { value: new THREE.Vector3(0, 1, 0) },
     uHaze: { value: new THREE.Color(HAZE) },
@@ -819,9 +825,13 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
       distance *= Math.max(size.x / (width - 2 * side), size.y / (height - covered - 2 * margin));
     }
     Object.assign(overview, { x: centre.x, y: centre.y, z: centre.z, distance, pitch: Math.PI / 2, azimuth: 0 });
+    const metresPerPixel = ((2 * distance * Math.tan(THREE.MathUtils.degToRad(ISLAND_FOV / 2))) / height / renderer.getPixelRatio()) * 1000;
+    isSharp = metresPerPixel < SHARP_SCREEN;
   };
 
   let selected: string | null = null;
+  let isSharp = false;
+  let isPolished = false;
   // The view drawn now, and the optics it is seen through.
   let pose: Pose = { ...overview };
   let optics: Optics = NO_OPTICS;
@@ -1039,6 +1049,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   const stillness = window.matchMedia("(prefers-reduced-motion: reduce)");
   const wake = () => {
     isLive = isOnScreen && !isCovered && !stillness.matches;
+    if (isOnScreen) polish();
     previous = performance.now();
     request();
   };
@@ -1083,6 +1094,25 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
         .catch(() => undefined);
     }
   };
+
+  // On a sharp screen the island itself is seen finer than its first pictures: once it is on screen, the photograph,
+  // the slopes and the shore come twice as fine (22 m). Not on a connection that asks to save data, or a slow one.
+  function polish() {
+    const link = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (isPolished || !isSharp || !canHoldLarge || link?.saveData || /2g|3g/.test(link?.effectiveType ?? "")) return;
+    isPolished = true;
+    refine();
+    Promise.all([data("/map/terrain-4096.webp"), data("/map/shore-4096.webp")])
+      .then(([slopes, shore]) => {
+        if (isDisposed) return [slopes, shore].forEach((picture) => picture.dispose());
+        terrain.dispose();
+        terrain = shared.uTerrain.value = slopes;
+        fineShore = shared.uShore.value = shore;
+        request();
+      })
+      .catch(() => undefined);
+  }
+  let fineShore: THREE.Texture | null = null;
 
   return {
     select(id, isInstant) {
@@ -1182,6 +1212,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
       rehearsal.material.dispose();
       texture.dispose();
       terrain.dispose();
+      fineShore?.dispose();
       coast.dispose();
       shade.dispose();
       renderer.dispose();

@@ -6,6 +6,7 @@
 #   public/map/coast.png          : R = land, G = depth of the sea floor, B = distance from the sea to the coast (0..3 km)
 #   public/map/shade.jpg          : how high the ground stands towards the morning sun (tangent of the angle, 0..1.2)
 #   public/map/shade-dusk.jpg     : the same towards the setting sun
+#   public/map/terrain-4096.webp and shore-4096.webp : see step 5
 # The RGE ALTI holds the sea floor measured by lidar (Litto3D) in a band around the coasts, down to about 40 m.
 # Further out, and where a square is missing (most of the Grand Cul-de-Sac Marin), the depth is an estimate
 # drawn from the distance to the coast, fitted on the measured band.
@@ -13,7 +14,7 @@ import os, io, gzip, ssl, time, urllib.request, concurrent.futures as cf
 import numpy as np, cv2
 from PIL import Image
 
-OUT = '/home/user/pde/public/map/'
+OUT = os.environ.get('OUT', '/home/user/pde/public/map/')     # OUT=/some/folder/ to try without touching the site
 N, S, W, E = 16.595, 15.765, -61.84, -60.98
 WIDTH, DEPTH = (E - W) * 106800, (N - S) * 111200   # metres, as in scene.ts
 EXAGGERATION = 2
@@ -110,5 +111,13 @@ coast = np.dstack([cv2.GaussianBlur(dry.astype(np.float32), (0, 0), .7) * 255,
                    np.sqrt(np.clip(floor / DEEPEST, 0, 1)) * 255,
                    distance * 255])
 Image.fromarray(np.round(coast).astype(np.uint8)).save(OUT + 'coast.png', optimize=True)
-for name in ('relief-1024.bin.gz', 'terrain-4096.jpg', 'terrain.jpg', 'shade.jpg', 'shade-dusk.jpg', 'coast.png'):
+# 5. For sharp screens, loaded after the first picture: the slopes and the shore at 22 m.
+#   public/map/terrain-4096.webp : as terrain-4096.jpg, lighter
+#   public/map/shore-4096.webp   : the land (255) and the sea (0), with the edge of coast.png's red at twice its fineness
+Image.fromarray(data).save(OUT + 'terrain-4096.webp', quality=82, method=6)
+fine_dry = (known & (M > .15)).astype(np.uint8)
+fine_dry = cv2.morphologyEx(fine_dry, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+np.save('dry-4096.npy', fine_dry)
+Image.fromarray(np.round(cv2.GaussianBlur(fine_dry.astype(np.float32), (0, 0), .7) * 255).astype(np.uint8)).save(OUT + 'shore-4096.webp', lossless=True, method=6)
+for name in ('terrain-4096.webp', 'shore-4096.webp', 'relief-1024.bin.gz', 'terrain-4096.jpg', 'terrain.jpg', 'shade.jpg', 'shade-dusk.jpg', 'coast.png'):
     print(name, os.path.getsize(OUT + name))
