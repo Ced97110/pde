@@ -90,9 +90,9 @@ export const journey: JourneyStep[] = [
     },
   },
   {
-    src: "/images/sainte-anne/marche.webp",
-    width: 800,
-    height: 465,
+    src: "/images/sainte-anne/marche.jpg",
+    width: 2000,
+    height: 1162,
     focus: [0.42, 1],
     goal: [0.42, 0.56],
     walls: 0.8,
