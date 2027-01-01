@@ -14,6 +14,10 @@ export interface JourneyStep {
   walls: number;
   // Top and bottom of the water, for its ripples.
   water?: [number, number];
+  // How much darker the photograph gets under its words, when it needs less than the others (--shade in globals.css).
+  shade?: number;
+  // Words below the middle, when the middle is the subject.
+  isLow?: boolean;
   place: LocalizedText;
   // One short line, or a text in paragraphs, parted by a line break.
   sentence: LocalizedText;
@@ -130,21 +134,22 @@ export const journey: JourneyStep[] = [
     },
   },
   {
-    src: "/images/sainte-anne/aube.jpg",
-    width: 1600,
-    height: 1200,
-    focus: [0.5, 1],
-    zoom: 1.2,
-    goal: [0.5, 0.75],
+    src: "/images/sainte-anne/couchant.jpg",
+    width: 2000,
+    height: 1324,
+    focus: [0.42, 1],
+    goal: [0.49, 0.55],
     walls: 0.5,
+    shade: 0.36,
+    isLow: true,
     place: { fr: "Le couchant", en: "Sunset" },
     sentence: {
       fr: "Un havre de paix où le rythme des vagues, la douceur des alizés et la magie des couchers de soleil sur la Basse-Terre font de chaque journée un souvenir inoubliable.",
       en: "A haven of peace where the rhythm of the waves, the soft trade winds and the magic of the sunsets over Basse-Terre make every day an unforgettable memory.",
     },
     alt: {
-      fr: "Le soleil à l'horizon sur la mer, derrière cinq cocotiers",
-      en: "The sun on the horizon over the sea, behind five palm trees",
+      fr: "Le soleil se couche derrière les voiliers au mouillage, des montagnes à l'horizon, le sable doré au bord de l'eau",
+      en: "The sun sets behind the boats at anchor, mountains on the horizon, golden sand at the water's edge",
     },
   },
 ];

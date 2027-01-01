@@ -93,6 +93,9 @@ export function Journey({ locale, label }: JourneyProps) {
       const nearest = Math.round(step);
       root.style.setProperty("--step", step.toFixed(4));
       root.dataset.step = String(nearest);
+      const { shade } = journey[nearest];
+      if (shade === undefined) root.style.removeProperty("--shade");
+      else root.style.setProperty("--shade", String(shade));
       root.style.setProperty("--words", sentenceOpacity(step, nearest).toFixed(3));
       for (let index = 0; index <= LAST_STEP; index++) {
         root.style.setProperty(`--sentence-${index}`, sentenceOpacity(step, index).toFixed(3));
@@ -200,7 +203,7 @@ export function Journey({ locale, label }: JourneyProps) {
       <div className="journey-stage">
         <canvas ref={canvasRef} className="journey-canvas" aria-hidden="true" />
         <ol>
-          {journey.map(({ src, focus, place, sentence, alt, width, height }, index) => (
+          {journey.map(({ src, focus, place, sentence, alt, width, height, isLow }, index) => (
             <li key={src}>
               <div className="journey-photo">
                 <Image
@@ -212,7 +215,7 @@ export function Journey({ locale, label }: JourneyProps) {
                   className="object-cover"
                 />
               </div>
-              <div className="journey-sentence" style={{ "--shown": `var(--sentence-${index}, ${index === 0 ? 1 : 0})` } as React.CSSProperties}>
+              <div className="journey-sentence" data-low={isLow || undefined} style={{ "--shown": `var(--sentence-${index}, ${index === 0 ? 1 : 0})` } as React.CSSProperties}>
                 <p className="label">{typographic(place[locale])}</p>
                 {sentence[locale].split("\n").map((text) => (
                   <p key={text} className={text.length > LONGEST_TITLE ? "journey-text mt-3" : "title-type mt-3"}>
