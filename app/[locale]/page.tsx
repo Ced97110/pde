@@ -34,11 +34,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   if (!isLocale(locale)) notFound();
   const dict = getDictionary(locale);
   // Two views from the same sand: towards the sea, then back to the house, visible at the end of its path.
-  const lagoonPhotos = [
-    { src: "/images/gallery/2026-10-31-9.jpg", alt: dict.home.lagoonBeachAlt, caption: dict.home.lagoonBeach, focus: "60% 50%" },
-    { src: "/images/gallery/2026-10-31-8.jpg", alt: dict.home.lagoonFoodAlt, caption: dict.home.lagoonFood, focus: "62% 50%" },
-  ];
-
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: HERO_INTRO_BOOTSTRAP }} />
@@ -91,29 +86,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
               hoverPhoto={unit.photos[UNIT_CARD_PHOTOS[unit.slug].hoverIndex]}
               hoverPhotoFocus={UNIT_CARD_PHOTOS[unit.slug].hoverFocus}
             />
-          ))}
-        </div>
-      </section>
-
-      <section id="plage" className="lagoon pt-20 sm:pt-28">
-        <h2 data-reveal className="section-title px-[var(--page-margin)] text-persienne">
-          {dict.home.lagoonTitle}
-        </h2>
-        <div className="mt-12 grid gap-y-10 md:grid-cols-2">
-          {lagoonPhotos.map(({ src, alt, caption, focus }) => (
-            <figure key={src}>
-              <div className="relative aspect-[4/5]">
-                <Image
-                  src={src}
-                  alt={typographic(alt)}
-                  fill
-                  sizes="(min-width: 768px) 95vw, 190vw"
-                  style={{ objectPosition: focus }}
-                  className="object-cover"
-                />
-              </div>
-              <figcaption className="px-[var(--page-margin)] pt-5">{caption}</figcaption>
-            </figure>
           ))}
         </div>
       </section>

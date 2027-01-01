@@ -9,37 +9,10 @@ const open = async (page: Page, width: number, height: number, route = "/fr") =>
 test("follows one day, from the room to the night", async ({ page }) => {
   await open(page, 1440, 900);
   const order = await page.locator("main section").evaluateAll((list) =>
-    list.map((el) => ["hero", "journey", "manifesto", "beach-cover", "lagoon", "host", "reviews", "distances", "night", "beach"].find((name) => el.classList.contains(name))),
+    list.map((el) => ["hero", "journey", "manifesto", "beach-cover", "host", "reviews", "distances", "night", "beach"].find((name) => el.classList.contains(name))),
   );
-  expect(order).toEqual(["hero", "manifesto", "journey", "beach", "beach-cover", "lagoon", "host", "reviews", "distances", "night"]);
+  expect(order).toEqual(["hero", "manifesto", "journey", "beach", "beach-cover", "host", "reviews", "distances", "night"]);
 });
-
-// Where the house stands in the 1400x934 photo, as shares of its width and height.
-const HOUSE = { left: 0.515, right: 0.57, top: 0.57, bottom: 0.64 };
-
-for (const [width, height] of [[1440, 900], [768, 1024], [390, 844]]) {
-  test(`keeps the house in the photo taken from the sand at ${width}px`, async ({ page }) => {
-    await open(page, width, height);
-    const photo = page.locator(".lagoon img").nth(1);
-    await photo.scrollIntoViewIfNeeded();
-    const shown = await photo.evaluate((el) => {
-      const box = el.getBoundingClientRect();
-      const scale = Math.max(box.width / 1400, box.height / 934);
-      const hidden = { x: 1400 * scale - box.width, y: 934 * scale - box.height };
-      const [x, y] = getComputedStyle(el).objectPosition.split(" ").map((value) => parseFloat(value) / 100);
-      return {
-        left: (hidden.x * x) / (1400 * scale),
-        right: (hidden.x * x + box.width) / (1400 * scale),
-        top: (hidden.y * y) / (934 * scale),
-        bottom: (hidden.y * y + box.height) / (934 * scale),
-      };
-    });
-    expect(shown.left).toBeLessThan(HOUSE.left);
-    expect(shown.right).toBeGreaterThan(HOUSE.right);
-    expect(shown.top).toBeLessThan(HOUSE.top);
-    expect(shown.bottom).toBeGreaterThan(HOUSE.bottom);
-  });
-}
 
 const SEA = [7, 43, 77];
 const NIGHT = "rgb(4, 28, 51)";

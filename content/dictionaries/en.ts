@@ -32,12 +32,6 @@ export const en: Dictionary = {
       "You are welcomed here by the family, not a front desk. Got a question before you book? Marie-Claude answers it herself.",
     hostUnits:
       "3 apartments, a garden studio and two one-bedroom flats with a sea view, where you can have your meals on your private terrace. Air conditioning, wifi, TV. Private parking. Ideal for couples, families and friends, or book the whole place (up to 10 guests).",
-    lagoonTitle: "By the lagoon",
-    lagoonBeach:
-      "The town beach of Sainte-Anne is the most beautiful beach in Guadeloupe: fine white sand, turquoise water sheltered by the coral reef, leaning palm trees, small coves.",
-    lagoonBeachAlt: "The beach of Sainte-Anne under the palm trees",
-    lagoonFood: "Enjoy the water sports centre and taste the Creole specialities: spiny lobster, accras, colombo, bokits, coconut sorbet.",
-    lagoonFoodAlt: "Seen from the sand: a lobster restaurant and the house at the end of the path",
     nightIntro:
       "After a lazy day or a day exploring the island, come home to exceptional sunsets over the ridges of Basse-Terre, Marie-Galante and the Saintes islands.",
     nightTitle: "Then let the tree frogs sing you to sleep once night has fallen",

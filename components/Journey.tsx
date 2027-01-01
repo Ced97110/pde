@@ -206,7 +206,7 @@ export function Journey({ locale, label }: JourneyProps) {
   }, []);
 
   return (
-    <section ref={rootRef} className="journey" data-step="0">
+    <section ref={rootRef} id="plage" className="journey" data-step="0">
       {journey.map((_, index) => (
         <span key={index} id={`etape-${index}`} className="journey-anchor" style={{ top: `calc(${index} * 100lvh)` }} />
       ))}

@@ -30,12 +30,6 @@ export const fr = {
       "Ici, vous êtes reçus par la famille, pas par une réception. Vous avez une question avant de réserver ? C'est Marie-Claude qui vous répond.",
     hostUnits:
       "3 appartements, un T1 sur jardin et deux T2 vue mer, avec la possibilité de prendre vos repas sur votre terrasse privative. Climatisation, wifi, TV. Parking privé. Idéal en couple, en famille, entre amis ou en privatisation (jusqu'à 10 personnes).",
-    lagoonTitle: "Au bord du lagon",
-    lagoonBeach:
-      "La plage du bourg à Sainte-Anne est la plus belle plage de Guadeloupe : sable blanc fin, eau turquoise protégée par la barrière de corail, cocotiers penchés, petites criques.",
-    lagoonBeachAlt: "La plage de Sainte-Anne sous les cocotiers",
-    lagoonFood: "Profitez des activités de la base nautique et goûtez les spécialités créoles : langoustes, accras, colombo, bokits, sorbet coco.",
-    lagoonFoodAlt: "Vue depuis le sable : un restaurant de langoustes et la maison au bout de l'allée",
     nightIntro:
       "Après une journée de farniente ou d'exploration de l'île, rentrez admirer les couchers de soleil exceptionnels sur les crêtes de la Basse-Terre, Marie-Galante et l'archipel des Saintes.",
     nightTitle: "Puis laissez-vous bercer par le chant des grenouilles une fois la nuit tombée",
