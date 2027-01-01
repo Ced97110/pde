@@ -13,9 +13,9 @@ const scrollSection = async (page: Page, viewportRatio: number) => {
   await page.waitForTimeout(700);
 };
 
-// Puts the bottom of the walk, the curtain over the photo, at a fraction of the screen height.
+// Puts the bottom of the beach section, the curtain over the photo, at a fraction of the screen height.
 const liftCurtain = async (page: Page, viewportRatio: number) => {
-  const bottom = await page.locator(".journey").evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY);
+  const bottom = await page.locator("#plage").evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY);
   const height = page.viewportSize()!.height;
   await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), bottom - height * viewportRatio);
   await page.waitForTimeout(400);
@@ -41,10 +41,10 @@ test.describe("layout at 1440px", () => {
     await page.goto("/fr");
   });
 
-  test("sits between the walk and the gîtes", async ({ page }) => {
+  test("sits between the beach text and the gîtes", async ({ page }) => {
     const order = await page.evaluate(() => {
       const stage = document.querySelector(".beach")?.parentElement;
-      return [stage?.previousElementSibling?.classList.contains("journey"), stage?.nextElementSibling?.id];
+      return [stage?.previousElementSibling?.id === "plage", stage?.nextElementSibling?.id];
     });
     expect(order).toEqual([true, "gites"]);
   });
@@ -72,7 +72,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
       await waitForIntro(page);
     });
 
-    test("reveals the photo, already in place, as the walk lifts away", async ({ page }) => {
+    test("reveals the photo, already in place, as the beach section lifts away", async ({ page }) => {
       await liftCurtain(page, 0.5);
       expect(Math.round((await section(page).boundingBox())!.y)).toBe(0);
       expect(await photoAt(page, width / 2, height * 0.75)).toBe(true);
@@ -142,7 +142,7 @@ test("gives both curtains an opaque background", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/fr");
   await expect(units(page)).toHaveCSS("background-color", "rgb(255, 255, 255)");
-  await expect(page.locator(".journey")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(page.locator("#plage")).toHaveCSS("background-color", "rgb(255, 255, 255)");
 });
 
 test("keeps the reveal and the cover under reduced motion, which only follow the scroll", async ({ page }) => {

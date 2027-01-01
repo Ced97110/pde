@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
@@ -45,6 +45,18 @@ function playIntro(onDone: () => void): SplitText | null {
 }
 
 export function HeroIntro() {
+  // The inline script of the page does this before the first paint; this covers an arrival from another page.
+  useLayoutEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    const choose = () => {
+      if (motion.matches) document.documentElement.dataset.motion = "live";
+      else delete document.documentElement.dataset.motion;
+    };
+    choose();
+    motion.addEventListener("change", choose);
+    return () => motion.removeEventListener("change", choose);
+  }, []);
+
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger, SplitText);
     ensureRollEase();

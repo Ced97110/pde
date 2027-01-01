@@ -8,7 +8,6 @@ import { policies } from "@/content/pricing";
 import { HeroIntro } from "@/components/HeroIntro";
 import { BeachParallax } from "@/components/BeachParallax";
 import { IslandMap } from "@/components/IslandMap";
-import { Journey } from "@/components/Journey";
 import { Manifesto } from "@/components/Manifesto";
 import { Nightfall } from "@/components/Nightfall";
 import { ReviewCard } from "@/components/ReviewCard";
@@ -27,6 +26,7 @@ const UNIT_CARD_PHOTOS: Record<UnitSlug, { focus: string; hoverIndex: number; ho
   maracudja: { focus: "62% 50%", hoverIndex: 2, hoverFocus: "45% 50%" },
   carambole: { focus: "72% 50%", hoverIndex: 1, hoverFocus: "60% 50%" },
 };
+const BEACH_PHOTO = "/images/hero/plage.jpg";
 const BALCONY_PHOTO = "/images/chambre-balcon.webp";
 const HOST_PHOTO = "/images/gallery/2026-10-31-24.jpg";
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
@@ -69,7 +69,25 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
       <Manifesto text={dict.home.manifesto} />
 
-      <Journey locale={locale} label={dict.home.journeyLabel} />
+      <section id="plage" className="beach-intro grid min-h-svh items-center gap-10 px-[var(--page-margin)] py-20 sm:py-28 lg:grid-cols-2 lg:gap-x-12">
+        <div data-reveal="photo" className="relative aspect-[3/2] overflow-hidden lg:aspect-[4/5] lg:max-h-[80svh] lg:w-full">
+          <Image
+            src={BEACH_PHOTO}
+            alt={dict.home.beachIntroPhotoAlt}
+            fill
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="object-cover"
+          />
+        </div>
+        <div data-reveal className="max-w-xl">
+          <h2 className="section-title text-persienne">{typographic(dict.hero.title)}</h2>
+          {dict.home.beachText.map((paragraph) => (
+            <p key={paragraph} className="mt-5">
+              {typographic(paragraph)}
+            </p>
+          ))}
+        </div>
+      </section>
 
       <BeachParallax src={BALCONY_PHOTO} alt={dict.home.beachPhotoAlt} />
 
