@@ -16,8 +16,8 @@ export interface WalkStep {
   alt: LocalizedText;
 }
 
-// From the balcony, where the sea shows first, to the sea itself, in the order of the walk. To change a photograph: replace src, width and height, then
-// measure its opening again.
+// From the balcony, where the sea shows first, to the path that leads to it. The owner adds the next
+// photographs one by one. To change one: replace src, width and height, then measure its opening again.
 export const walk: WalkStep[] = [
   {
     src: "/images/residence/vue-balcon.jpg",
@@ -45,37 +45,6 @@ export const walk: WalkStep[] = [
     alt: {
       fr: "L'allée fleurie qui mène du portail à la plage, entre les palmiers",
       en: "The flowered path that leads from the gate to the beach, between the palm trees",
-    },
-  },
-  {
-    src: "/images/gallery/2026-10-31-9.jpg",
-    width: 2000,
-    height: 1333,
-    focus: [0.55, 0.5],
-    opening: [0.36, 0.4, 0.76, 0.7],
-    shade: 0.5,
-    place: { fr: "La plage", en: "The beach" },
-    sentence: { fr: "Retirez vos chaussures, vous êtes arrivés.", en: "Take off your shoes, you have arrived." },
-    alt: {
-      fr: "La plage au sortir de l'allée : le sable clair, les cocotiers, un restaurant et le lagon",
-      en: "The beach as you leave the path: pale sand, coconut palms, a restaurant and the lagoon",
-    },
-  },
-  {
-    src: "/images/sainte-anne/couchant.jpg",
-    width: 2000,
-    height: 1324,
-    focus: [0.48, 0.5],
-    opening: [0, 0, 1, 1],
-    shade: 0.3,
-    place: { fr: "Le soir", en: "The evening" },
-    sentence: {
-      fr: "Restez encore un peu. Votre porte est au bout de l'allée.",
-      en: "Stay a little longer. Your door is at the end of the path.",
-    },
-    alt: {
-      fr: "Le soleil se couche sur la mer, des bateaux au mouillage et des montagnes à l'horizon",
-      en: "The sun sets over the sea, with boats at anchor and mountains on the horizon",
     },
   },
 ];

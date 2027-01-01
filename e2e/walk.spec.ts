@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { worstWhiteContrast } from "./contrast";
 
-const STEPS = 4;
+const STEPS = 2;
 const current = (page: Page) => page.locator(".walk-step[data-current]");
 
 // Screens of scroll since the stage was pinned.
