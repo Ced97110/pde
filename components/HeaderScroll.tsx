@@ -29,6 +29,8 @@ export function HeaderScroll() {
       return hero.getBoundingClientRect().bottom <= LOW_BAR;
     };
     const update = () => header.toggleAttribute("data-scrolled", isHeroGone());
+    // Over the photograph the language is written in white.
+    header.toggleAttribute("data-hero", Boolean(hero));
 
     update();
     window.addEventListener("scroll", update, { passive: true });

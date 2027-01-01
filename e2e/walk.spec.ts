@@ -1,4 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
+import { worstWhiteContrast } from "./contrast";
+
+// The walk is parked: no page shows it until the owner picks its new place (_ref/STATUS.md).
+test.skip(true, "the walk is not on the site for now");
 
 const SENTENCES = [
   "Une eau calme, protégée par la barrière de corail",
@@ -99,10 +103,37 @@ test("takes the visitor to a step from the path, with the mouse and the keyboard
   await expect.poll(() => stepOf(page), { timeout: 15_000 }).toBe(0);
 });
 
+for (const size of SCREENS) {
+  test(`keeps the white sentences readable on every photograph at ${size[0]}px`, async ({ page }) => {
+    test.setTimeout(60_000);
+    await open(page, size);
+    for (let index = 1; index <= 6; index++) {
+      await scrollTo(page, index * size[1]);
+      await expect.poll(() => stepOf(page), { timeout: 15_000 }).toBe(index);
+      const lines = page.locator(".journey-sentence").nth(index - 1).locator("> *");
+      // The label is small text, the sentence is large text.
+      for (const [line, minimum] of [[lines.first(), 4.5], [lines.last(), 3]] as const) {
+        await expect(line).toHaveCSS("color", "rgb(255, 255, 255)");
+        await line.evaluate((element) => (element.style.color = "transparent"));
+        const clip = await line.evaluate((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          const { x, y, width, height } = range.getBoundingClientRect();
+          return { x, y, width, height };
+        });
+        const shot = await page.screenshot({ clip });
+        await line.evaluate((element) => (element.style.color = ""));
+        expect.soft(await worstWhiteContrast(page, shot), `step ${index}`).toBeGreaterThanOrEqual(minimum);
+      }
+    }
+  });
+}
+
 test("follows the wheel, smoothed by Lenis, and never traps it", async ({ page }) => {
   await open(page, SCREENS[0]);
   await expect(page.locator("html")).toHaveClass(/lenis/);
   await page.mouse.move(700, 500);
+  // 6,800 px: past the seven screens of the walk, and not past the section that follows it.
   for (let index = 0; index < 17; index++) await page.mouse.wheel(0, 400);
   await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 10_000 }).toBeGreaterThan(7 * 900);
   await expect(page.locator(".manifesto")).toBeInViewport();
