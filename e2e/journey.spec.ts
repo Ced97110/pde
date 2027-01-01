@@ -181,32 +181,13 @@ test("shows a card with the photograph and a summary of the chosen place", async
   const card = island.locator(".island-card");
   await expect(card.locator("h3")).toHaveText("La Soufrière");
   await expect(card).toContainText("Le volcan actif de la Guadeloupe");
-  const photo = card.getByRole("img", { name: "Le dôme de la Soufrière vu du ciel" });
+  const photo = card.getByRole("img", { name: "La Soufrière et ses fumerolles, les chutes du Carbet sur son flanc" });
   await expect(photo).toBeVisible();
   expect(await photo.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth)).toBe(960);
   await expect(card.getByRole("link", { name: "Voir la page des Îles de Guadeloupe" })).toHaveAttribute("href", /lesilesdeguadeloupe\.com\/decouvrir\/espaces-naturels\/le-volcan-la-soufriere\/$/);
   // The card stays small: the map keeps most of the screen.
   const [box, view] = [(await card.boundingBox())!, (await island.locator(".island-view").boundingBox())!];
   expect(box.width * box.height).toBeLessThan(view.width * view.height * 0.22);
-});
-
-test("names the photographer on a photograph from Wikimedia Commons, without making the card taller", async ({ page }) => {
-  await open(page, 390, 844);
-  const island = page.locator(".island");
-  await island.locator(".island-list").getByRole("button", { name: /La Pointe des Châteaux/ }).click();
-  const credit = island.locator(".island-card").getByRole("link", { name: "Photo : KoS, CC BY-SA 3.0" });
-  await expect(credit).toHaveAttribute("href", "https://commons.wikimedia.org/wiki/File:Pointe_des_chateaux_Guadeloupe.JPG");
-  // It is written on the photograph, clear of the cross.
-  const [box, photo, back] = [(await credit.boundingBox())!, (await island.locator(".island-photo").boundingBox())!, (await island.locator(".island-back").boundingBox())!];
-  expect(box.y).toBeGreaterThanOrEqual(photo.y);
-  expect(box.y + box.height).toBeLessThanOrEqual(photo.y + photo.height);
-  expect(box.x + box.width).toBeLessThan(back.x);
-  // The card still spans the screen, edge to edge.
-  const card = (await island.locator(".island-card").boundingBox())!;
-  expect([card.x, card.width]).toEqual([0, 390]);
-  // The aerial crops are credited under the map, not on the card.
-  await island.locator(".island-list").getByRole("button", { name: /La Soufrière/ }).click();
-  await expect(island.locator(".island-photo-credit")).toHaveCount(0);
 });
 
 test("melts the card into the picture at the end of the dive", async ({ page }) => {

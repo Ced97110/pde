@@ -85,7 +85,7 @@ test("never walks faster than half a step a second, nor skips a photograph, on a
 test("takes the visitor to a step from the path, with the mouse and the keyboard", async ({ page }) => {
   await open(page, SCREENS[0]);
   const stops = page.getByRole("navigation", { name: "Les étapes, du lagon à la maison" }).getByRole("link");
-  await expect(stops).toHaveText(["Le lagon", "La baignade", "Le rivage", "La plage", "Le marché", "La maison", "L’aube"]);
+  await expect(stops).toHaveText(["Le lagon", "La baignade", "Les restaurants", "La plage", "Le marché", "La maison", "L’aube"]);
   for (const box of await stops.evaluateAll((all) => all.map((stop) => stop.getBoundingClientRect().toJSON()))) {
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
   }
@@ -115,7 +115,7 @@ test("loads the scene and the next photographs only once the visitor moves", asy
   await page.waitForLoadState("networkidle");
   expect(asked.filter((url) => url.includes("/images/sainte-anne/"))).toEqual([]);
   await scrollTo(page, 200);
-  await expect.poll(() => asked.some((url) => url.includes("/images/sainte-anne/baignade"))).toBe(true);
+  await expect.poll(() => asked.some((url) => url.includes("/images/sainte-anne/lagon"))).toBe(true);
 });
 
 test("fades the photographs into one another without WebGL", async ({ page }) => {

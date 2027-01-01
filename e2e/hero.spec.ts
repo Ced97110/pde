@@ -167,13 +167,13 @@ for (const [width, height] of [[1920, 1080], [1440, 900], [1024, 768], [768, 102
     expect(await photo.boundingBox()).toEqual(hero);
   });
 
-  test(`keeps the ink text readable on the bare water at ${width}px`, async ({ page }) => {
+  test(`keeps the ink text readable over the photo at ${width}px`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width, height });
     await page.goto("/fr");
     await page.locator(".hero img").evaluate((image: HTMLImageElement) => image.decode());
     // The label is small text, the title is large text.
-    for (const [selector, minimum] of [[".hero-copy > .label", 4.5], [".hero-title", 3]] as const) {
+    for (const [selector, minimum] of [[".hero-copy .label", 4.5], [".hero-title", 3]] as const) {
       const text = page.locator(selector);
       await expect(text).toHaveCSS("color", "rgb(6, 42, 44)");
       const box = await text.evaluate((element) => {

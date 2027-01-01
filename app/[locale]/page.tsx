@@ -51,19 +51,21 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         <div className="hero relative flex items-end justify-center overflow-hidden">
           <div className="hero-media absolute inset-0">
             <Image
-              src="/images/hero/plage.jpg"
+              src="/images/hero/cocotier.jpg"
               alt=""
               fill
               preload
               quality={60}
               sizes="max(100vw, 150vh)"
-              className="object-cover object-[50%_60%]"
+              className="object-cover object-[27%_100%]"
             />
           </div>
 
           <div className="hero-copy relative flex w-full flex-col items-center gap-6 px-[var(--page-margin)] pb-12 sm:pb-16">
-            <p className="label">{dict.hero.place}</p>
-            <h1 className="hero-title">{typographic(dict.hero.title)}</h1>
+            <div className="hero-plate">
+              <p className="label">{dict.hero.place}</p>
+              <h1 className="hero-title mt-3">{typographic(dict.hero.title)}</h1>
+            </div>
             <Link href={`/${locale}/contact`} className="hero-book btn btn-primary">
               <RollingLabel text={dict.nav.book} />
             </Link>

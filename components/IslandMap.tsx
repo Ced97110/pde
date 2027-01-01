@@ -140,11 +140,6 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
           <div ref={card} className="island-card" data-shown={reached === current.id || undefined} aria-live="polite">
             {/* eslint-disable-next-line @next/next/no-img-element -- a small fixed picture, already sized for the card */}
             <img key={current.id} className="island-photo" src={`/map/photos/${current.id}.jpg`} alt={typographic(placeCards[current.id].alt[locale])} width={960} height={640} />
-            {placeCards[current.id].credit && (
-              <a className="island-photo-credit" href={placeCards[current.id].credit!.source} target="_blank" rel="noopener noreferrer">
-                {typographic(text.photoBy.replace("{by}", placeCards[current.id].credit!.by))}
-              </a>
-            )}
             <div className="island-words">
               <h3 className="island-name title-type">{typographic(current.name)}</h3>
               {/* The owner's own words first, then what a visitor may want to know. */}

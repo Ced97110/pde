@@ -264,6 +264,13 @@ h3,
   background: var(--highlight);
 }
 
+/* White like the plates of the next sentences: the water of the photograph is too dark under the ink. */
+.hero-plate {
+  padding: 1.25rem 1.75rem;
+  text-align: center;
+  background: var(--ground);
+}
+
 .hero-title {
   max-width: 64rem;
   margin-inline: auto;
@@ -1394,17 +1401,6 @@ body:has(.mobile-booking-bar) footer {
 
 .island-words {
   padding: 0.75rem 1rem 1rem;
-}
-
-/* Who took the photograph, written in its upper corner so the card keeps its height. */
-.island-photo-credit {
-  position: absolute;
-  top: 0;
-  left: 0;
-  padding: 0 0.5rem;
-  font-size: 0.75rem;
-  line-height: 1.5rem;
-  background: rgb(4 28 51 / 0.88);
 }
 
 @media (max-height: 760px) {
