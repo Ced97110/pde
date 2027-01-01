@@ -158,7 +158,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       </section>
 
       <section className="night evening flex min-h-svh flex-col items-center justify-center gap-12 px-[var(--page-margin)] py-20 text-center sm:py-28">
-        <p className="max-w-xl">{typographic(dict.home.nightIntro)}</p>
         <ScrollWords text={typographic(dict.home.nightTitle)} className="section-title max-w-[48rem]" />
       </section>
     </>
