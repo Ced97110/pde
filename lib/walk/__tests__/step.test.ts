@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decorAt, nearer, stepAt } from "../step";
+import { nearer, pictureAt, stepAt } from "../step";
 
 describe("stepAt", () => {
   it("counts the screens gone by", () => {
@@ -24,23 +24,25 @@ describe("stepAt", () => {
   });
 });
 
-describe("decorAt", () => {
-  it("stands still around each step, on both sides", () => {
-    for (const place of [1.8, 1.9, 2, 2.1, 2.2]) expect(decorAt(place)).toBeCloseTo(2, 10);
+describe("pictureAt", () => {
+  it("holds its picture around its step, on both sides", () => {
+    for (const place of [1.46, 1.8, 2, 2.3, 2.54]) expect(pictureAt(2, place, 0.55)).toBe(2);
   });
 
-  it("is half-way between two pictures half-way between two steps", () => {
-    expect(decorAt(2.5)).toBeCloseTo(2.5, 10);
+  it("calls the next picture, whole, once the page is past half-way", () => {
+    expect(pictureAt(2, 2.56, 0.55)).toBe(3);
+    expect(pictureAt(2, 1.44, 0.55)).toBe(1);
   });
 
-  it("goes slowly at both ends of the way, and never back", () => {
-    expect(decorAt(2.25) - 2).toBeLessThan(0.03);
-    expect(3 - decorAt(2.75)).toBeLessThan(0.03);
-    let before = 2;
-    for (let place = 2; place <= 3; place += 0.01) {
-      expect(decorAt(place)).toBeGreaterThanOrEqual(before);
-      before = decorAt(place);
-    }
+  it("does not come back for a page that wavers half-way", () => {
+    expect(pictureAt(3, 2.5, 0.55)).toBe(3);
+    expect(pictureAt(3, 2.46, 0.55)).toBe(3);
+    expect(pictureAt(3, 2.44, 0.55)).toBe(2);
+  });
+
+  it("goes straight to the picture of a far place", () => {
+    expect(pictureAt(1, 4.9, 0.55)).toBe(5);
+    expect(pictureAt(5, 1.1, 0.55)).toBe(1);
   });
 });
 

@@ -5,7 +5,7 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import type { Locale } from "@/content/business";
 import { walk, walkOpening, type WalkPhoto } from "@/content/walk";
 import { typographic } from "@/lib/typography";
-import { decorAt, nearer, stepAt } from "@/lib/walk/step";
+import { nearer, pictureAt, stepAt } from "@/lib/walk/step";
 
 interface WalkProps {
   locale: Locale;
@@ -13,18 +13,18 @@ interface WalkProps {
   children: ReactNode;
 }
 
-// The decor answers the hand at once; left between two pictures, it takes its time to finish its way.
-const FOLLOW = 9;
-const SETTLE = 4;
-// The page has come to rest once no scroll has come for this long, in milliseconds.
-const IDLE = 160;
+// A picture holds until the page has gone this share of a screen past its step: a little more than half-way to the
+// next, so that a page left half-way does not waver between two pictures.
+const HOLD = 0.55;
+// The curtain rises in under half a second: it closes this share of the gap a second.
+const RISE = 9;
 // The picture is on its step: its sentence may come.
 const LANDED = 0.04;
 
 // The story of the residence, on a stage that stays on the screen while its pictures take their turn. The scroll is
-// the visitor's: the screens gone by are counted into a step number, and the decor follows it at once. Each picture
-// stands still around its step, with its sentence; between two, the next one rises over the one before. A page left
-// between two pictures never stays there: the decor goes on to the nearest.
+// the visitor's: the screens gone by are counted into a step number. A picture holds around its step, with its
+// sentence; once the page is past half-way to the next step, that one rises over it in one go, like a curtain, and never turns
+// back half-way. The decor is therefore never left between two pictures.
 export function Walk({ locale, children }: WalkProps) {
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -40,8 +40,8 @@ export function Walk({ locale, children }: WalkProps) {
     const within = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
     let frame = 0;
     let before = 0;
-    let moved = -Infinity;
-    // The picture the stage shows, from 1 to the last.
+    // The picture the stage is sent to, from 1 to the last, and what it shows on its way there.
+    let aim = 1;
     let decor = 1;
 
     const draw = (now: number) => {
@@ -49,11 +49,9 @@ export function Walk({ locale, children }: WalkProps) {
       const screen = root.querySelector<HTMLElement>(".walk-pin")?.offsetHeight || window.innerHeight;
       // The screens gone by, then the one number everything follows.
       const place = window.scrollY / screen;
-      const isIdle = now - moved > IDLE;
-      const sent = within(isLive ? decorAt(place) : place, 1, count - 1);
-      const aim = isLive && isIdle ? Math.round(sent) : sent;
+      aim = within(isLive ? pictureAt(aim, place, HOLD) : place, 1, count - 1);
       const seconds = before ? Math.min(0.05, (now - before) / 1000) : 0;
-      decor = isLive ? nearer(decor, aim, seconds, isIdle ? SETTLE : FOLLOW) : aim;
+      decor = isLive ? nearer(decor, aim, seconds, RISE) : aim;
       before = now;
       const step = place < 1 ? place : decor;
       page.dataset.storyStep = stepAt(window.scrollY, screen, count) === count ? "end" : String(Math.round(step));
@@ -67,11 +65,10 @@ export function Walk({ locale, children }: WalkProps) {
         }
         picture.toggleAttribute("data-current", place >= 0.5 && Math.abs(decor - index - 1) < (isLive ? LANDED : 0.5));
       });
-      if (isIdle && decor === aim) before = 0;
+      if (decor === aim) before = 0;
       else frame = requestAnimationFrame(draw);
     };
     const onMove = () => {
-      moved = performance.now();
       frame ||= requestAnimationFrame(draw);
     };
 

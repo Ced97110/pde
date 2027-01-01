@@ -73,31 +73,37 @@ test("holds each picture and its whole sentence around its step, on both sides",
   }
 });
 
-test("raises the next picture over the one before while the page moves, both of them sharp", async ({ page }) => {
+test("raises the next picture in one go, in about half a second, both pictures sharp", async ({ page }) => {
   await open(page, 1440, 900);
   await go(page, 2 * 900);
   await expect.poll(() => decor(page)).toBe(2);
-  // Scrolled without a pause, a few pixels at a time: the decor follows the page.
+  // The page is past half-way: the curtain rises by itself, without waiting for more scroll.
+  await go(page, 2.6 * 900);
   const seen: number[] = [];
-  for (let place = 2.2; place <= 2.8; place += 0.02) {
-    await go(page, place * 900);
-    await page.waitForTimeout(40);
+  for (let look = 0; look < 12; look++) {
+    await page.waitForTimeout(50);
     seen.push(await risen(page, 2));
   }
-  expect(Math.min(...seen)).toBeLessThan(0.2);
-  expect(Math.max(...seen)).toBeGreaterThan(0.8);
-  for (const [index, share] of seen.entries()) if (index) expect(share).toBeGreaterThanOrEqual(seen[index - 1] - 0.001);
+  expect(seen[0]).toBeGreaterThan(0);
+  expect(seen[0]).toBeLessThan(0.7);
+  expect(seen.at(-1)).toBeGreaterThan(0.97);
+  for (const [index, share] of seen.entries()) if (index) expect(share).toBeGreaterThanOrEqual(seen[index - 1]);
+  await expect.poll(() => decor(page)).toBe(3);
   // A curtain, not a blend: every picture keeps its full opacity.
   for (let index = 0; index <= STEPS; index++) await expect(step(page, index)).toHaveCSS("opacity", "1");
   expect(await step(page, 2).evaluate((el) => getComputedStyle(el).clipPath)).toMatch(/^inset\(/);
 });
 
-test("never rests between two pictures: the decor goes on to the nearest", async ({ page }) => {
+test("never rests between two pictures, and never turns back half-way", async ({ page }) => {
   await open(page, 1440, 900);
-  for (const [place, nearest] of [[2.42, 2], [2.58, 3], [4.45, 4]]) {
+  await go(page, 2 * 900);
+  await expect.poll(() => decor(page)).toBe(2);
+  // Where the page is left, and the picture the decor ends on. Half-way, it keeps the picture it had.
+  for (const [place, picture] of [[2.5, 2], [2.6, 3], [2.5, 3], [2.4, 2], [2.5, 2], [4.45, 4]]) {
     await go(page, place * 900);
-    await expect.poll(() => decor(page), `left at ${place}`).toBe(nearest);
-    await expect(step(page, nearest - 1).locator(".walk-words, .walk-opening")).toHaveCSS("opacity", "1");
+    await page.waitForTimeout(900);
+    expect(await decor(page), `left at ${place}`).toBe(picture);
+    await expect(step(page, picture - 1).locator(".walk-words, .walk-opening")).toHaveCSS("opacity", "1");
     // The page itself has not moved: the scroll stays the visitor's.
     expect(await page.evaluate(() => window.scrollY)).toBe(Math.round(place * 900));
   }

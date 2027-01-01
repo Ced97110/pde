@@ -7,21 +7,21 @@ export function stepAt(scrolled: number, screen: number, count: number): number 
   return Math.min(count, Math.max(0, Math.round(scrolled / screen)));
 }
 
-// The share of a screen of scroll, on each side of a step, on which its picture stands still: the time to read.
-const REST = 0.2;
-
-// The picture the decor shows after `place` screens. Around each step it stands still; between two rests it goes from
-// one picture to the next, slowly at both ends. The same on the way down and on the way up.
-export function decorAt(place: number): number {
-  const step = Math.floor(place);
-  const way = Math.min(1, Math.max(0, (place - step - REST) / (1 - 2 * REST)));
-  return step + way * way * (3 - 2 * way);
+// The picture the decor is sent to after `place` screens, given the one it was sent to before. A picture holds until
+// the page has gone `hold` of a screen past its step, on either side; then the next one is called, whole. `hold` is a
+// little more than half a screen, so coming back takes a little more than going: a page that wavers half-way between
+// two steps never calls two pictures in turn.
+export function pictureAt(held: number, place: number, hold: number): number {
+  let picture = held;
+  while (place - picture > hold) picture += 1;
+  while (picture - place > hold) picture -= 1;
+  return picture;
 }
 
 // Where the decor is `seconds` later, on its way to `target`: it closes `rate` of the gap a second, so it answers the
 // hand at once and lands softly.
 export function nearer(shown: number, target: number, seconds: number, rate: number): number {
   const gap = target - shown;
-  if (Math.abs(gap) < 0.001) return target;
+  if (Math.abs(gap) < 0.004) return target;
   return shown + gap * (1 - Math.exp(-rate * seconds));
 }
