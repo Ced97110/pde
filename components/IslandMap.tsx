@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Dictionary, Locale } from "@/content/dictionaries";
 import { distances } from "@/content/distances";
 import { HOME, mapPlaces } from "@/content/map";
+import { MapLoader } from "@/components/MapLoader";
 import { PlacePhotos } from "@/components/PlacePhotos";
 import { placeCards } from "@/content/placeCards";
 import type { MapScene } from "@/lib/map3d/scene";
@@ -22,6 +23,7 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
   const [selected, setSelected] = useState<string | null>(null);
   const [pointed, setPointed] = useState<string | null>(null);
   const [isReady, setIsReady] = useState(false);
+  const [isFailed, setIsFailed] = useState(false);
   // The place the camera has reached. Its pictures and words are in the page from the click, but show when the dive ends.
   const [reached, setReached] = useState<string | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -65,8 +67,8 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
           created.select(chosen.current, true);
           created.cover(true);
         })
-        // Without WebGL the still picture and the list stay, and every place remains readable.
-        .catch(() => undefined);
+        // Without WebGL a still picture takes the place of the map, and every place remains readable in the list.
+        .catch(() => !isCancelled && setIsFailed(true));
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
@@ -132,7 +134,7 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
     : 0;
 
   return (
-    <div className="island" data-ready={isReady || undefined} onKeyDown={(event) => event.key === "Escape" && selected && comeBack()}>
+    <div className="island" data-ready={isReady || undefined} data-failed={isFailed || undefined} onKeyDown={(event) => event.key === "Escape" && selected && comeBack()}>
       {/* The pictures of the chosen place take over the map, down to the foot of the screen; the strip of places stays written over them. */}
       <div className="island-stage">
         {current && (
@@ -152,9 +154,13 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
           </div>
         )}
       <div ref={view} className="island-view">
-        {/* eslint-disable-next-line @next/next/no-img-element -- a plain still with soft, see-through edges, shown until WebGL draws and when it cannot */}
-        <img className="island-still" src="/map/overview.webp" alt={typographic(text.stillAlt)} width={1680} height={984} loading="lazy" />
-        <canvas ref={canvas} className="island-canvas" aria-hidden="true" />
+        <MapLoader label={typographic(text.loading)} isActive={!isReady && !isFailed} />
+        {/* The stills never show before the 3D map: they only stand in for it where it cannot be drawn. */}
+        {isFailed && <MapStill alt={typographic(text.stillAlt)} />}
+        <noscript>
+          <MapStill alt={typographic(text.stillAlt)} />
+        </noscript>
+        <canvas ref={canvas} className="island-canvas" role="img" aria-label={typographic(text.stillAlt)} />
         <div className="island-markers" aria-hidden="true">
           <span data-marker={HOME_ID} className="island-marker island-home">
             <Pin />
@@ -189,6 +195,16 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
       </div>
       <p className="island-credit">{text.credit}</p>
     </div>
+  );
+}
+
+// Upright screens look down more steeply, so they have a still of their own.
+function MapStill({ alt }: { alt: string }) {
+  return (
+    <picture>
+      <source media="(orientation: portrait)" srcSet="/map/overview-portrait.webp" width={975} height={2660} />
+      <img className="island-still" src="/map/overview.webp" alt={alt} width={1680} height={984} />
+    </picture>
   );
 }
 

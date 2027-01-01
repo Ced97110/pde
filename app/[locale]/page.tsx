@@ -8,13 +8,14 @@ import { policies } from "@/content/pricing";
 import { HeroIntro } from "@/components/HeroIntro";
 import { BeachParallax } from "@/components/BeachParallax";
 import { IslandMap } from "@/components/IslandMap";
+import { Journey } from "@/components/Journey";
 import { Manifesto } from "@/components/Manifesto";
 import { Nightfall } from "@/components/Nightfall";
 import { ReviewCard } from "@/components/ReviewCard";
 import { RollingLabel } from "@/components/RollingLabel";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { ScrollWords } from "@/components/ScrollWords";
-import { Sunrise } from "@/components/Sunrise";
+import { SmoothScroll } from "@/components/SmoothScroll";
 import { UnitCard } from "@/components/UnitCard";
 import { HERO_INTRO_BOOTSTRAP } from "@/lib/hero-intro";
 import { typographic } from "@/lib/typography";
@@ -44,27 +45,33 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <HeroIntro />
       <ScrollReveal />
       <Nightfall />
+      <SmoothScroll />
 
-      <section className="hero relative flex items-end justify-center overflow-hidden">
-        <div className="hero-media absolute inset-0">
-          <Image
-            src="/images/hero/plage.jpg"
-            alt=""
-            fill
-            preload
-            sizes="max(100vw, 150vh)"
-            className="object-cover object-[50%_60%]"
-          />
-        </div>
+      <Journey locale={locale} label={dict.home.journeyLabel}>
+        <div className="hero relative flex items-end justify-center overflow-hidden">
+          <div className="hero-media absolute inset-0">
+            <Image
+              src="/images/hero/cocotier.jpg"
+              alt=""
+              fill
+              preload
+              quality={60}
+              sizes="max(100vw, 150vh)"
+              className="object-cover object-[27%_100%]"
+            />
+          </div>
 
-        <div className="hero-copy relative flex w-full flex-col items-center gap-6 px-[var(--page-margin)] pb-12 sm:pb-16">
-          <p className="label">{dict.hero.place}</p>
-          <h1 className="hero-title">{typographic(dict.hero.title)}</h1>
-          <Link href={`/${locale}/contact`} className="hero-book btn btn-primary">
-            <RollingLabel text={dict.nav.book} />
-          </Link>
+          <div className="hero-copy relative flex w-full flex-col items-center gap-6 px-[var(--page-margin)] pb-12 sm:pb-16">
+            <div className="hero-plate">
+              <p className="label">{dict.hero.place}</p>
+              <h1 className="hero-title mt-3">{typographic(dict.hero.title)}</h1>
+            </div>
+            <Link href={`/${locale}/contact`} className="hero-book btn btn-primary">
+              <RollingLabel text={dict.nav.book} />
+            </Link>
+          </div>
         </div>
-      </section>
+      </Journey>
 
       <Manifesto text={dict.home.manifesto} />
 
@@ -88,9 +95,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      <Sunrise title={typographic(dict.home.sunriseTitle)} alt={typographic(dict.home.sunrisePhotoAlt)} />
-
-      <section className="lagoon pt-20 sm:pt-28">
+      <section id="plage" className="lagoon pt-20 sm:pt-28">
         <h2 data-reveal className="section-title px-[var(--page-margin)] text-persienne">
           {dict.home.lagoonTitle}
         </h2>

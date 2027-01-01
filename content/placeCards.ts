@@ -36,8 +36,9 @@ export const placeCards: Record<string, PlaceCard> = {
     },
     photos: [
       {
-        src: "/map/photos/bourg.jpg",
-        alt: { fr: "Le bourg de Sainte-Anne vu du ciel", en: "The town of Sainte-Anne seen from the air" },
+        src: "/map/photos/bourg-place.jpg",
+        alt: { fr: "La place de Sainte-Anne, ses palmiers et le clocher de l’église", en: "The square of Sainte-Anne, its palm trees and the church tower" },
+        focus: "88% 70%",
       },
     ],
     page: { en: "https://www.lesilesdeguadeloupe.com/en/islands/grande-terre-island/city-of-sainte-anne/" },

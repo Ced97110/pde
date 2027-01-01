@@ -264,6 +264,13 @@ h3,
   background: var(--highlight);
 }
 
+/* White like the plates of the next sentences: the water of the photograph is too dark under the ink. */
+.hero-plate {
+  padding: 1.25rem 1.75rem;
+  text-align: center;
+  background: var(--ground);
+}
+
 .hero-title {
   max-width: 64rem;
   margin-inline: auto;
@@ -272,15 +279,15 @@ h3,
 }
 
 /* The inline bootstrap hides these before paint; the delayed reveal covers a failed intro. */
-html[data-hero-intro="pending"] .hero-media,
 html[data-hero-intro="pending"] .hero-book {
   visibility: hidden;
   animation: hero-failsafe 0s 3s forwards;
 }
 
-/* On a phone the title never waits for the script: it is what the visitor came to read. */
+/* On a phone the title and the photograph show from the first paint, before any script (components/HeroIntro.tsx). */
 @media (min-width: 768px) {
-  html[data-hero-intro="pending"] .hero-title {
+  html[data-hero-intro="pending"] .hero-title,
+  html[data-hero-intro="pending"] .hero-media {
     visibility: hidden;
     animation: hero-failsafe 0s 3s forwards;
   }
@@ -289,6 +296,228 @@ html[data-hero-intro="pending"] .hero-book {
 @keyframes hero-failsafe {
   to {
     visibility: visible;
+  }
+}
+
+/* The journey from the lagoon to the house. At rest, and without JavaScript or under reduced motion, its photographs
+   follow one another, each above its sentence. */
+.journey {
+  position: relative;
+  background: var(--ground);
+}
+
+.journey-photo {
+  position: relative;
+  height: 75svh;
+}
+
+.journey-sentence {
+  padding: 2rem var(--page-margin) 4rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.journey-anchor {
+  position: absolute;
+}
+
+.journey-canvas,
+.journey-rail,
+html:not([data-journey="live"]) .journey-anchor {
+  display: none;
+}
+
+/* Live: one stage stays on screen for seven screens of scroll. It is as tall as the large screen of a phone, so nothing
+   moves when its bars fold; the words keep to the small screen, so the bars never cover them. */
+html[data-journey="live"] .journey {
+  height: calc(700lvh - 5rem);
+}
+
+html[data-journey="live"] .journey-stage {
+  position: sticky;
+  top: 5rem;
+  height: calc(100lvh - 5rem);
+  overflow: hidden;
+}
+
+html[data-journey="live"] .hero {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(100svh - 5rem);
+  overflow: visible;
+  background: none;
+}
+
+html[data-journey="live"] .hero-media {
+  bottom: auto;
+  height: calc(100lvh - 5rem);
+}
+
+html[data-journey="live"] .hero-copy {
+  z-index: 3;
+}
+
+html[data-journey="live"] .hero-copy > :not(.hero-book) {
+  opacity: var(--sentence-0, 1);
+}
+
+html[data-journey="live"] .journey-photo {
+  position: absolute;
+  inset: 0;
+  display: none;
+  height: auto;
+  opacity: 0;
+}
+
+html[data-journey="live"] .journey-photo[data-near] {
+  display: block;
+}
+
+html[data-journey="live"] .journey-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+
+html[data-journey="live"] .journey[data-canvas] .journey-canvas {
+  visibility: visible;
+}
+
+/* Painted once, by the canvas. */
+html[data-journey="live"] .journey[data-canvas] .journey-photo {
+  visibility: hidden;
+}
+
+/* Each sentence lands where the title stood, above the button that never leaves. */
+html[data-journey="live"] .journey-sentence {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100lvh - 100svh + 3rem + 2.475rem + 1rem);
+  left: 50%;
+  width: max-content;
+  max-width: min(30rem, 100% - 2 * var(--page-margin));
+  padding: 1.5rem 1.75rem;
+  background: var(--ground);
+  opacity: var(--shown);
+  transform: translate(-50%, calc((1 - var(--shown)) * 0.75rem));
+  pointer-events: none;
+}
+
+html[data-journey="live"] .journey-rail {
+  --stop: 2.25rem;
+  position: absolute;
+  z-index: 4;
+  top: 1rem;
+  right: 0;
+  display: block;
+  width: 2.25rem;
+  padding-block: 0.25rem;
+  background: var(--ground);
+}
+
+/* The path itself, from the first point to the last. */
+.journey-rail::before {
+  content: "";
+  position: absolute;
+  top: calc(0.25rem + var(--stop) / 2);
+  bottom: calc(0.25rem + var(--stop) / 2);
+  left: calc(50% - 0.5px);
+  width: 1px;
+  background: var(--line);
+}
+
+.journey-rail a {
+  position: relative;
+  display: grid;
+  height: var(--stop);
+  place-items: center;
+}
+
+.journey-rail a:focus-visible {
+  outline-offset: -2px;
+}
+
+.journey-dot {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--ground);
+  transition: transform 200ms ease-out;
+}
+
+.journey-rail a:hover .journey-dot {
+  transform: scale(1.6);
+}
+
+.journey-marker {
+  position: absolute;
+  z-index: 1;
+  top: calc(0.25rem + (var(--stop) - 1.25rem) / 2);
+  left: calc(50% - 0.625rem);
+  display: grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  transform: translateY(calc(var(--step, 0) * var(--stop)));
+  pointer-events: none;
+}
+
+.journey[data-step="6"] .journey-marker svg {
+  visibility: hidden;
+}
+
+.journey-name {
+  position: absolute;
+  right: 100%;
+  padding: 0.5rem 0.75rem;
+  background: var(--ground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.journey-rail a:focus-visible .journey-name {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .journey-rail a:hover .journey-name {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 640px) {
+  html[data-journey="live"] .journey-sentence {
+    bottom: calc(100lvh - 100svh + 4rem + 2.475rem + 1.5rem);
+  }
+}
+
+@media (min-width: 768px) {
+  html[data-journey="live"] .journey-rail {
+    top: calc((100svh - 5rem) / 2);
+    transform: translateY(-50%);
+  }
+
+  .journey-sentence .title-type {
+    font-size: var(--type-h3);
+  }
+}
+
+/* One line where there is room, to hide less of the photograph. */
+@media (min-width: 1024px) {
+  html[data-journey="live"] .journey-sentence {
+    max-width: calc(100% - 10rem);
+    padding-block: 1.25rem;
   }
 }
 
@@ -955,31 +1184,6 @@ body:has(.mobile-booking-bar) footer {
   text-decoration: none;
 }
 
-.sunrise-photo {
-  width: 100%;
-  height: 75svh;
-  object-fit: cover;
-}
-
-.sunrise-title {
-  padding: 2rem var(--page-margin) 0;
-}
-
-@media (min-width: 1024px) and (orientation: landscape) {
-  .sunrise-photo {
-    height: calc(100svh - 5rem);
-    object-position: 50% 78%;
-  }
-
-  .sunrise-title {
-    position: absolute;
-    top: 26%;
-    right: var(--page-margin);
-    left: 50%;
-    padding: 0;
-  }
-}
-
 /* The shoes at the water's edge and the ridges on the horizon stay in frame at every width. */
 .distance-photo {
   aspect-ratio: 4 / 5;
@@ -1015,7 +1219,7 @@ body:has(.mobile-booking-bar) footer {
   min-height: 26rem;
 }
 
-/* The still has soft edges of its own and floats whole on the page. */
+/* Only where the 3D map cannot be drawn. It has soft edges of its own and floats whole on the page. */
 .island-still {
   position: absolute;
   inset: 0;
@@ -1033,6 +1237,29 @@ body:has(.mobile-booking-bar) footer {
   }
 }
 
+/* Held upright, the still stands exactly where the 3D map would draw the island. Same box and same fades as the canvas; the picture is as wide as the screen and its island (at --middle widths
+   below its top) is centred above the strip of places, as frameOverview does in lib/map3d/scene.ts. */
+@media (orientation: portrait) {
+  .island-still {
+    --rise: 11.5rem;
+    --middle: 158.2vw;
+    top: calc(-1 * var(--rise));
+    left: 0;
+    width: 100%;
+    height: calc(100% + var(--rise));
+    object-fit: cover;
+    object-position: 0 calc(var(--rise) + (max(100svh - 5rem, 26rem) - min(130px, (100svh - 5rem) * 0.2)) / 2 - var(--middle));
+    mask-image: linear-gradient(transparent, #000 var(--rise), #000 calc(100% - 186px), transparent calc(100% - 76px));
+  }
+}
+
+/* From this width the 3D map also frames the smaller islands, so the main one stands higher. */
+@media (min-width: 768px) and (orientation: portrait) {
+  .island-still {
+    --middle: 167.7vw;
+  }
+}
+
 /* The canvas starts above the view, behind the title: its first pixels are clear and the sea thickens downwards.
    lib/map3d/scene.ts reads this height. */
 .island-canvas {
@@ -1046,17 +1273,76 @@ body:has(.mobile-booking-bar) footer {
 
 .island-canvas {
   visibility: hidden;
+  opacity: 0;
   cursor: grab;
   touch-action: pan-y;
 }
 
 .island[data-ready] .island-canvas {
   visibility: visible;
+  opacity: 1;
+  transition: opacity 0.8s ease-out;
 }
 
-/* Clear rather than hidden, so that screen readers keep its description. */
-.island[data-ready] .island-still {
+/* While the 3D map is being built: the logo in relief in a turning ring, where the island will stand, above
+   the strip of places. */
+.island-loader {
+  position: absolute;
+  top: calc(50% - min(130px, 20%) / 2);
+  left: 50%;
+  width: 13rem;
+  height: 13rem;
+  margin: -6.5rem 0 0 -6.5rem;
+  color: var(--gold);
+  pointer-events: none;
+  transition:
+    opacity 0.4s,
+    visibility 0.4s;
+}
+
+.island:is([data-ready], [data-failed]) .island-loader {
+  visibility: hidden;
   opacity: 0;
+}
+
+@media (scripting: none) {
+  .island-loader {
+    display: none;
+  }
+}
+
+.island-loader-ring {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.7;
+  animation: island-loader-turn 1.8s linear infinite;
+}
+
+.island-loader-arc {
+  stroke: var(--lamp);
+  stroke-width: 1.4;
+}
+
+.island-loader-logo {
+  position: absolute;
+  top: 6%;
+  left: 6%;
+  width: 88%;
+  height: 88%;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.island-loader[data-drawn] .island-loader-logo {
+  opacity: 1;
+}
+
+@keyframes island-loader-turn {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 .island-markers {
@@ -1131,6 +1417,15 @@ body:has(.mobile-booking-bar) footer {
 .island-marker[data-selected] .island-tag,
 .island-marker:hover .island-tag {
   display: block;
+}
+
+/* On a narrow screen the name of the house would run off the side and under the eastern pin: it goes below its own. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .island-home .island-tag {
+    top: 36px;
+    left: 12px;
+    transform: translateX(-50%);
+  }
 }
 
 .island-marker[data-selected],
@@ -1459,6 +1754,12 @@ body:has(.mobile-booking-bar) footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .island-loader-ring {
+    animation: none;
+  }
+
+  .island[data-ready] .island-canvas,
+  .island-loader,
   .island-pin,
   .island-card[data-shown],
   .island-turn button {
