@@ -1080,15 +1080,15 @@ body:has(.mobile-booking-bar) footer {
   transition: opacity 0.8s ease-out;
 }
 
-/* While the 3D map is being built: the logo in a turning ring, its sea moving, where the island will stand, above
+/* While the 3D map is being built: the logo in relief in a turning ring, where the island will stand, above
    the strip of places. */
 .island-loader {
   position: absolute;
   top: calc(50% - min(130px, 20%) / 2);
   left: 50%;
-  width: 11rem;
-  height: 11rem;
-  margin: -5.5rem 0 0 -5.5rem;
+  width: 13rem;
+  height: 13rem;
+  margin: -6.5rem 0 0 -6.5rem;
   color: var(--gold);
   pointer-events: none;
   transition:
@@ -1123,73 +1123,21 @@ body:has(.mobile-booking-bar) footer {
 
 .island-loader-logo {
   position: absolute;
-  inset: 9%;
+  top: 6%;
+  left: 6%;
+  width: 88%;
+  height: 88%;
+  opacity: 0;
+  transition: opacity 0.4s;
 }
 
-.island-loader-logo img {
-  width: 100%;
-  height: 100%;
-}
-
-/* The disc of the logo (radius 135 in a picture of 316). */
-.island-loader-sea {
-  position: absolute;
-  top: 12.975%;
-  left: 7.278%;
-  width: 85.443%;
-  height: 85.443%;
-  border-radius: 50%;
-  overflow: hidden;
-}
-
-/* Two waves side by side, 600 units for a disc of 270. */
-.island-loader-strip {
-  position: absolute;
-  top: 0;
-  left: -5.556%;
-  width: 222.222%;
-  max-width: none;
-  height: 100%;
-  animation: island-loader-wave 4s linear infinite;
-}
-
-.island-loader-middle {
-  animation-duration: 6s;
-  animation-direction: reverse;
-}
-
-.island-loader-deep {
-  animation-duration: 5s;
-}
-
-.island-loader-water {
-  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='130 145 600 270'%3E%3Cpath d='M130 270C165 252 195 280 230 268C262 257 290 282 325 270C360 258 395 288 430 270C465 252 495 280 530 268C562 257 590 282 625 270C660 258 695 288 730 270V440H130Z'/%3E%3C/svg%3E");
-  -webkit-mask: var(--wave) 0 0 / 100% 100% no-repeat;
-  mask: var(--wave) 0 0 / 100% 100% no-repeat;
-}
-
-.island-loader-feet {
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  animation: island-loader-stay 4s linear infinite;
+.island-loader[data-drawn] .island-loader-logo {
+  opacity: 1;
 }
 
 @keyframes island-loader-turn {
   to {
     transform: rotate(1turn);
-  }
-}
-
-@keyframes island-loader-wave {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes island-loader-stay {
-  to {
-    transform: translateX(50%);
   }
 }
 
@@ -1569,9 +1517,7 @@ body:has(.mobile-booking-bar) footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .island-loader-ring,
-  .island-loader-strip,
-  .island-loader-feet {
+  .island-loader-ring {
     animation: none;
   }
 

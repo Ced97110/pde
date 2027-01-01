@@ -154,7 +154,7 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
           </div>
         )}
       <div ref={view} className="island-view">
-        <MapLoader label={typographic(text.loading)} />
+        <MapLoader label={typographic(text.loading)} isActive={!isReady && !isFailed} />
         {/* The stills never show before the 3D map: they only stand in for it where it cannot be drawn. */}
         {isFailed && <MapStill alt={typographic(text.stillAlt)} />}
         <noscript>

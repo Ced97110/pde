@@ -192,7 +192,7 @@ test("keeps a still picture and the whole list without JavaScript", async ({ bro
   await context.close();
 });
 
-test("waits for the 3D map with the logo on a moving sea and no picture, and keeps the name of the house on a phone", async ({ page }) => {
+test("waits for the 3D map with the logo in relief and no picture, and keeps the name of the house on a phone", async ({ page }) => {
   test.slow();
   let release = () => {};
   const gate = new Promise<void>((resolve) => (release = resolve));
@@ -207,7 +207,8 @@ test("waits for the 3D map with the logo on a moving sea and no picture, and kee
   await scrollToView(page);
   const loader = page.getByRole("status").filter({ hasText: "La carte se charge" });
   await expect(loader).toBeVisible();
-  await expect(page.locator(".island-loader-deep")).toHaveCSS("animation-name", "island-loader-wave");
+  await expect(loader).toHaveAttribute("data-drawn", "true", { timeout: 20_000 });
+  await expect(page.locator(".island-loader img")).toHaveCount(0);
   await expect(page.locator(".island-still")).toHaveCount(0);
   release();
   await expect(page.locator(".island")).toHaveAttribute("data-ready", "true", { timeout: 30_000 });

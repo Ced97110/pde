@@ -288,5 +288,5 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 ## Loader instead of the still (2027-01-01)
 - On request: no picture before the 3D map. components/MapLoader.tsx shows the logo in a turning ring, its sea moving, then the map fades in. A first version showed a beating Guadeloupe: replaced on request.
 - The two stills are not even downloaded any more, except without JavaScript or when WebGL fails, where the loader would turn for ever.
-- public/brand/logo-loader.svg is logo-eaux-bleues-light.svg without its sea. If the logo changes, change both, and the curves in MapLoader.tsx and in the mask of `.island-loader-water`.
-- Efficiency: animating shapes inside an SVG is repainted by the main thread, which is busy building the map. So each wave is a flat layer that only slides (transform). The feet keep changing colour at the waterline: a wave-shaped window slides over them and they slide back as much. Under reduced motion nothing moves.
+- The loader now shows the 3D footer logo (lib/logo3d, with its wave running up the sand and back), on request, in place of a flat logo with sliding waves (which itself replaced a beating Guadeloupe). No flat logo shows first: the ring waits alone. The logo is destroyed once the map shows.
+- Known cost: the 3D logo is drawn by the main thread, so it can stall for a moment while the map builds its relief; the ring (a CSS transform) keeps turning. Under reduced motion the logo is still.
