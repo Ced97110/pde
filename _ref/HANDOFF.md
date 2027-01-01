@@ -20,7 +20,7 @@ Lire d'abord `_ref/STATUS.md` (journal des problèmes, causes et solutions) et `
 - Aperçu Vercel : chaque envoi sur la branche lance trois constructions (projets `pde`, `pde-dyz9`, `pieddsleau`) ; grouper les envois.
 
 ## Ce qui reste à faire
-1. Photos : seul le bourg garde une vue aérienne provisoire ; la cascade n’a qu’une photo. Confirmer l’origine et les droits des 7 photos envoyées le 01/01/2027 (voir `_ref/carte/photos.md`).
+1. Photos : seul le bourg garde une vue aérienne provisoire ; la cascade n’a qu’une photo. Droits des 7 photos envoyées le 01/01/2027 : confirmés par le propriétaire le jour même.
 2. Liens Îles de Guadeloupe : 7 adresses jamais ouvertes (trouvées par moteur de recherche), 6 en anglais ; aucune pour gosier et malendure. Le propriétaire doit dire si elles s'ouvrent ; lui demander les adresses françaises.
 3. Question posée, sans réponse : sur ordinateur, sortir aussi la fiche de la carte pour que la route ne passe jamais dessous ?
 4. Demande d'origine non satisfaite : AFFICHER la page du site des Îles de Guadeloupe dans la carte (seul un lien existe). Impossible à tester depuis une session (voir pièges).
