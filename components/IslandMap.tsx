@@ -37,7 +37,7 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
     let isCancelled = false;
     const element = canvas.current;
     if (!element) return;
-    // The scene loads when the map comes on screen, not with the page.
+    // The scene loads two screens before the map comes into view, not with the page: the map is there on arrival.
     const start = () =>
       import("@/lib/map3d/scene")
         .then(({ createMapScene }) =>
@@ -75,7 +75,7 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
         observer.disconnect();
         start();
       },
-      { threshold: 0.1 },
+      { rootMargin: "200% 0px" },
     );
     observer.observe(element);
     return () => {
