@@ -67,6 +67,47 @@ test("has the first photograph ready before the first notch", async ({ page }) =
   expect(await step(page, 0).locator("img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
 });
 
+for (const [width, height] of [[1440, 900], [390, 844]]) {
+  test(`keeps the booking button at hand, in the same place, down to the foot of the page at ${width}px`, async ({ page }) => {
+    await open(page, width, height);
+    const button = page.locator(".hero-book");
+    await expect(button).toBeVisible();
+    const home = (await button.boundingBox())!;
+    const end = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+    for (let share = 0; share <= 1; share += 0.05) {
+      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), end * share);
+      expect(await button.boundingBox(), `at ${Math.round(share * 100)} %`).toEqual(home);
+      const isOnTop = await button.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+      });
+      expect(isOnTop, `at ${Math.round(share * 100)} %`).toBe(true);
+    }
+    // At the very foot nothing can be scrolled out from under it.
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    for (const link of await page.locator("footer a, footer p").all()) {
+      const box = await link.boundingBox();
+      if (!box) continue;
+      const isApart = box.y + box.height <= home.y || box.x + box.width <= home.x || box.x >= home.x + home.width;
+      expect(isApart, (await link.textContent()) ?? "").toBe(true);
+    }
+  });
+
+  test(`keeps the sentences clear of the button, which opens the calendar in the middle of the story, at ${width}px`, async ({ page }) => {
+    await open(page, width, height);
+    const button = page.locator(".hero-book");
+    for (let index = 0; index <= STEPS; index++) {
+      await step(page, index).evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: "instant" }));
+      const words = (await step(page, index).locator(".walk-words, .walk-opening").boundingBox())!;
+      expect(words.y + words.height, `screen ${index}`).toBeLessThan((await button.boundingBox())!.y - 12);
+    }
+    await button.click();
+    await expect(page.locator(".hero-panel")).toBeInViewport({ ratio: 0.99 });
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".hero-panel")).toHaveCount(0);
+  });
+}
+
 test("turns a single page for a long trackpad gesture", async ({ page }) => {
   await open(page, 1440, 900);
   for (let delta = 90; delta >= 2; delta *= 0.94) {

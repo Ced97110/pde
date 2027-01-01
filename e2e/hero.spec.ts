@@ -210,16 +210,17 @@ test("still shows the photo without JavaScript", async ({ browser }) => {
   await context.close();
 });
 
-test("shows a clear header while the hero is on screen, then a white and lower one", async ({ page }) => {
+test("shows a clear header all along the story, then a white and lower one", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/fr");
   const banner = page.getByRole("banner");
   const bar = banner.locator(".site-header-bar");
+  const end = await page.locator(".walk").evaluate((el) => Math.ceil(el.getBoundingClientRect().bottom + window.scrollY));
   const states = [
     { y: 0, ground: "rgba(0, 0, 0, 0)", height: 80, logo: 64, disc: 56 },
-    // Still clear while the hero is on screen.
-    { y: 400, ground: "rgba(0, 0, 0, 0)", height: 80, logo: 64, disc: 56 },
-    { y: 1500, ground: "rgb(255, 255, 255)", height: 56, logo: 40, disc: 44 },
+    // Still clear over the last picture of the story.
+    { y: end - 300, ground: "rgba(0, 0, 0, 0)", height: 80, logo: 64, disc: 56 },
+    { y: end + 10, ground: "rgb(255, 255, 255)", height: 56, logo: 40, disc: 44 },
     { y: 0, ground: "rgba(0, 0, 0, 0)", height: 80, logo: 64, disc: 56 },
   ];
   for (const { y, ground, height, logo, disc } of states) {

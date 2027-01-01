@@ -8,8 +8,8 @@ const SCROLLED_AFTER = 8;
 // The height of the white bar (--bar in app/globals.css).
 const LOW_BAR = 56;
 
-// Marks the header once it must turn white and lower (.site-header in app/globals.css): when the hero has left the
-// screen, or, on a page without a hero, when the page has left its top.
+// Marks the header once it must turn white and lower (.site-header in app/globals.css): when the story has left the
+// screen (the hero is its first picture), or, on a page without a hero, when the page has left its top.
 export function HeaderScroll() {
   const ref = useRef<HTMLSpanElement>(null);
   const pathname = usePathname();
@@ -18,13 +18,14 @@ export function HeaderScroll() {
     const header = ref.current?.closest("header");
     if (!header) return;
     const hero = document.querySelector<HTMLElement>(".hero");
+    const story = document.querySelector<HTMLElement>(".walk") ?? hero;
 
-    const isHeroGone = () => {
-      if (!hero) return window.scrollY > SCROLLED_AFTER;
-      return hero.getBoundingClientRect().bottom <= LOW_BAR;
+    const isStoryGone = () => {
+      if (!story) return window.scrollY > SCROLLED_AFTER;
+      return story.getBoundingClientRect().bottom <= LOW_BAR;
     };
-    const update = () => header.toggleAttribute("data-scrolled", isHeroGone());
-    // Over the photograph the language is written in white.
+    const update = () => header.toggleAttribute("data-scrolled", isStoryGone());
+    // Over the photographs the language is written in white.
     header.toggleAttribute("data-hero", Boolean(hero));
 
     update();

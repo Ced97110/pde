@@ -24,6 +24,8 @@
   --night: #041c33;
   --gold: #f7e3b5;
   --lamp: #ffb454;
+  /* From the booking button to the foot of the screen. */
+  --cta-foot: 3rem;
   --page-margin: clamp(16px, 3.33vw, 48px);
 
   /* Fluid title scale of the reference: 43px at 1440, 36.44px at 390, and so on down. */
@@ -31,6 +33,12 @@
   --type-h2: calc(30.6667px + 0.41667vw);
   --type-h3: calc(27.3333px + 0.20833vw);
   --type-h4: calc(21.6667px + 0.10417vw);
+}
+
+@media (min-width: 640px) {
+  :root {
+    --cta-foot: 4rem;
+  }
 }
 
 @theme inline {
@@ -461,7 +469,8 @@ html[data-hero-intro="pending"] .hero-book {
 
 .walk-words {
   position: absolute;
-  inset: auto 0 4rem;
+  /* Above the booking button, which stays on the screen. */
+  inset: auto 0 calc(var(--cta-foot) + 4.5rem);
   display: grid;
   justify-items: center;
   gap: 0.75rem;
@@ -489,6 +498,11 @@ html[data-motion="live"] .walk-stage[data-live] :is(.walk-veil, .walk-words, .wa
 html[data-motion="live"] .walk-stage[data-live] [data-current] :is(.walk-veil, .walk-words, .walk-opening) {
   opacity: 1;
   transition: opacity 0.6s 0.35s;
+}
+
+/* The hero is the first screen of the story: its words leave with it, before they reach the logo. */
+html[data-motion="live"]:has(.walk-stage[data-live]) .hero:not([data-current]) .hero-words {
+  opacity: 0;
 }
 
 /* Under a finger the page comes to rest on the same places, with the momentum of the phone. */
@@ -1925,9 +1939,23 @@ body:has(.mobile-booking-bar) footer {
 }
 
 /* The button of the hero grows into the panel (components/HeroBooking.tsx): same ground, same foot, same middle. */
+/* The button keeps its place on the screen all the way down the home page: the pictures pass behind it. */
 .hero-booking {
-  position: relative;
-  z-index: 2;
+  position: fixed;
+  z-index: 40;
+  bottom: calc(var(--cta-foot) + env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+}
+
+/* A hairline, so that it still shows on the night blue of the map and the footer. */
+.hero-book {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.5);
+}
+
+/* The last lines of the page stop above the button. */
+body:has(.hero-booking) footer {
+  padding-bottom: calc(var(--cta-foot) + 5rem);
 }
 
 .hero-panel {

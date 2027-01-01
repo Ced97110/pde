@@ -25,6 +25,10 @@ export function Walk({ locale, children }: WalkProps) {
       { threshold: 0.7 },
     );
     root.querySelectorAll(".walk-step").forEach((step) => observer.observe(step));
+    // The hero is the first screen of the story. Marked at once at the top of the page, so its title never blinks.
+    const hero = document.querySelector(".hero");
+    hero?.toggleAttribute("data-current", window.scrollY < window.innerHeight * 0.3);
+    if (hero) observer.observe(hero);
     // Until then the words simply show: nothing is lost without JavaScript.
     root.dataset.live = "";
     return () => {
