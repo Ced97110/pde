@@ -10,14 +10,14 @@ const settle = async (page: Page, scrollY: number) => {
   await page.waitForTimeout(400);
 };
 
-test("sits right after the journey, centred in a narrow column", async ({ page }) => {
+test("sits right after the hero, centred in a narrow column", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/fr");
   const manifesto = page.locator(".manifesto");
   await expect(manifesto.locator("p")).toHaveText(SENTENCE);
   expect(await page.evaluate(
-    () => document.querySelector(".journey")?.nextElementSibling?.classList.contains("manifesto"),
+    () => document.querySelector(".hero")?.nextElementSibling?.classList.contains("manifesto"),
   )).toBe(true);
   await expect(manifesto.locator("p")).toHaveCSS("text-align", "center");
   const text = (await manifesto.locator("p").boundingBox())!;

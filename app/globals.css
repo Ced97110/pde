@@ -280,9 +280,12 @@ html[data-journey="live"] .journey-sentence {
   transform: translate(-50%, -50%);
 }
 
-/* Flat shade under the white words, gone with them: `--words` is their opacity (components/Journey.tsx).
-   Value set by e2e/walk.spec.ts, which measures the contrast on every photograph. */
-.hero-media img,
+/* Flat shade under the white title: value set by e2e/hero.spec.ts, which measures the contrast. */
+.hero-media img {
+  filter: brightness(0.75);
+}
+
+/* The same in the walk, gone with its words: `--words` is their opacity (components/Journey.tsx). */
 html[data-journey="live"] .journey-photo img,
 .journey-canvas {
   filter: brightness(calc(1 - 0.4 * var(--words, 1)));
@@ -314,7 +317,7 @@ html[data-hero-intro="pending"] .hero-book {
   }
 }
 
-/* The journey from the lagoon to the house. At rest, and without JavaScript or under reduced motion, its photographs
+/* The journey from the lagoon to the house, parked: no page shows it for now (_ref/STATUS.md). At rest, and without JavaScript or under reduced motion, its photographs
    follow one another, each above its sentence. */
 .journey {
   position: relative;

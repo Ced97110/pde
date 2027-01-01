@@ -9,9 +9,9 @@ const open = async (page: Page, width: number, height: number, route = "/fr") =>
 test("follows one day, from the room to the night", async ({ page }) => {
   await open(page, 1440, 900);
   const order = await page.locator("main section").evaluateAll((list) =>
-    list.map((el) => ["journey", "manifesto", "beach-cover", "lagoon", "host", "reviews", "distances", "night", "beach"].find((name) => el.classList.contains(name))),
+    list.map((el) => ["hero", "manifesto", "beach-cover", "lagoon", "host", "reviews", "distances", "night", "beach"].find((name) => el.classList.contains(name))),
   );
-  expect(order).toEqual(["journey", "manifesto", "beach", "beach-cover", "lagoon", "host", "reviews", "distances", "night"]);
+  expect(order).toEqual(["hero", "manifesto", "beach", "beach-cover", "lagoon", "host", "reviews", "distances", "night"]);
 });
 
 // Where the house stands in the 1400x934 photo, as shares of its width and height.

@@ -116,6 +116,11 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.goto("/fr");
     const button = page.locator(".hero").getByRole("link", { name: "Réserver" });
     await expect(button).toHaveAttribute("href", "/fr/contact");
+    // The photograph never covers the ground of the button: its corner answers as the button.
+    expect(await button.evaluate((link) => {
+      const { left, top } = link.getBoundingClientRect();
+      return document.elementFromPoint(left + 4, top + 4) === link;
+    })).toBe(true);
     const title = (await page.locator(".hero-title").boundingBox())!;
     const box = (await button.boundingBox())!;
     expect(box.y).toBeGreaterThanOrEqual(title.y + title.height);
