@@ -61,8 +61,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             />
           </div>
 
-          <div className="hero-copy relative flex w-full flex-col items-center gap-6 px-[var(--page-margin)] pb-12 sm:pb-16">
-            <div className="hero-plate">
+          <div className="hero-copy flex w-full flex-col items-center gap-6 px-[var(--page-margin)] pb-12 sm:pb-16">
+            <div className="hero-words">
               <p className="label">{dict.hero.place}</p>
               <h1 className="hero-title mt-3">{typographic(dict.hero.title)}</h1>
             </div>

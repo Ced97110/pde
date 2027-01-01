@@ -264,18 +264,33 @@ h3,
   background: var(--highlight);
 }
 
-/* White like the plates of the next sentences: the water of the photograph is too dark under the ink. */
-.hero-plate {
-  padding: 1.25rem 1.75rem;
-  text-align: center;
-  background: var(--ground);
-}
-
-.hero-title {
-  max-width: 64rem;
-  margin-inline: auto;
+/* The title and the sentences of the walk: white, in the middle of the photograph, clear of the path on its right. */
+.hero-words,
+html[data-journey="live"] .journey-sentence {
+  position: absolute;
+  top: calc((100svh - 5rem) / 2);
+  left: 50%;
+  width: max-content;
+  max-width: min(30rem, 100% - 6rem);
   text-align: center;
   text-wrap: balance;
+  color: #fff;
+  /* A soft shade that hugs the letters, so that the photograph itself stays bright. */
+  text-shadow: 0 0 0.125rem rgb(4 28 51 / 0.9), 0 0 0.5rem rgb(4 28 51 / 0.9), 0 0 0.75rem rgb(4 28 51 / 0.9), 0 0 1rem rgb(4 28 51 / 0.9), 0 0 2rem rgb(4 28 51 / 0.8);
+  transform: translate(-50%, -50%);
+}
+
+/* Flat shade under the white words, gone with them: `--words` is their opacity (components/Journey.tsx).
+   Value set by e2e/walk.spec.ts, which measures the contrast on every photograph. */
+.hero-media img,
+html[data-journey="live"] .journey-photo img,
+.journey-canvas {
+  filter: brightness(calc(1 - 0.4 * var(--words, 1)));
+}
+
+/* Before the photograph arrives, the white title needs a ground of its own. */
+.hero-media {
+  background: var(--night);
 }
 
 /* The inline bootstrap hides these before paint; the delayed reveal covers a failed intro. */
@@ -392,19 +407,17 @@ html[data-journey="live"] .journey[data-canvas] .journey-photo {
   visibility: hidden;
 }
 
-/* Each sentence lands where the title stood, above the button that never leaves. */
+/* Each sentence lands where the title stood. */
 html[data-journey="live"] .journey-sentence {
-  position: absolute;
   z-index: 2;
-  bottom: calc(100lvh - 100svh + 3rem + 2.475rem + 1rem);
-  left: 50%;
-  width: max-content;
-  max-width: min(30rem, 100% - 2 * var(--page-margin));
-  padding: 1.5rem 1.75rem;
-  background: var(--ground);
+  padding: 0;
   opacity: var(--shown);
-  transform: translate(-50%, calc((1 - var(--shown)) * 0.75rem));
+  transform: translate(-50%, calc(-50% + (1 - var(--shown)) * 0.75rem));
   pointer-events: none;
+}
+
+.journey-sentence .title-type {
+  font-size: var(--type-h3);
 }
 
 html[data-journey="live"] .journey-rail {
@@ -496,12 +509,6 @@ html[data-journey="live"] .journey-rail {
   }
 }
 
-@media (min-width: 640px) {
-  html[data-journey="live"] .journey-sentence {
-    bottom: calc(100lvh - 100svh + 4rem + 2.475rem + 1.5rem);
-  }
-}
-
 @media (min-width: 768px) {
   html[data-journey="live"] .journey-rail {
     top: calc((100svh - 5rem) / 2);
@@ -509,15 +516,7 @@ html[data-journey="live"] .journey-rail {
   }
 
   .journey-sentence .title-type {
-    font-size: var(--type-h3);
-  }
-}
-
-/* One line where there is room, to hide less of the photograph. */
-@media (min-width: 1024px) {
-  html[data-journey="live"] .journey-sentence {
-    max-width: calc(100% - 10rem);
-    padding-block: 1.25rem;
+    font-size: var(--type-h1);
   }
 }
 

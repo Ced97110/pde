@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { worstInkContrast } from "./contrast";
+import { worstWhiteContrast } from "./contrast";
 
 const TITLE = "Directement sur la plus belle plage de l’île";
 
@@ -175,7 +175,7 @@ for (const [width, height] of [[1920, 1080], [1440, 900], [1024, 768], [768, 102
     expect(await photo.boundingBox()).toEqual(hero);
   });
 
-  test(`keeps the ink text readable over the photo at ${width}px`, async ({ page }) => {
+  test(`keeps the white text readable over the photo at ${width}px`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width, height });
     await page.goto("/fr");
@@ -183,17 +183,17 @@ for (const [width, height] of [[1920, 1080], [1440, 900], [1024, 768], [768, 102
     // The label is small text, the title is large text.
     for (const [selector, minimum] of [[".hero-copy .label", 4.5], [".hero-title", 3]] as const) {
       const text = page.locator(selector);
-      await expect(text).toHaveCSS("color", "rgb(6, 42, 44)");
+      await expect(text).toHaveCSS("color", "rgb(255, 255, 255)");
       const box = await text.evaluate((element) => {
         const range = document.createRange();
         range.selectNodeContents(element);
         const { x, y, width: w, height: h } = range.getBoundingClientRect();
         return { x, y, width: w, height: h };
       });
-      await text.evaluate((element) => (element.style.visibility = "hidden"));
+      await text.evaluate((element) => (element.style.color = "transparent"));
       const shot = await page.screenshot({ clip: box });
-      await text.evaluate((element) => (element.style.visibility = ""));
-      expect(await worstInkContrast(page, shot)).toBeGreaterThanOrEqual(minimum);
+      await text.evaluate((element) => (element.style.color = ""));
+      expect(await worstWhiteContrast(page, shot)).toBeGreaterThanOrEqual(minimum);
     }
   });
 }

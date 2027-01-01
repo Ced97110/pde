@@ -16,7 +16,7 @@ function revealChars(split: SplitText) {
   return { targets: split.chars, vars: { y: "0.5em", autoAlpha: 0, duration: 0.8, stagger: { amount: 0.5 } } };
 }
 
-// The title opens on the water, then the photo opens. On a phone both are there from the first paint: waiting for the
+// The photo opens, then the title comes letter by letter over it: white, it cannot stand on the white page. On a phone both are there from the first paint: waiting for the
 // script would hide the largest part of the page for seconds on a slow network. Only the button comes in.
 function playIntro(onDone: () => void): SplitText | null {
   const title = document.querySelector<HTMLElement>(".hero-title");
@@ -35,10 +35,10 @@ function playIntro(onDone: () => void): SplitText | null {
         onDone();
       },
     })
-    .to(BOOK_BUTTON, { autoAlpha: 1, duration: 0.4, ease: "none" }, split ? 1.8 : 0.4);
+    .to(BOOK_BUTTON, { autoAlpha: 1, duration: 0.4, ease: "none" }, split ? 1.5 : 0.4);
   if (split) {
     const chars = revealChars(split);
-    timeline.from(chars.targets, chars.vars, 0).to(".hero-media", { clipPath: "inset(0% 0% round 0px)", duration: 0.8 }, 1.4);
+    timeline.from(chars.targets, chars.vars, 0.5).to(".hero-media", { clipPath: "inset(0% 0% round 0px)", duration: 0.8 }, 0);
   }
 
   return split;

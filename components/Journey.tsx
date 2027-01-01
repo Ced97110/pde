@@ -98,6 +98,7 @@ export function Journey({ locale, label, children }: JourneyProps) {
       const nearest = Math.round(step);
       root.style.setProperty("--step", step.toFixed(4));
       root.dataset.step = String(nearest);
+      root.style.setProperty("--words", sentenceOpacity(step, nearest).toFixed(3));
       for (let index = 0; index <= LAST_STEP; index++) {
         root.style.setProperty(`--sentence-${index}`, sentenceOpacity(step, index).toFixed(3));
         if (index > 0) figures[index - 1].style.opacity = smooth(0.1, 0.9, step - index + 1).toFixed(3);
