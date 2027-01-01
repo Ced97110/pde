@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { journey } from "@/content/journey";
 import type { Locale } from "@/content/business";
 import type { JourneyScene } from "@/lib/journey/scene";
@@ -10,21 +10,17 @@ import { typographic } from "@/lib/typography";
 
 // Once the page is still for this long, the scene finishes its way to the nearest step.
 const STILL_AFTER = 160;
-const INTENTS = ["scroll", "pointermove", "touchstart", "keydown"] as const;
+// Longer than this, a sentence is a text to read: it takes the text face instead of the capitals of the titles.
+const LONGEST_TITLE = 80;
 
 interface JourneyProps {
   locale: Locale;
   label: string;
-  // The first screen: its photograph, title and button, rendered on the server.
-  children: ReactNode;
 }
-
-const isIntroOver = (root: HTMLElement) =>
-  !document.documentElement.dataset.heroIntro && !root.querySelector<HTMLElement>(".hero-media")?.style.clipPath;
 
 // The stage stays on screen while the page scrolls seven screens. Without JavaScript or under reduced motion the
 // photographs simply follow one another, each above its sentence (html[data-journey] in app/globals.css).
-export function Journey({ locale, label, children }: JourneyProps) {
+export function Journey({ locale, label }: JourneyProps) {
   const rootRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -46,7 +42,7 @@ export function Journey({ locale, label, children }: JourneyProps) {
     if (!root || !canvas) return;
     const stage = root.querySelector<HTMLElement>(".journey-stage")!;
     const figures = [...root.querySelectorAll<HTMLElement>(".journey-photo")];
-    const images = [root.querySelector<HTMLImageElement>(".hero-media img")!, ...figures.map((figure) => figure.querySelector("img")!)];
+    const images = figures.map((figure) => figure.querySelector("img")!);
     const links = [...root.querySelectorAll<HTMLElement>(".journey-rail a")];
 
     let current: Walk = { step: 0, speed: 0 };
@@ -63,7 +59,7 @@ export function Journey({ locale, label, children }: JourneyProps) {
     const ask = (index: number) => {
       if (index > LAST_STEP || asked.has(index)) return;
       asked.add(index);
-      if (index > 0) figures[index - 1].dataset.near = "";
+      figures[index].dataset.near = "";
       const image = images[index];
       const settle = () => {
         if (isOver) return;
@@ -100,7 +96,7 @@ export function Journey({ locale, label, children }: JourneyProps) {
       root.style.setProperty("--words", sentenceOpacity(step, nearest).toFixed(3));
       for (let index = 0; index <= LAST_STEP; index++) {
         root.style.setProperty(`--sentence-${index}`, sentenceOpacity(step, index).toFixed(3));
-        if (index > 0) figures[index - 1].style.opacity = smooth(0.1, 0.9, step - index + 1).toFixed(3);
+        figures[index].style.opacity = smooth(0.1, 0.9, step - index + 1).toFixed(3);
         if (index === nearest) links[index].setAttribute("aria-current", "step");
         else links[index].removeAttribute("aria-current");
       }
@@ -114,12 +110,11 @@ export function Journey({ locale, label, children }: JourneyProps) {
       const top = root.getBoundingClientRect().top;
       // The stage is one large screen (lvh), which does not change when the bars of a phone fold.
       const screens = -top / stage.offsetHeight;
-      const isSeen = top + root.offsetHeight > 0;
+      const isSeen = top < window.innerHeight && top + root.offsetHeight > 0;
 
       const scrolled = stepAt(screens);
       const isStill = now - scrolledAt > STILL_AFTER;
       let target = isStill ? Math.round(scrolled) : scrolled;
-      if (!isIntroOver(root)) target = 0;
       // Waits on its step until the next photograph is there.
       const next = Math.floor(current.step) + 1;
       if (target > current.step && next <= LAST_STEP && !ready.has(next)) target = Math.min(target, next - 1);
@@ -134,12 +129,12 @@ export function Journey({ locale, label, children }: JourneyProps) {
         root.dataset.drawn = drawn.join(" ");
         // Until both photographs of a movement hang in the scene, the page shows them itself.
         const isComplete = shown.has(Math.floor(current.step)) && shown.has(Math.ceil(current.step));
-        if (isComplete && isIntroOver(root)) root.dataset.canvas = "ready";
+        if (isComplete) root.dataset.canvas = "ready";
         else delete root.dataset.canvas;
       }
 
       const hasRipples = Boolean(scene && journey[nearest].water);
-      if (isSeen && (!isStill || current.step !== target || hasRipples || !isIntroOver(root))) frame = requestAnimationFrame(tick);
+      if (isSeen && (!isStill || current.step !== target || hasRipples)) frame = requestAnimationFrame(tick);
     };
 
     const wake = () => {
@@ -148,11 +143,11 @@ export function Journey({ locale, label, children }: JourneyProps) {
       frame = requestAnimationFrame(tick);
     };
 
-    // Nothing heavy is fetched before the visitor touches the page, so the first picture has the network for itself.
+    // Nothing of the scene is fetched before the visitor comes within half a screen of it.
     const start = () => {
       if (hasStarted) return;
       hasStarted = true;
-      INTENTS.slice(1).forEach((name) => window.removeEventListener(name, start));
+      approach.disconnect();
       wake();
       void import("@/lib/journey/scene")
         .then(({ createJourneyScene }) => {
@@ -170,14 +165,15 @@ export function Journey({ locale, label, children }: JourneyProps) {
     let stillTimer = 0;
     const onScroll = () => {
       scrolledAt = performance.now();
-      start();
       wake();
       window.clearTimeout(stillTimer);
       stillTimer = window.setTimeout(wake, STILL_AFTER + 20);
     };
-    INTENTS.slice(1).forEach((name) => window.addEventListener(name, start, { passive: true }));
+    const approach = new IntersectionObserver((entries) => entries.some((entry) => entry.isIntersecting) && start(), {
+      rootMargin: "50% 0px",
+    });
+    approach.observe(root);
     window.addEventListener("scroll", onScroll, { passive: true });
-    if (window.scrollY > 0) onScroll();
     const observer = new ResizeObserver(() => {
       scene?.resize();
       wake();
@@ -188,7 +184,8 @@ export function Journey({ locale, label, children }: JourneyProps) {
       isOver = true;
       cancelAnimationFrame(frame);
       window.clearTimeout(stillTimer);
-      INTENTS.forEach((name) => window.removeEventListener(name, name === "scroll" ? onScroll : start));
+      window.removeEventListener("scroll", onScroll);
+      approach.disconnect();
       observer.disconnect();
       scene?.dispose();
       delete root.dataset.canvas;
@@ -201,10 +198,9 @@ export function Journey({ locale, label, children }: JourneyProps) {
         <span key={index} id={`etape-${index}`} className="journey-anchor" style={{ top: `calc(${index} * 100lvh)` }} />
       ))}
       <div className="journey-stage">
-        {children}
         <canvas ref={canvasRef} className="journey-canvas" aria-hidden="true" />
         <ol>
-          {journey.slice(1).map(({ src, focus, place, sentence, alt, width, height }, index) => (
+          {journey.map(({ src, focus, place, sentence, alt, width, height }, index) => (
             <li key={src}>
               <div className="journey-photo">
                 <Image
@@ -216,9 +212,13 @@ export function Journey({ locale, label, children }: JourneyProps) {
                   className="object-cover"
                 />
               </div>
-              <div className="journey-sentence" style={{ "--shown": `var(--sentence-${index + 1}, 0)` } as React.CSSProperties}>
+              <div className="journey-sentence" style={{ "--shown": `var(--sentence-${index}, ${index === 0 ? 1 : 0})` } as React.CSSProperties}>
                 <p className="label">{typographic(place[locale])}</p>
-                <p className="title-type mt-3">{typographic(sentence[locale])}</p>
+                {sentence[locale].split("\n").map((text) => (
+                  <p key={text} className={text.length > LONGEST_TITLE ? "journey-text mt-3" : "title-type mt-3"}>
+                    {typographic(text)}
+                  </p>
+                ))}
               </div>
             </li>
           ))}

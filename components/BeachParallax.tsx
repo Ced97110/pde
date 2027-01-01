@@ -5,7 +5,7 @@ interface BeachParallaxProps {
   alt: string;
 }
 
-// The photo stays fixed between two curtains: the manifesto lifts off it, then the gîtes rise over it.
+// The photo stays fixed between two curtains: the walk lifts off it, then the gîtes rise over it.
 // Pure CSS sticky positioning, so it follows the scroll exactly and needs no script.
 export function BeachParallax({ src, alt }: BeachParallaxProps) {
   return (

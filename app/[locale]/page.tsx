@@ -8,12 +8,14 @@ import { policies } from "@/content/pricing";
 import { HeroIntro } from "@/components/HeroIntro";
 import { BeachParallax } from "@/components/BeachParallax";
 import { IslandMap } from "@/components/IslandMap";
+import { Journey } from "@/components/Journey";
 import { Manifesto } from "@/components/Manifesto";
 import { Nightfall } from "@/components/Nightfall";
 import { ReviewCard } from "@/components/ReviewCard";
 import { RollingLabel } from "@/components/RollingLabel";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { ScrollWords } from "@/components/ScrollWords";
+import { SmoothScroll } from "@/components/SmoothScroll";
 import { UnitCard } from "@/components/UnitCard";
 import { HERO_INTRO_BOOTSTRAP } from "@/lib/hero-intro";
 import { typographic } from "@/lib/typography";
@@ -43,6 +45,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <HeroIntro />
       <ScrollReveal />
       <Nightfall />
+      <SmoothScroll />
 
       <section className="hero relative flex items-end justify-center overflow-hidden">
         <div className="hero-media absolute inset-0">
@@ -69,6 +72,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       </section>
 
       <Manifesto text={dict.home.manifesto} />
+
+      <Journey locale={locale} label={dict.home.journeyLabel} />
 
       <BeachParallax src={BALCONY_PHOTO} alt={dict.home.beachPhotoAlt} />
 

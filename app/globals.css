@@ -349,7 +349,7 @@ html[data-journey="live"] .journey-sentence {
 /* The same in the walk, gone with its words: `--words` is their opacity (components/Journey.tsx). */
 html[data-journey="live"] .journey-photo img,
 .journey-canvas {
-  filter: brightness(calc(1 - 0.4 * var(--words, 1)));
+  filter: brightness(calc(1 - 0.43 * var(--words, 1)));
 }
 
 /* Before the photograph arrives, the white title needs a ground of its own. */
@@ -378,12 +378,11 @@ html[data-hero-intro="pending"] .hero-book {
   }
 }
 
-/* The journey from the lagoon to the house, parked: no page shows it for now (_ref/STATUS.md). At rest, and without JavaScript or under reduced motion, its photographs
-   follow one another, each above its sentence. */
+/* The journey from the lagoon to the house. At rest, and without JavaScript or under reduced motion, its photographs
+   follow one another, each above its sentence. It is the curtain that lifts off the photograph of the balcony. */
 .journey {
   position: relative;
-  /* Starts under the header. */
-  margin-top: -5rem;
+  z-index: 1;
   background: var(--ground);
 }
 
@@ -423,27 +422,6 @@ html[data-journey="live"] .journey-stage {
   overflow: hidden;
 }
 
-html[data-journey="live"] .hero {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 100svh;
-  overflow: visible;
-  background: none;
-}
-
-html[data-journey="live"] .hero-media {
-  bottom: auto;
-  height: 100lvh;
-}
-
-html[data-journey="live"] .hero-copy {
-  z-index: 3;
-}
-
-html[data-journey="live"] .hero-copy > :not(.hero-book) {
-  opacity: var(--sentence-0, 1);
-}
-
 html[data-journey="live"] .journey-photo {
   position: absolute;
   inset: 0;
@@ -470,12 +448,18 @@ html[data-journey="live"] .journey[data-canvas] .journey-canvas {
   visibility: visible;
 }
 
+/* The first photograph and its text are there before any script. */
+html[data-journey="live"] .journey li:first-child .journey-photo {
+  display: block;
+  opacity: 1;
+}
+
 /* Painted once, by the canvas. */
 html[data-journey="live"] .journey[data-canvas] .journey-photo {
   visibility: hidden;
 }
 
-/* Each sentence lands where the title stood. */
+/* Each sentence lands at the same place. */
 html[data-journey="live"] .journey-sentence {
   z-index: 2;
   padding: 0;
@@ -486,6 +470,25 @@ html[data-journey="live"] .journey-sentence {
 
 .journey-sentence .title-type {
   font-size: var(--type-h3);
+}
+
+/* The owner's texts on the first and last photographs: long, so in the text face, and larger where the screen has room. */
+.journey-text {
+  max-width: 36rem;
+  margin-inline: auto;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+@media (min-width: 768px) and (min-height: 700px) {
+  .journey-text {
+    font-size: var(--type-h4);
+    line-height: 1.4;
+  }
+
+  html[data-journey="live"] .journey-sentence:has(.journey-text) {
+    max-width: 36rem;
+  }
 }
 
 html[data-journey="live"] .journey-rail {
