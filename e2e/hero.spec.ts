@@ -177,10 +177,11 @@ for (const [width, height] of [[1920, 1080], [1440, 900], [1024, 768], [768, 102
     expect(hero).toMatchObject({ x: 0, y: 0, width, height });
     const photo = page.locator(".hero img");
     await expect(photo).toHaveCount(1);
-    // On a wide screen the picture is pressed into the screen: a hair more or less than its height.
+    // On a wide screen the picture may pass the bottom of the hero, which hides the rest: it never leaves a gap.
     const box = (await photo.boundingBox())!;
     expect(box).toMatchObject({ x: 0, y: 0, width });
-    expect(Math.abs(box.height - height)).toBeLessThanOrEqual(height > width / 2 ? 1 : height);
+    expect(box.height).toBeGreaterThanOrEqual(height - 1);
+    expect(await page.locator(".hero").evaluate((el) => getComputedStyle(el).overflow)).toBe("hidden");
   });
 
   test(`keeps the white text readable over the photo at ${width}px`, async ({ page }) => {
