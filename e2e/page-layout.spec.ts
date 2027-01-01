@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
 const IMAGE_LED = ["/fr/gites/sapotille", "/fr/gites/maracudja", "/fr/gites/carambole"];
-const PLAIN = ["/fr/tarifs", "/fr/situation", "/fr/avis", "/fr/galerie", "/fr/contact", "/fr/mentions-legales"];
+const PLAIN = ["/fr/tarifs", "/fr/situation", "/fr/avis", "/fr/galerie", "/fr/contact", "/fr/reservation", "/fr/mentions-legales"];
 const ROUTES = [...PLAIN, ...IMAGE_LED];
 const MARGINS: Array<[number, number, number]> = [[1440, 900, 48], [768, 1024, 26], [390, 844, 16]];
 const INK = "rgb(6, 42, 44)";
@@ -154,13 +154,13 @@ test("opens the contact page on a short title, the form within reach", async ({ 
   await expect(page.locator("main h1")).toHaveText("Nous contacter");
   await expect(page.locator("main h1 + div").getByRole("link", { name: "0690 50 34 58" })).toHaveAttribute("href", /^tel:/);
   await expect(page.locator("main form")).toBeVisible();
-  const form = await page.locator("main form").boundingBox();
-  expect(form!.y).toBeLessThan(600);
+  // React may still be putting the form of the address in place of the first one: read again until it stands.
+  await expect.poll(async () => (await page.locator("main form").boundingBox())?.y).toBeLessThan(600);
 });
 
 test("sets the buttons in the label weight", async ({ page }) => {
   await open(page, "/fr", 1440, 900);
-  await expect(page.locator(".hero").getByRole("link", { name: "Réserver" })).toHaveCSS("font-weight", "500");
+  await expect(page.locator(".hero").getByRole("button", { name: "Réserver" })).toHaveCSS("font-weight", "500");
 });
 
 for (const route of ["/fr", "/fr/gites/carambole", "/fr/contact", "/fr/tarifs"]) {

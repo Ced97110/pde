@@ -120,7 +120,7 @@ for (const [width, height] of [[1440, 900], [1920, 1200], [1024, 1366], [390, 84
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/fr");
-    const end = await page.locator(".manifesto").evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY);
+    const end = await page.locator("#plage").evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY);
     for (let y = 0; y <= end; y += height / 8) {
       await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
       const leaks = await page.evaluate(() => {

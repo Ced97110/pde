@@ -39,7 +39,7 @@ export const isNeighbour = (from: { x: number; z: number }, to: { x: number; z: 
 export const WIDEST_FOV = 85;
 export const ARRIVAL_FOV = 50;
 export const ARRIVAL_PITCH = Math.PI / 4;
-// The camera never comes closer to the ground than this, in kilometres of the (doubled) relief.
+// The camera never comes closer to the ground than this, in kilometres.
 export const GROUND_CLEARANCE = 3;
 export const NO_OPTICS: Optics = { blur: 0, fringe: 0, vignette: 0, veil: 0, clouds: 0, haze: 0 };
 
