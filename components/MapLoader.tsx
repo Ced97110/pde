@@ -1,9 +1,22 @@
-// The outline of the archipelago, drawn from public/map/coast.png by _ref/carte/scripts/silhouette.py.
-const GUADELOUPE =
-  "M42.3 6.9L41.7 7L39.9 9.4L37.9 10.4L37.2 11.7L36 12.1L33.9 14.3L33.4 16.2L34.1 18L34.1 18.9L34.8 21.1L35.4 21.9L37.4 22.6L38.5 23.5L38.8 24.2L38.5 25.6L38.7 27.1L37.6 27.7L37.1 28.5L35.4 28.4L34.1 29.7L33.9 32.3L33.5 33.3L32.6 34L32.7 34.9L31.9 35.6L32.1 36.3L32 36.7L31.3 35.9L30.1 35.9L29.5 36.3L28.6 36.2L27.8 37.7L27.2 38.2L26.1 38.3L25.8 38L26 37.1L25 38L24.4 38.1L24.1 37.8L24.2 36.8L22.9 37L22.6 36.4L23 36L23.9 36.2L24.1 35.9L24.6 34.7L25.5 34L25.3 33.5L22.8 33.9L21.3 32.9L20.5 32.8L20.5 31.9L19.7 31.4L17.4 31.6L16.1 30.5L15.4 30.7L14.1 29.6L11.8 29.2L10.4 27.2L8.1 26.2L7.2 27L5.7 27L4 27.8L3.6 28.6L2.5 29.6L2.5 31L0.9 32.1L1.6 33.1L0.8 33.8L0.6 36.8L0 37.8L0.8 41.2L2.8 43.4L3.2 45.1L2.7 47.6L3.1 48.5L3.1 49.8L3.9 50.4L4.1 53.4L3.7 54.4L4.7 55.7L4.3 56.7L4.2 58L4.5 60.8L5 61.2L4.8 64.8L5.3 66L6.7 67.5L7.4 68.7L7.9 71.6L11.9 75.6L12.4 77L12.4 78.5L12.8 79.2L13.8 79.4L15.5 79L16.4 78.6L17.6 77.3L18.6 77.5L19.8 76.6L21.8 76.8L23.3 76.1L24.1 74L28.5 70.1L29.2 69.7L30.1 68.3L30.4 67L31.3 65.8L30.7 64.6L30.9 60.5L30.4 58.9L29.6 58L29.6 57.1L30.6 56.1L30.7 55.7L30.4 55.4L29.3 55L28.8 54.3L28.8 53.1L28.2 52.6L27.7 51.3L28.3 49.8L27.6 49.2L27.1 48.1L27.1 47.5L27.7 46.2L26.6 45.3L28.2 42.2L29.6 42.2L30.3 42.6L30.9 42.4L31.8 43.6L32.4 43.7L32.8 42.8L32 42.4L32.1 41.3L31.8 40.4L32.1 40.2L34 42.6L34.8 44.4L35.2 45L37 44.9L37.5 46L40.1 46.3L42.8 47.2L43.4 46.7L44.7 46.7L46 45.7L47.9 45.7L49.4 45.3L50.4 44.5L51.3 44.4L51.8 43.9L53.2 43.9L54.4 42.8L55.3 42.4L56.9 42.2L58.6 41.5L60.2 41.4L61.2 41.6L64 41.2L65.5 40.4L67 40.3L68.5 39.7L73 40L74.9 40.4L76.8 40.4L78.5 41.2L78.4 40.8L75.9 39.7L74.8 39.8L72.9 38.7L71.1 38.1L69.8 36.8L68.2 33.6L64.9 31.3L64 31.2L63.2 30.6L62.5 30.7L61.7 30.1L60.5 30.1L59.2 29.7L57.9 29.9L57.4 29.5L56.5 29.6L54.8 29.2L53.4 28.5L50.8 24.9L50 23L50.1 20.4L50.5 19.8L50.8 18.6L50.8 17.3L50.5 15.8L49.8 14.9L49.3 12.3L45.6 9.6L45.1 8.4L44.2 8.5L43 8.2ZM66.1 71.9L64.4 72.1L63.8 72.6L63.1 73.9L62.5 74.4L62.3 75.3L60.9 75.8L60.6 78.8L58.6 80.2L59.4 84.6L59.3 85.6L60.3 87.1L61.1 87.8L62.8 88.7L65.7 89.7L69.6 88.9L72.1 87.5L73.4 86.1L75 85.2L75.8 83.3L76 81.9L75.4 79.6L74.5 78.6L73.5 78.1L71.9 76.4L71.4 74.6L68.7 73.3L67.8 72.5ZM99.4 28L99.1 27.7L98.5 27.7L97.9 28.3L94.4 30L92.1 31.5L91.1 31.6L90.6 32.4L89.3 32.6L88.4 33.5L88.3 34.8L90 34.4L91.2 33.7L94.3 33L97.2 30.8L99.7 29.8L99.9 29.3ZM21.4 89.5L20.1 90.7L19.8 92L21.2 92.9L21.9 93L23.3 91.5L23.8 91.4L23.9 91.1L22.9 90.5L22.7 89.9ZM29.6 88.1L29.2 87.9L28.7 88.6L28.1 88.3L27.8 88.7L27.9 89.8L27.5 90.1L26.2 90.1L25.5 90.9L26.3 91.4L26.8 91.4L27.4 90.9L28.5 91L28.7 90L29.6 89.2Z";
+import type { ReactNode } from "react";
 
-// Shown until the 3D map draws: Guadeloupe beats like a heart inside a turning ring. Only transforms move, and on whole
-// elements, so the browser keeps them going while the scene is being built.
+// One wave is 300 units long and ends as it begins, so that a strip of two slides by half its width without a seam.
+// The curves are those of public/brand/logo-eaux-bleues.svg, with their right ends brought level with their left ends.
+const SURFACE = "M130 270C165 252 195 280 230 268C262 257 290 282 325 270C360 258 395 288 430 270";
+const MIDDLE = "M130 334C170 350 205 320 250 331C292 342 318 347 352 334C380 324 395 320 430 334V440H130Z";
+const DEEP = "M130 372C165 354 195 382 230 370C262 359 290 384 325 372C360 360 395 390 430 372V440H130Z";
+
+function Strip({ className = "", children }: { className?: string; children: ReactNode }) {
+  return (
+    <svg className={`island-loader-strip ${className}`} viewBox="130 145 600 270" aria-hidden="true">
+      {children}
+      <g transform="translate(300)">{children}</g>
+    </svg>
+  );
+}
+
+// Shown until the 3D map draws: the logo in a turning ring, its sea moving. Every moving part is a flat layer that only
+// slides or turns, so the browser paints each once and keeps them going while the scene is being built.
 export function MapLoader({ label }: { label: string }) {
   return (
     <div className="island-loader" role="status">
@@ -11,9 +24,30 @@ export function MapLoader({ label }: { label: string }) {
         <circle cx="50" cy="50" r="49" opacity="0.25" />
         <circle cx="50" cy="50" r="49" pathLength="100" strokeDasharray="22 78" strokeLinecap="round" className="island-loader-arc" />
       </svg>
-      <svg className="island-loader-heart" viewBox="0 0 100 100" aria-hidden="true">
-        <path d={GUADELOUPE} />
-      </svg>
+      <div className="island-loader-logo" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element -- the sun, the star, the feet and the letters: a small SVG, nothing to optimise */}
+        <img src="/brand/logo-loader.svg" alt="" width={316} height={316} loading="lazy" />
+        <div className="island-loader-sea">
+          <Strip>
+            <path d={`${SURFACE}V440H130Z`} fill="#14B8B4" />
+          </Strip>
+          <Strip className="island-loader-middle">
+            <path d={MIDDLE} fill="#0E93BE" />
+          </Strip>
+          <Strip className="island-loader-deep">
+            <path d={DEEP} fill="#0B6CA8" />
+          </Strip>
+          {/* The feet turn pale under water: a window in the shape of the wave slides, and the feet in it slide back as much. */}
+          <div className="island-loader-strip island-loader-water">
+            <svg className="island-loader-feet" viewBox="130 145 600 270">
+              <g fill="#B4F1EA"><g transform="translate(246,262) scale(1.2) rotate(188)"><path d="M -19,-36 C -8,-44 12,-42 21,-32 C 24,-15 20,10 17,30 C 15,48 6,56 -3,56 C -14,56 -19,46 -18,32 C -17,18 -10,8 -11,-4 C -12,-16 -24,-26 -19,-36 Z"/><ellipse cx="-11" cy="-45" rx="9" ry="11"/><circle cx="1" cy="-47" r="6"/><circle cx="10.5" cy="-44.5" r="5.5"/><circle cx="17.5" cy="-38.5" r="5"/><circle cx="22" cy="-31" r="4"/></g><g transform="translate(314,262) scale(-1.2,1.2) rotate(188)"><path d="M -19,-36 C -8,-44 12,-42 21,-32 C 24,-15 20,10 17,30 C 15,48 6,56 -3,56 C -14,56 -19,46 -18,32 C -17,18 -10,8 -11,-4 C -12,-16 -24,-26 -19,-36 Z"/><ellipse cx="-11" cy="-45" rx="9" ry="11"/><circle cx="1" cy="-47" r="6"/><circle cx="10.5" cy="-44.5" r="5.5"/><circle cx="17.5" cy="-38.5" r="5"/><circle cx="22" cy="-31" r="4"/></g></g>
+            </svg>
+          </div>
+          <Strip>
+            <path d={SURFACE} fill="none" stroke="#FFFBEF" strokeWidth="5" />
+          </Strip>
+        </div>
+      </div>
       <span className="sr-only">{label}</span>
     </div>
   );

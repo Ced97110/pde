@@ -286,6 +286,7 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Checked by pictures, still against 3D map: 360x640, 390x660, 390x844, 768x1024, 820x1180. Not checked: a real phone, Safari, Firefox.
 
 ## Loader instead of the still (2027-01-01)
-- On request: no picture before the 3D map. components/MapLoader.tsx shows Guadeloupe beating like a heart in a turning ring, then the map fades in. The outline comes from public/map/coast.png (_ref/carte/scripts/silhouette.py).
+- On request: no picture before the 3D map. components/MapLoader.tsx shows the logo in a turning ring, its sea moving, then the map fades in. A first version showed a beating Guadeloupe: replaced on request.
 - The two stills are not even downloaded any more, except without JavaScript or when WebGL fails, where the loader would turn for ever.
-- Only whole elements are transformed, so the animation should keep running while the scene is built. Under reduced motion nothing moves.
+- public/brand/logo-loader.svg is logo-eaux-bleues-light.svg without its sea. If the logo changes, change both, and the curves in MapLoader.tsx and in the mask of `.island-loader-water`.
+- Efficiency: animating shapes inside an SVG is repainted by the main thread, which is busy building the map. So each wave is a flat layer that only slides (transform). The feet keep changing colour at the waterline: a wave-shaped window slides over them and they slide back as much. Under reduced motion nothing moves.
