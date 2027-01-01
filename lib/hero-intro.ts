@@ -1,8 +1,8 @@
-// Runs inline before first paint: the title never flashes before the intro hides it, and the journey of the home
-// page takes its full height at once.
+// Runs inline before first paint: the title never flashes before the intro hides it, and the page knows
+// that motion is allowed (html[data-motion] in app/globals.css).
 export const HERO_INTRO_BOOTSTRAP = `try {
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    document.documentElement.dataset.journey = "live";
+    document.documentElement.dataset.motion = "live";
     if (!sessionStorage.getItem("hero-intro-seen")) {
       sessionStorage.setItem("hero-intro-seen", "1");
       document.documentElement.dataset.heroIntro = "pending";

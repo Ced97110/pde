@@ -325,9 +325,8 @@ h3,
   background: var(--highlight);
 }
 
-/* The title and the sentences of the walk: white, in the middle of the photograph, clear of the path on its right. */
-.hero-words,
-html[data-journey="live"] .journey-sentence {
+/* The title: white, in the middle of the photograph. */
+.hero-words {
   position: absolute;
   top: 50svh;
   left: 50%;
@@ -346,28 +345,22 @@ html[data-journey="live"] .journey-sentence {
   filter: brightness(0.75);
 }
 
-/* The same in the walk, gone with its words: `--words` is their opacity (components/Journey.tsx). */
-html[data-journey="live"] .journey-photo img,
-.journey-canvas {
-  filter: brightness(calc(1 - var(--shade, 0.43) * var(--words, 1)));
-}
-
 /* Before the photograph arrives, the white title needs a ground of its own. */
 .hero-media {
   background: var(--night);
 }
 
 /* The photograph comes out of the night ground once it is there whole, and settles: never a sudden picture.
-   `data-journey` is only set where motion is allowed; `data-shown` comes from lib/hero-intro.ts. The delayed
+   `data-motion` is only set where motion is allowed; `data-shown` comes from lib/hero-intro.ts. The delayed
    animation covers a script that failed. */
-html[data-journey="live"] .hero-media img {
+html[data-motion="live"] .hero-media img {
   opacity: 0;
   transform: scale(1.04);
   transition: opacity 1.4s ease-out, transform 2.4s cubic-bezier(0.2, 0.7, 0.2, 1);
   animation: hero-photo-failsafe 0s 4s forwards;
 }
 
-html[data-journey="live"] .hero-media[data-shown] img {
+html[data-motion="live"] .hero-media[data-shown] img {
   opacity: 1;
   transform: none;
 }
@@ -398,290 +391,12 @@ html[data-hero-intro="pending"] .hero-book {
   }
 }
 
-/* The journey from the lagoon to the house. At rest, and without JavaScript or under reduced motion, its photographs
-   follow one another, each above its sentence. It is the curtain that lifts off the photograph of the balcony. */
-.journey {
+/* The beach, in one photograph and its text. It is the curtain that lifts off the photograph of the balcony, whose
+   stage starts var(--manifesto-height) above its end: it must stay at least that tall. */
+.beach-intro {
   position: relative;
   z-index: 1;
   background: var(--ground);
-}
-
-.journey-photo {
-  position: relative;
-  height: 75svh;
-}
-
-.journey-sentence {
-  padding: 2rem var(--page-margin) 4rem;
-  text-align: center;
-  text-wrap: balance;
-}
-
-/* scroll-padding-top stops a link 5rem short: the margin takes it back. */
-.journey-anchor {
-  position: absolute;
-  margin-top: 5rem;
-}
-
-.journey-canvas,
-.journey-rail,
-html:not([data-journey="live"]) .journey-anchor {
-  display: none;
-}
-
-/* Live: one stage stays on screen for eight screens of scroll. It is as tall as the large screen of a phone, so nothing
-   moves when its bars fold; the words keep to the small screen, so the bars never cover them. */
-html[data-journey="live"] .journey {
-  height: 800lvh;
-}
-
-html[data-journey="live"] .journey-stage {
-  position: sticky;
-  top: 0;
-  height: 100lvh;
-  overflow: hidden;
-  /* The ground of the white words until the first photograph arrives. */
-  background: var(--night);
-}
-
-html[data-journey="live"] .journey-photo {
-  position: absolute;
-  inset: 0;
-  display: none;
-  height: auto;
-  opacity: 0;
-}
-
-html[data-journey="live"] .journey-photo[data-near] {
-  display: block;
-}
-
-html[data-journey="live"] .journey-canvas {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: block;
-  width: 100%;
-  height: 100%;
-  visibility: hidden;
-}
-
-html[data-journey="live"] .journey[data-canvas] .journey-canvas {
-  visibility: visible;
-}
-
-/* The mosaic counts many pictures: none is asked for before the visitor comes near. */
-html[data-journey="live"] .journey li:first-child .journey-photo {
-  opacity: 1;
-}
-
-html[data-journey="live"] .journey-mosaic[data-near] {
-  display: grid;
-}
-
-/* The mosaic that opens the walk: the photograph of the beach in the middle, under the words, the others around it.
-   lib/journey/mosaic.ts paints the same layout for the canvas. */
-.journey-mosaic {
-  --middle: 46%;
-  display: grid;
-  gap: 6px;
-  grid-template: 1fr var(--middle) 1fr / repeat(6, 1fr);
-  grid-template-areas: "b b b c c c" "a a a a a a" "d d e e f f";
-  background: var(--ground);
-}
-
-.journey-tile {
-  position: relative;
-  grid-area: a;
-  overflow: hidden;
-}
-
-.journey-tile:nth-child(2) { grid-area: b; }
-.journey-tile:nth-child(3) { grid-area: c; }
-.journey-tile:nth-child(4) { grid-area: d; }
-.journey-tile:nth-child(5) { grid-area: e; }
-.journey-tile:nth-child(6) { grid-area: f; }
-.journey-tile:nth-child(n + 7) { display: none; }
-
-@media (orientation: landscape) {
-  .journey-mosaic {
-    grid-template: 1fr var(--middle) 1fr / repeat(12, 1fr);
-    grid-template-areas:
-      "b b b b c c c c d d d d"
-      "e e a a a a a a a a f f"
-      "g g g g h h h h i i i i";
-  }
-
-  .journey-tile:nth-child(7) { display: block; grid-area: g; }
-  .journey-tile:nth-child(8) { display: block; grid-area: h; }
-  .journey-tile:nth-child(9) { display: block; grid-area: i; }
-}
-
-/* Live, the middle follows the words: centred on the small screen of a phone, and high enough for the whole text. */
-html[data-journey="live"] .journey-mosaic {
-  --middle: max(50svh, 25rem);
-  grid-template-rows: calc(50svh - var(--middle) / 2) var(--middle) 1fr;
-}
-
-/* A phone held sideways: its text is smaller. */
-@media (orientation: landscape) and (max-height: 699px) {
-  html[data-journey="live"] .journey-mosaic {
-    --middle: max(50svh, 18rem);
-  }
-}
-
-/* The pictures around keep their light; only the middle one is darker, for the words. */
-html[data-journey="live"] .journey-mosaic img {
-  filter: none;
-}
-
-html[data-journey="live"] .journey-tile:first-child {
-  background: #000;
-}
-
-html[data-journey="live"] .journey-tile:first-child img {
-  opacity: 0.57;
-}
-
-/* Painted once, by the canvas. */
-html[data-journey="live"] .journey[data-canvas] .journey-photo {
-  visibility: hidden;
-}
-
-/* Each sentence lands at the same place. */
-html[data-journey="live"] .journey-sentence {
-  z-index: 2;
-  padding: 0;
-  opacity: var(--shown);
-  transform: translate(-50%, calc(-50% + (1 - var(--shown)) * 0.75rem));
-  pointer-events: none;
-}
-
-html[data-journey="live"] .journey-sentence[data-low] {
-  top: 68svh;
-}
-
-.journey-sentence .title-type {
-  font-size: var(--type-h3);
-}
-
-/* The owner's texts on the first and last photographs: long, so in the text face, and larger where the screen has room. */
-.journey-text {
-  max-width: 36rem;
-  margin-inline: auto;
-  font-weight: 500;
-  text-wrap: pretty;
-}
-
-@media (min-width: 768px) and (min-height: 700px) {
-  .journey-text {
-    font-size: var(--type-h4);
-    line-height: 1.4;
-  }
-
-  html[data-journey="live"] .journey-sentence:has(.journey-text) {
-    max-width: 36rem;
-  }
-}
-
-html[data-journey="live"] .journey-rail {
-  --stop: 2.25rem;
-  position: absolute;
-  z-index: 4;
-  top: 6rem;
-  right: 0;
-  display: block;
-  width: 2.25rem;
-  padding-block: 0.25rem;
-  background: var(--ground);
-}
-
-/* The path itself, from the first point to the last. */
-.journey-rail::before {
-  content: "";
-  position: absolute;
-  top: calc(0.25rem + var(--stop) / 2);
-  bottom: calc(0.25rem + var(--stop) / 2);
-  left: calc(50% - 0.5px);
-  width: 1px;
-  background: var(--line);
-}
-
-.journey-rail a {
-  position: relative;
-  display: grid;
-  height: var(--stop);
-  place-items: center;
-}
-
-.journey-rail a:focus-visible {
-  outline-offset: -2px;
-}
-
-.journey-dot {
-  width: 7px;
-  height: 7px;
-  border: 1px solid var(--ink);
-  border-radius: 50%;
-  background: var(--ground);
-  transition: transform 200ms ease-out;
-}
-
-.journey-rail a:hover .journey-dot {
-  transform: scale(1.6);
-}
-
-.journey-marker {
-  position: absolute;
-  z-index: 1;
-  top: calc(0.25rem + (var(--stop) - 1.25rem) / 2);
-  left: calc(50% - 0.625rem);
-  display: grid;
-  width: 1.25rem;
-  height: 1.25rem;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--ink);
-  color: #fff;
-  transform: translateY(calc(var(--step, 0) * var(--stop)));
-  pointer-events: none;
-}
-
-.journey[data-step="7"] .journey-marker svg {
-  visibility: hidden;
-}
-
-.journey-name {
-  position: absolute;
-  right: 100%;
-  padding: 0.5rem 0.75rem;
-  background: var(--ground);
-  font-size: 0.75rem;
-  font-weight: 500;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.journey-rail a:focus-visible .journey-name {
-  opacity: 1;
-}
-
-@media (hover: hover) {
-  .journey-rail a:hover .journey-name {
-    opacity: 1;
-  }
-}
-
-@media (min-width: 768px) {
-  html[data-journey="live"] .journey-rail {
-    top: calc(50svh + 2.5rem);
-    transform: translateY(-50%);
-  }
-
-  .journey-sentence .title-type {
-    font-size: var(--type-h1);
-  }
 }
 
 .manifesto p {

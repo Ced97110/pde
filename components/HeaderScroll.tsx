@@ -18,14 +18,9 @@ export function HeaderScroll() {
     const header = ref.current?.closest("header");
     if (!header) return;
     const hero = document.querySelector<HTMLElement>(".hero");
-    const journey = hero?.closest<HTMLElement>(".journey");
 
     const isHeroGone = () => {
       if (!hero) return window.scrollY > SCROLLED_AFTER;
-      // Live, the hero stays in place and the next photograph of the journey takes over from it.
-      if (journey && document.documentElement.dataset.journey === "live") {
-        return journey.dataset.step !== "0" || journey.getBoundingClientRect().bottom <= LOW_BAR;
-      }
       return hero.getBoundingClientRect().bottom <= LOW_BAR;
     };
     const update = () => header.toggleAttribute("data-scrolled", isHeroGone());
@@ -35,13 +30,9 @@ export function HeaderScroll() {
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
-    // The journey writes its step after the scroll, while it walks.
-    const observer = new MutationObserver(update);
-    if (journey) observer.observe(journey, { attributes: true, attributeFilter: ["data-step"] });
     return () => {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
-      observer.disconnect();
     };
   }, [pathname]);
 
