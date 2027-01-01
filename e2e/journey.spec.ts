@@ -322,9 +322,11 @@ test("loads the map only when it comes near, and its sharp pictures only with th
   await scrollToView(page);
   await page.waitForTimeout(1000);
   expect(files).toHaveLength(5);
-  expect(files.filter((file) => /satellite-4096|detail-/.test(file))).toEqual([]);
+  expect(files.filter((file) => /satellite-4096|detail-|relief-[a-z]/.test(file))).toEqual([]);
   await page.locator("[data-place=gosier]").click();
-  await expect.poll(() => files.filter((file) => /satellite-4096|detail-gosier/.test(file)).length).toBe(5);
+  // The four sharp quarters, then the fine picture and the fine relief of the place, and of no other.
+  await expect.poll(() => files.filter((file) => /satellite-4096|detail-gosier|relief-gosier/.test(file)).length).toBe(6);
+  expect(files.filter((file) => /detail-|relief-[a-z]/.test(file))).toHaveLength(2);
 });
 
 test("names the photographer on a photograph from Wikimedia Commons", async ({ page }) => {

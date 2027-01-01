@@ -8,6 +8,7 @@ Lire d'abord `_ref/STATUS.md` (journal des problèmes, causes et solutions) et `
 - Au clic (depuis le 01/01/2027) : la plongée, puis les photos du lieu prennent toute la carte, bord à bord (`components/PlacePhotos.tsx`, liste `photos` dans `content/placeCards.ts`) ; le texte reste dans les marges. Ajouter une photo = un fichier dans `public/map/photos/` et une ligne dans `photos`.
 - La photo couvre toute la carte sur tous les écrans ; texte et bande des lieux sont posés dessus. « Revenir à la carte » en haut à droite (ou Échap).
 - La plongée (vue rapprochée) a été supprimée à la demande du propriétaire.
+- Relief fin dans les plongées (01/01/2027) : un carré de relief IGN à 14 m par lieu (`public/map/relief-<id>.bin.gz`, `content/mapRelief.ts`, `_ref/carte/scripts/relief_lieux.py`), rivage et fonds mesurés, hauteurs à l'échelle vraie. Détail, mesures et limites : dernière section de `_ref/STATUS.md`.
 - Passe « photoréaliste » (30/12) : relief, lumière, ombres portées et fonds marins viennent de l'IGN RGE ALTI ; vue à 45° sur ordinateur. Détail, limites et ce qui n'est pas fait (bâtiments en volume) : dernière section de `_ref/STATUS.md`.
 
 - Essai « crépuscule » en place (routes dorées, lumières qui roulent, arcs de distance au survol, épingles blanches). La version de jour à routes bleues est le commit 4200547. Le propriétaire a choisi le crépuscule (30/12/2026).

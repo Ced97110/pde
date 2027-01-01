@@ -3,6 +3,7 @@ import { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { HOME, MAP_BOUNDS, MAP_GRID, mapPlaces } from "@/content/map";
+import { RELIEF_POINTS, reliefSquares, type ReliefSquare } from "@/content/mapRelief";
 import {
   ARRIVAL_FOV,
   ARRIVAL_PITCH,
@@ -24,14 +25,21 @@ import {
   isNeighbour,
 } from "./dive";
 import { EDGES, createOptics } from "./optics";
+import { unpackRelief } from "./relief";
 
 // One unit is one kilometre: x runs east, z runs south, y is the altitude.
 const WIDTH = (MAP_BOUNDS.east - MAP_BOUNDS.west) * 106.8;
 const DEPTH = (MAP_BOUNDS.north - MAP_BOUNDS.south) * 111.2;
-// Heights are doubled: at true scale the mountains of Basse-Terre barely read from above.
-export const EXAGGERATION = 2;
+// Heights are true to scale, as the ground is. (They were doubled while the island was shown at an angle; from
+// straight above that changes nothing, and in a dive it stretched every slope.)
+export const EXAGGERATION = 1;
 // The relief used on wide screens: twice as fine as MAP_GRID, about 90 m per cell.
 const FINE_GRID = 1024;
+// The pictures of slopes and shadows (terrain.py) were computed on heights doubled: the light of a fine relief does the same.
+const LIGHT_EXAGGERATION = 2;
+// Around a place the ground is drawn from a relief six times finer (14 m). Along the edge of that square, over this
+// share of its side, it joins the ground of the whole map: first its shape, then its look.
+const RIM = 0.08;
 // The colour of the open sea in the aerial pictures, and of the far haze.
 const PICTURE_SEA = "#0e344a";
 const HAZE = "#b58a86";
@@ -40,7 +48,8 @@ const COVERED = 130;
 // The strip of places stands on the bare page: above it the map comes up out of the page over this distance, in pixels.
 const STRIP = 76;
 const EMERGENCE = 110;
-const ROUTE_LIFT = 0.12;
+// Roads and pins stand just above the ground: they are drawn over it whatever its height.
+const ROUTE_LIFT = 0.03;
 // Roads at dusk: the gold of headlights, a paler gold for the lights that travel, and the pale blue of the distance arcs.
 const ROAD_GOLD = "#ff9d2e";
 const TRAFFIC_GOLD = "#ffe2a0";
@@ -103,11 +112,15 @@ const VERTEX = /* glsl */ `
   uniform vec4 uCrop;
   varying vec3 vWorld;
   varying vec2 vPhoto;
+  varying vec2 vSquare;
   void main() {
     vec4 world = modelMatrix * vec4(position, 1.0);
     vWorld = world.xyz;
     #ifdef LAND
       vPhoto = uv * uCrop.xy + uCrop.zw;
+    #endif
+    #ifdef FINE
+      vSquare = uv;
     #endif
     gl_Position = projectionMatrix * viewMatrix * world;
   }
@@ -126,6 +139,17 @@ const FRAGMENT = /* glsl */ `
   uniform vec2 uAir; // distance where the haze starts, and how far it takes to thicken
   varying vec3 vWorld;
   varying vec2 vPhoto;
+  varying vec2 vSquare;
+  #ifdef FINE
+    // The fine relief of the square: slope (x and z), open sky, altitude in metres (the sea floor below zero).
+    uniform sampler2D uFine;
+    // The picture of the whole map, for the open sea.
+    uniform sampler2D uWide;
+  #endif
+  #ifdef HOLES
+    // The squares drawn by a fine relief: the ground of the whole map leaves them alone.
+    uniform vec4 uHoles[HOLES];
+  #endif
 
   float hash(vec2 p) {
     vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -182,6 +206,20 @@ const FRAGMENT = /* glsl */ `
     vec3 view = normalize(cameraPosition - vWorld);
     float land = 0.0;
     vec3 photo = uPictureSea;
+    #ifdef HOLES
+      vec2 fromNorth = vec2(place.x, 1.0 - place.y);
+      for (int i = 0; i < HOLES; i++) {
+        vec2 within = (fromNorth - uHoles[i].xy) / uHoles[i].zw;
+        if (all(greaterThan(within, vec2(0.0))) && all(lessThan(within, vec2(1.0)))) discard;
+      }
+    #endif
+    #ifdef FINE
+      float edge = min(min(vSquare.x, 1.0 - vSquare.x), min(vSquare.y, 1.0 - vSquare.y));
+      // Along the edge the square has the shape of the ground below and fades into it; further in, it is itself.
+      float shown = smoothstep(0.0, RIM * 0.5, edge);
+      float fineness = smoothstep(RIM * 0.5, RIM, edge);
+      vec4 fine = texture2D(uFine, vec2(vSquare.x, 1.0 - vSquare.y) * (POINTS - 1.0) / POINTS + 0.5 / POINTS);
+    #endif
     #ifdef LAND
       #ifdef PATCH
         if (any(notEqual(vPhoto, clamp(vPhoto, 0.0, 1.0)))) discard;
@@ -190,6 +228,10 @@ const FRAGMENT = /* glsl */ `
       // Raised ground is land too, unless the picture shows plain sea there.
       float notSea = 1.0 - smoothstep(0.012, 0.03, photo.b - photo.r);
       land = max(smoothstep(0.25, 0.6, coast.r), smoothstep(0.03, 0.09, vWorld.y) * notSea);
+      #ifdef FINE
+        // The shore is where the measured ground meets the level of the sea.
+        land = mix(land, smoothstep(-0.05, 0.35, fine.a), fineness);
+      #endif
     #endif
 
     #ifdef PATCH
@@ -199,10 +241,23 @@ const FRAGMENT = /* glsl */ `
 
     // The depth of the sea floor in metres; past the edge of the map, the open sea.
     float depth = isInside ? coast.g * coast.g * 40.0 : 40.0;
-    vec3 colour = land < 1.0 ? sea(photo, coast.b, depth, view) : vec3(0.0);
+    #ifdef FINE
+      depth = mix(depth, max(-fine.a, 0.0), fineness);
+    #endif
+    vec3 water = photo;
+    #ifdef FINE
+      // The fine picture shows the shallows; further out its squares of sea would show, so the open sea keeps
+      // the picture of the whole map.
+      water = mix(texture2D(uWide, place).rgb, photo, fineness * (1.0 - smoothstep(8.0, 20.0, depth)));
+    #endif
+    vec3 colour = land < 1.0 ? sea(water, coast.b, depth, view) : vec3(0.0);
     if (land > 0.0) {
       vec3 ground = texture2D(uTerrain, place).rgb;
       vec2 slope = ground.rg * 2.0 - 1.0;
+      #ifdef FINE
+        slope = mix(slope, fine.rg, fineness);
+        ground.b = mix(ground.b, fine.b, fineness);
+      #endif
       vec3 normal = vec3(slope.x, sqrt(max(1.0 - dot(slope, slope), 0.04)), slope.y);
       // The pictures were taken through humid air: open the shadows and give the plants back their green.
       float light = dot(photo, vec3(0.2126, 0.7152, 0.0722));
@@ -228,7 +283,11 @@ const FRAGMENT = /* glsl */ `
     // Air between the eye and the land: far things turn paler and bluer.
     float far = max(distance(cameraPosition, vWorld) - uAir.x, 0.0) / uAir.y;
     colour = mix(colour, uHaze, 1.0 - exp(-pow(far, 1.4)));
-    gl_FragColor = vec4(colour, 1.0);
+    #ifdef FINE
+      gl_FragColor = vec4(colour, shown);
+    #else
+      gl_FragColor = vec4(colour, 1.0);
+    #endif
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }
@@ -335,6 +394,8 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
     uPictureSea: { value: new THREE.Color(PICTURE_SEA) },
     uSize: { value: new THREE.Vector2(WIDTH, DEPTH) },
     uAir: { value: new THREE.Vector2(100, 200) },
+    // Off the map until a fine relief takes a square over.
+    uHoles: { value: reliefSquares.map(() => new THREE.Vector4(2, 2, 1, 1)) },
   };
   const surface = (map: THREE.Texture | null, crop: THREE.Vector4, defines: Record<string, string>) =>
     new THREE.ShaderMaterial({
@@ -403,7 +464,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
         cells(quarterColumn * half, quarterColumn ? grid - 1 : half),
         (row, column) => [((column + 0.5) / grid) * 2 - quarterColumn, 1 - (((row + 0.5) / grid) * 2 - quarterRow)],
       );
-      const material = surface(texture, new THREE.Vector4(0.5, 0.5, quarterColumn * 0.5, (1 - quarterRow) * 0.5), { LAND: "" });
+      const material = surface(texture, new THREE.Vector4(0.5, 0.5, quarterColumn * 0.5, (1 - quarterRow) * 0.5), { LAND: "", HOLES: String(reliefSquares.length) });
       scene.add(new THREE.Mesh(ground, material));
       quarters.push({ material, row: quarterRow, column: quarterColumn });
     }
@@ -414,10 +475,10 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   const PATCH = { LAND: "", PATCH: "" };
   const details = new Set<string>();
   const sharpened = new Set<string>();
-  const sharpen = (id: string) => {
+  // Without its fine relief a place still gets its fine picture, laid on the ground of the whole map.
+  const sharpenFlat = (id: string) => {
     const place = mapPlaces.find((entry) => entry.id === id);
-    if (!place || details.has(id)) return;
-    details.add(id);
+    if (!place) return;
     const first = (cell: number) => THREE.MathUtils.clamp(2 * Math.floor((cell - DETAIL_SPAN / 2) / 2 + 0.5), 0, MAP_GRID - DETAIL_SPAN - 2);
     const firstColumn = first(((place.longitude - MAP_BOUNDS.west) / (MAP_BOUNDS.east - MAP_BOUNDS.west)) * MAP_GRID - 0.5);
     const firstRow = first(((MAP_BOUNDS.north - place.latitude) / (MAP_BOUNDS.north - MAP_BOUNDS.south)) * MAP_GRID - 0.5);
@@ -452,6 +513,172 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
         request();
       })
       .catch(() => details.delete(id));
+  };
+
+  // The ground of the whole map as it is drawn, in kilometres: its triangles, not a smoothing of them.
+  const drawn = (u: number, v: number) => {
+    const x = THREE.MathUtils.clamp((u * grid - 0.5) / step, 0, (grid - 1) / step - 1.001);
+    const y = THREE.MathUtils.clamp((v * grid - 0.5) / step, 0, (grid - 1) / step - 1.001);
+    const [c, r] = [Math.floor(x), Math.floor(y)];
+    const [fx, fy] = [x - c, y - r];
+    const at = (rr: number, cc: number) => height(rr * step, cc * step);
+    const [northEast, southWest] = [at(r, c + 1), at(r + 1, c)];
+    if (fx + fy <= 1) {
+      const northWest = at(r, c);
+      return northWest + fx * (northEast - northWest) + fy * (southWest - northWest);
+    }
+    const southEast = at(r + 1, c + 1);
+    return southEast + (1 - fx) * (southWest - southEast) + (1 - fy) * (northEast - southEast);
+  };
+  const ramp = (from: number, to: number, value: number) => {
+    const share = THREE.MathUtils.clamp((value - from) / (to - from), 0, 1);
+    return share * share * (3 - 2 * share);
+  };
+
+  // The fine relief of a square, built once: its ground, and the pictures of the places it serves.
+  interface FineGround {
+    material: THREE.ShaderMaterial;
+    pictures: Map<string, { picture: THREE.Texture; crop: THREE.Vector4 }>;
+    ground: THREE.Mesh;
+    // The part of the map the square draws alone.
+    hole: THREE.Vector4;
+  }
+  const FINE = { LAND: "", FINE: "", RIM: RIM.toFixed(3), POINTS: RELIEF_POINTS.toFixed(1) };
+  const grounds = new Map<string, Promise<FineGround>>();
+  const fineGround = (square: ReliefSquare) => {
+    const known = grounds.get(square.id);
+    if (known) return known;
+    const built = packedRelief(`/map/relief-${square.id}.bin.gz`).then(async (buffer): Promise<FineGround> => {
+      const P = RELIEF_POINTS;
+      const { metres, sky } = unpackRelief(buffer, P);
+      // Built in three goes, so that a dive under way keeps its pace.
+      const breathe = () => new Promise((resolve) => setTimeout(resolve));
+      const [left, top] = [(square.column + 0.5) / MAP_GRID, (square.row + 0.5) / MAP_GRID];
+      const [wide, deep] = [square.columns / MAP_GRID, square.rows / MAP_GRID];
+      const [east, south] = [(wide * WIDTH) / (P - 1), (deep * DEPTH) / (P - 1)];
+      // What the light needs at each point, as in the pictures of the whole map: slope, open sky, altitude.
+      const raised = (row: number, column: number) => (Math.max(metres[row * P + column], 0) / 1000) * EXAGGERATION;
+      const forLight = LIGHT_EXAGGERATION / EXAGGERATION;
+      const light = new Uint16Array(P * P * 4);
+      const half = THREE.DataUtils.toHalfFloat;
+      for (let row = 0; row < P; row++) {
+        const [north, further] = [Math.max(row - 1, 0), Math.min(row + 1, P - 1)];
+        for (let column = 0; column < P; column++) {
+          const [west, next] = [Math.max(column - 1, 0), Math.min(column + 1, P - 1)];
+          const x = (-(raised(row, next) - raised(row, west)) / ((next - west) * east)) * forLight;
+          const z = (-(raised(further, column) - raised(north, column)) / ((further - north) * south)) * forLight;
+          const length = Math.sqrt(x * x + z * z + 1);
+          const at = (row * P + column) * 4;
+          light[at] = half(x / length);
+          light[at + 1] = half(z / length);
+          light[at + 2] = half(sky[row * P + column] / 255);
+          light[at + 3] = half(metres[row * P + column]);
+        }
+      }
+      await breathe();
+      const fine = new THREE.DataTexture(light, P, P, THREE.RGBAFormat, THREE.HalfFloatType);
+      fine.minFilter = fine.magFilter = THREE.LinearFilter;
+      fine.needsUpdate = true;
+
+      // One vertex per point on wide screens, one in two on phones. Along the edge the ground is the one below.
+      const count = (P - 1) / step + 1;
+      const vertices = new Float32Array(count * count * 3);
+      const uvs = new Float32Array(count * count * 2);
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          const [across, down] = [(c * step) / (P - 1), (r * step) / (P - 1)];
+          const [u, v] = [left + across * wide, top + down * deep];
+          const fineness = ramp(RIM / 2, RIM, Math.min(across, 1 - across, down, 1 - down));
+          const below = fineness < 1 ? drawn(u, v) : 0;
+          const at = r * count + c;
+          vertices.set([(u - 0.5) * WIDTH, mix(below, raised(r * step, c * step), fineness), (v - 0.5) * DEPTH], at * 3);
+          uvs.set([across, 1 - down], at * 2);
+        }
+      }
+      await breathe();
+      const indices = new Uint32Array((count - 1) * (count - 1) * 6);
+      for (let r = 0, at = 0; r < count - 1; r++) {
+        for (let c = 0; c < count - 1; c++, at += 6) {
+          const a = r * count + c;
+          const b = a + count;
+          indices.set([a, b, a + 1, a + 1, b, b + 1], at);
+        }
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
+      geometry.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+      geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+      const material = surface(null, new THREE.Vector4(1, 1, 0, 0), FINE);
+      material.uniforms.uFine = { value: fine };
+      material.uniforms.uWide = { value: texture };
+      material.transparent = true;
+      // Along its edge the square lies exactly on the ground below: the offset keeps it in front.
+      material.polygonOffset = true;
+      material.polygonOffsetFactor = -2;
+      material.polygonOffsetUnits = -2;
+      const ground = new THREE.Mesh(geometry, material);
+      ground.renderOrder = 1;
+      ground.visible = false;
+      scene.add(ground);
+      renderer.initTexture(fine);
+      return { material, pictures: new Map(), ground, hole: new THREE.Vector4(left + (wide * RIM) / 2, top + (deep * RIM) / 2, wide * (1 - RIM), deep * (1 - RIM)) };
+    });
+    grounds.set(square.id, built);
+    return built;
+  };
+  // A fine ground is drawn while one of its places is chosen, and until the flight away from it is over: seen from
+  // the height of the whole island it would cost a great deal and show nothing more.
+  const ready = new Map<ReliefSquare, FineGround>();
+  const showGrounds = () => {
+    reliefSquares.forEach((square, index) => {
+      const built = ready.get(square);
+      if (!built) return;
+      const isNeeded = Boolean(selected && square.places.includes(selected)) || (built.ground.visible && Boolean(flight));
+      if (built.ground.visible === isNeeded) return;
+      built.ground.visible = isNeeded;
+      if (isNeeded) shared.uHoles.value[index].copy(built.hole);
+      else shared.uHoles.value[index].set(2, 2, 1, 1);
+    });
+  };
+  // The square shows the picture of the place that is chosen.
+  const wear = (ground: FineGround, id: string) => {
+    const worn = ground.pictures.get(id);
+    if (!worn) return;
+    ground.material.uniforms.uMap.value = worn.picture;
+    ground.material.uniforms.uCrop.value.copy(worn.crop);
+  };
+  const sharpen = (id: string) => {
+    const place = mapPlaces.find((entry) => entry.id === id);
+    if (!place) return;
+    const square = reliefSquares.find((entry) => entry.places.includes(id));
+    if (details.has(id)) {
+      if (square && sharpened.has(id)) void grounds.get(square.id)?.then((ground) => (wear(ground, id), request()));
+      return;
+    }
+    details.add(id);
+    if (!square) return sharpenFlat(id);
+    const first = (cell: number) => THREE.MathUtils.clamp(2 * Math.floor((cell - DETAIL_SPAN / 2) / 2 + 0.5), 0, MAP_GRID - DETAIL_SPAN - 2);
+    const firstColumn = first(((place.longitude - MAP_BOUNDS.west) / (MAP_BOUNDS.east - MAP_BOUNDS.west)) * MAP_GRID - 0.5);
+    const firstRow = first(((MAP_BOUNDS.north - place.latitude) / (MAP_BOUNDS.north - MAP_BOUNDS.south)) * MAP_GRID - 0.5);
+    Promise.all([loader.loadAsync(`/map/detail-${id}.jpg`), fineGround(square)])
+      .then(([picture, built]) => {
+        if (isDisposed) return picture.dispose();
+        // Where the square lies in the picture of the place, which covers all of it.
+        const crop = new THREE.Vector4(
+          square.columns / DETAIL_SPAN,
+          square.rows / DETAIL_SPAN,
+          (square.column - firstColumn) / DETAIL_SPAN,
+          1 - (square.row - firstRow + square.rows) / DETAIL_SPAN,
+        );
+        built.pictures.set(id, { picture: prepare(picture), crop });
+        renderer.initTexture(picture);
+        if (!ready.has(square) || selected === id) wear(built, id);
+        ready.set(square, built);
+        sharpened.add(id);
+        request();
+      })
+      // No fine relief, or no picture: the old way asks for the picture again.
+      .catch(() => sharpenFlat(id));
   };
 
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2), surface(null, new THREE.Vector4(), {}));
@@ -772,6 +999,7 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
     if (late) optics = { ...optics, haze: Math.max(optics.haze, 0.6 * late) };
 
     stand(isEased ? shake((time - arrival) / 1000) : { x: 0, y: 0, roll: 0 });
+    showGrounds();
     // The lights travel at the same pace on every road, seen from near or far.
     if (isLive) for (const { traffic } of routes.values()) traffic.material.dashOffset -= elapsed * 1.6;
     draw(time);
@@ -827,7 +1055,10 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   onReady();
 
   // Built ahead of time so that the first dive does not stutter: its optics, and the shader of the fine pictures.
-  const rehearsal = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), surface(texture, new THREE.Vector4(1, 1, 0, 0), PATCH));
+  const rehearsal = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), surface(texture, new THREE.Vector4(1, 1, 0, 0), FINE));
+  rehearsal.material.uniforms.uFine = { value: null };
+  rehearsal.material.uniforms.uWide = { value: texture };
+  rehearsal.material.transparent = true;
   if (!stillness.matches) {
     lens = createOptics(renderer, isSmall, edges);
     void lens.warm();
@@ -938,6 +1169,13 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
           material.dispose();
         }
       });
+      for (const built of grounds.values())
+        void built
+          .then(({ material, pictures }) => {
+            (material.uniforms.uFine.value as THREE.Texture).dispose();
+            for (const { picture } of pictures.values()) picture.dispose();
+          })
+          .catch(() => undefined);
       lens?.dispose();
       rehearsal.geometry.dispose();
       rehearsal.material.dispose();
