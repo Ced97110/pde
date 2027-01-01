@@ -463,3 +463,4 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Principle of the story (owner, 2027-01-01): each image is a premise, a fact the eye checks, which makes the next one obvious; the conclusion is the bedroom, then the apartments. Never displayed.
 - On request (same day): the swimmers' legs (sainte-anne/baignade.jpg) carry "Vous baigner à toute heure", after the path. The path now says "Descendre à la mer pieds nus", written by the session: to approve.
 - On request (same day): then sainte-anne/nautique.jpg, "Profiter des activités de la base nautique" (owner's words). Rights and exact beach of this photograph are still to confirm with the owner.
+- On request (same day): then sainte-anne/restaurants.jpg, with the owner's whole sentence on the Creole specialities. The sentences of the owner's former text on the beach are all back in the story, sunsets and frogs excepted.

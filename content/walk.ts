@@ -61,4 +61,18 @@ export const walk: WalkStep[] = [
       en: "A sailing dinghy and bright kayaks on the sand, a trimaran moored in the turquoise water",
     },
   },
+  {
+    src: "/images/sainte-anne/restaurants.jpg",
+    focus: [0.27, 0.5],
+    shade: 0.54,
+    place: { fr: "Les restaurants", en: "The restaurants" },
+    sentence: {
+      fr: "Goûter les spécialités créoles (langoustes, accras, colombo, bokits, sorbet coco…) au bord du lagon",
+      en: "Taste the Creole specialities (lobster, accras, colombo, bokits, coconut sorbet…) beside the lagoon",
+    },
+    alt: {
+      fr: "Des restaurants en bois posés sur le sable, à l'ombre des grands arbres, la mer juste derrière",
+      en: "Wooden restaurants standing on the sand, in the shade of tall trees, with the sea just behind",
+    },
+  },
 ];
