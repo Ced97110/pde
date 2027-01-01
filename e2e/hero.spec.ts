@@ -177,7 +177,14 @@ for (const [width, height] of [[1920, 1080], [1440, 900], [1024, 768], [768, 102
     expect(hero).toMatchObject({ x: 0, y: 0, width, height });
     const photo = page.locator(".hero img");
     await expect(photo).toHaveCount(1);
-    expect(await photo.boundingBox()).toEqual(hero);
+    // The picture is laid out around the top of the palm: it passes the edges of the hero, which hides the rest, and
+    // never leaves a gap.
+    const box = (await photo.boundingBox())!;
+    expect(box.x).toBeLessThanOrEqual(0);
+    expect(box.y).toBeLessThanOrEqual(0);
+    expect(box.x + box.width).toBeGreaterThanOrEqual(width - 0.5);
+    expect(box.y + box.height).toBeGreaterThanOrEqual(height - 0.5);
+    expect(await page.locator(".hero").evaluate((el) => getComputedStyle(el).overflow)).toBe("hidden");
   });
 
   test(`keeps the white text readable over the photo at ${width}px`, async ({ page }) => {
@@ -234,5 +241,98 @@ test("shows a clear header while the hero is on screen, then a white and lower o
     expect(button.y).toBe((height - disc) / 2);
   }
   // The photograph starts at the very top of the screen, behind the clear header.
-  expect((await page.locator(".hero img").boundingBox())!.y).toBe(0);
+  expect((await page.locator(".hero-media").boundingBox())!.y).toBe(0);
+  expect((await page.locator(".hero img").boundingBox())!.y).toBeLessThanOrEqual(0);
 });
+
+const heroPhoto = (page: import("@playwright/test").Page) => page.locator(".hero-media img");
+const opacityOf = (page: import("@playwright/test").Page) => heroPhoto(page).evaluate((el) => Number(getComputedStyle(el).opacity));
+
+for (const [width, height] of [[1440, 900], [390, 844]]) {
+  test(`brings the hero photo in gradually, never at once, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    // The photograph is held back: nothing of it may show before it arrives.
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/_next\/image.*cocotier/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto("/fr", { waitUntil: "commit" });
+    await expect(heroPhoto(page)).toBeAttached();
+    expect(await opacityOf(page)).toBe(0);
+    release();
+    // Seen part of the way, then whole.
+    await expect.poll(() => opacityOf(page), { intervals: [30], timeout: 4_000 }).toBeGreaterThan(0);
+    expect(await opacityOf(page)).toBeLessThan(1);
+    await expect.poll(() => opacityOf(page), { timeout: 3_000 }).toBe(1);
+  });
+}
+
+test("shows the hero photo at once under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/fr");
+  expect(await opacityOf(page)).toBe(1);
+});
+
+test("brings the hero photo in when the visitor comes from another page", async ({ page }) => {
+  await page.goto("/fr/tarifs");
+  await page.getByRole("link", { name: "Les Eaux Bleues" }).first().click();
+  await expect(page).toHaveURL(/\/fr$/);
+  await expect.poll(() => opacityOf(page), { timeout: 4_000 }).toBe(1);
+  await expect(page.locator(".hero-media")).toHaveAttribute("data-shown", "");
+});
+
+test("still shows the hero photo when its script fails", async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLImageElement.prototype.decode = () => new Promise(() => {});
+  });
+  await page.goto("/fr");
+  await expect.poll(() => opacityOf(page), { timeout: 6_000 }).toBe(1);
+});
+
+// In the 2000x1331 photo, as a share of its height: the water in front of the rocks the palm stands on.
+const SAND = 1000 / 1331;
+// Under the header, which is 80px high over the hero.
+const GAP = 92;
+
+for (const [width, height] of [[2560, 1440], [1920, 1080], [1536, 864], [1440, 900], [1280, 800], [1024, 768], [768, 1024], [430, 932], [390, 844], [360, 640], [844, 390]]) {
+  test(`keeps the top of the palm ${GAP}px under the top of the screen, and its ground in view, at ${width}x${height}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height });
+    await page.goto("/fr");
+    await expect(heroPhoto(page)).toHaveJSProperty("complete", true);
+    // Read on the screen itself: the first row, under the header, where something stands out of the sky.
+    const shot = (await page.screenshot({ clip: { x: 0, y: 80, width, height: Math.min(height - 80, 120) } })).toString("base64");
+    const top = await page.evaluate(async (data) => {
+      const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+      const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
+      context.drawImage(bitmap, 0, 0);
+      const { data: pixels } = context.getImageData(0, 0, bitmap.width, bitmap.height);
+      const [from, to] = [Math.round(bitmap.width * 0.3), Math.round(bitmap.width * 0.7)];
+      for (let y = 0; y < bitmap.height; y += 1) {
+        let palm = 0;
+        for (let x = from; x < to; x += 1) {
+          const at = (y * bitmap.width + x) * 4;
+          if (pixels[at + 2] - Math.max(pixels[at], pixels[at + 1]) < 25) palm += 1;
+        }
+        if (palm >= 2) return y + 80;
+      }
+      return -1;
+    }, shot);
+    expect(Math.abs(top - GAP)).toBeLessThanOrEqual(2);
+    // The palm stands in the middle, under the logo.
+    const middle = await heroPhoto(page).evaluate((el) => el.getBoundingClientRect().left + el.getBoundingClientRect().width * 0.513);
+    // It is 1.3 % right of the middle of its photograph: as much on a screen that shows the whole width.
+    expect(Math.abs(middle - width / 2)).toBeLessThanOrEqual(width * 0.013 + 1);
+
+    const [sand, bottom, pressed] = await heroPhoto(page).evaluate((el: HTMLImageElement, share) => {
+      const box = el.getBoundingClientRect();
+      return [box.top + box.height * share, box.bottom, box.height / el.offsetHeight];
+    }, SAND);
+    expect(bottom).toBeGreaterThanOrEqual(height - 0.5);
+    expect(pressed).toBeGreaterThanOrEqual(0.875);
+    // A phone held sideways is too low for both: it keeps the palm.
+    if (width / height < 2) expect(sand).toBeLessThanOrEqual(height);
+  });
+}

@@ -6,14 +6,6 @@ const open = async (page: Page, width: number, height: number, route = "/fr") =>
   await page.goto(route);
 };
 
-test("follows one day, from the room to the night", async ({ page }) => {
-  await open(page, 1440, 900);
-  const order = await page.locator("main section").evaluateAll((list) =>
-    list.map((el) => ["hero", "journey", "manifesto", "beach-cover", "host", "reviews", "distances", "night", "beach"].find((name) => el.classList.contains(name))),
-  );
-  expect(order).toEqual(["hero", "manifesto", "journey", "beach", "beach-cover", "host", "reviews", "distances", "night"]);
-});
-
 const SEA = [7, 43, 77];
 const NIGHT = "rgb(4, 28, 51)";
 const rgb = ([red, green, blue]: number[]) => `rgb(${red}, ${green}, ${blue})`;

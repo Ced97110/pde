@@ -12,7 +12,7 @@ export function ensureRollEase(): void {
   if (!CustomEase.get(ROLL_EASE)) CustomEase.create(ROLL_EASE, "M0,0 C0.52,0 0,1 1,1");
 }
 
-// Words appear one after another, tied to the scroll. Shared by the manifesto and the section titles.
+// Words appear one after another, tied to the scroll. Used by the section titles.
 export function revealWords(words: string, scroll: { trigger: Element; start: string; end: string }): void {
   gsap.fromTo(
     words,
