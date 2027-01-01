@@ -273,10 +273,17 @@ h3,
 
 /* The inline bootstrap hides these before paint; the delayed reveal covers a failed intro. */
 html[data-hero-intro="pending"] .hero-media,
-html[data-hero-intro="pending"] .hero-title,
 html[data-hero-intro="pending"] .hero-book {
   visibility: hidden;
   animation: hero-failsafe 0s 3s forwards;
+}
+
+/* On a phone the title never waits for the script: it is what the visitor came to read. */
+@media (min-width: 768px) {
+  html[data-hero-intro="pending"] .hero-title {
+    visibility: hidden;
+    animation: hero-failsafe 0s 3s forwards;
+  }
 }
 
 @keyframes hero-failsafe {

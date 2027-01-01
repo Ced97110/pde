@@ -268,3 +268,8 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Problem: a test saw only 61 % of the picture. Cause: a click on the strip never scrolls the page, and the test had not brought the map on screen. Fix: `scrollToView` in the test.
 - Lighthouse on /fr (local, simulated phone): performance 83-84 before and after this work, desktop 99; accessibility 96, best practices 100, SEO 100. Cause of the missing points on phones, older than this work: LCP 4.3 s is the hero title, kept hidden until the intro script runs (components/HeroIntro.tsx). Accessibility: manifesto words at 12 % opacity before their reveal. Not changed: both are design decisions of the owner.
 - Not checked: a real phone, Safari, Firefox; response time of the click on a real graphics card.
+
+## Hero title at once on phones (2027-01-01)
+- Decision of the owner. Under 768 px the title is there from the first paint and only the photo opens, without the 1.4 s wait; wide screens keep the letter-by-letter intro.
+- Lighthouse on /fr, simulated phone, three local runs: performance 94 to 99 (83-84 before), LCP 0.9 to 2.9 s (4.3 s before). Accessibility stays at 96 (manifesto words at 12 % before their reveal).
+- e2e/hero.spec.ts checks that the title shows on a phone even when no script loads.

@@ -16,28 +16,31 @@ function revealChars(split: SplitText) {
   return { targets: split.chars, vars: { y: "0.5em", autoAlpha: 0, duration: 0.8, stagger: { amount: 0.5 } } };
 }
 
-// The title opens on the water as the photo opens.
+// The title opens on the water as the photo opens. On a phone the title is there from the first paint: only the photo opens.
 function playIntro(onDone: () => void): SplitText | null {
   const title = document.querySelector<HTMLElement>(".hero-title");
   if (!title) return null;
-  const split = revealTitle(title);
+  const split = window.matchMedia("(max-width: 767px)").matches ? null : revealTitle(title);
   gsap.set(".hero-media", { clipPath: "inset(50% 50% round 32px)" });
   gsap.set(BOOK_BUTTON, { autoAlpha: 0 });
   delete document.documentElement.dataset.heroIntro;
 
-  const chars = revealChars(split);
-  gsap
+  const opening = split ? 1.4 : 0;
+  const timeline = gsap
     .timeline({
       defaults: { ease: ROLL_EASE },
       onComplete: () => {
-        split.revert();
+        split?.revert();
         gsap.set([".hero-media", BOOK_BUTTON], { clearProps: "all" });
         onDone();
       },
     })
-    .from(chars.targets, chars.vars, 0)
-    .to(".hero-media", { clipPath: "inset(0% 0% round 0px)", duration: 0.8 }, 1.4)
-    .to(BOOK_BUTTON, { autoAlpha: 1, duration: 0.4, ease: "none" }, 1.8);
+    .to(".hero-media", { clipPath: "inset(0% 0% round 0px)", duration: 0.8 }, opening)
+    .to(BOOK_BUTTON, { autoAlpha: 1, duration: 0.4, ease: "none" }, opening + 0.4);
+  if (split) {
+    const chars = revealChars(split);
+    timeline.from(chars.targets, chars.vars, 0);
+  }
 
   return split;
 }
