@@ -13,4 +13,6 @@ The beach uses the owner's own photographs (images/hero/plage.jpg, gallery 2026-
 
 Aerial crop of the IGN photograph, about 1.1 km wide: soufriere (second picture).
 
-Aerial view of the IGN (BD ORTHO, zoom 17, 3.6 km by 2.4 km, fetched 2027-01-01): aeroport-vue-aerienne.jpg. Credited with the other aerial photographs under the map. A picture from the ground would suit a card better: to ask the owner.
+Aerial view of the IGN (BD ORTHO, zoom 17, 3.6 km by 2.4 km, fetched 2027-01-01): aeroport-vue-aerienne.jpg. Credited with the other aerial photographs under the map. Picture from the ground sent by the owner in the conversation on 2027-01-01: aeroport-aerogare.jpg (2000 x 979, 250 px of sky cut off the top so that the terminal stands above the words on a phone). No author or licence in the file; rights to be confirmed by the owner. Number plates of parked cars can be read on it.
+
+Also sent by the owner on 2027-01-01: soufriere-cratere.jpg (2000 x 1335, the steaming chasm at the summit), second picture of La Soufrière, before the aerial crop. No author or licence in the file; rights to be confirmed by the owner.

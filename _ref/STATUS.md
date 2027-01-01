@@ -357,3 +357,4 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - How it was made without rewriting the map pictures: the entry was added to _ref/carte/lieux.json, and only the end of site.py (from `def km`) was run to write content/map.ts. Running the whole of site.py overwrites relief.bin and the satellite pictures with older ones.
 - Problem: with ten places the strip ran 45 px past the screen at 1440 px. Fix: a smaller gap from 1400 px.
 - The network of this environment now allows data.geopf.fr (owner's approval in the session).
+- Later the same day the owner sent two pictures: the terminal from its car park (first picture of the airport, 250 px of sky cut so that the building stands above the words on a phone) and the steaming chasm of La Soufrière (second of three there). Rights of both to be confirmed by the owner; number plates can be read on the airport picture.

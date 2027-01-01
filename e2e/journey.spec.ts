@@ -261,7 +261,7 @@ test("turns the pictures of a place with the arrows, the keyboard or a swipe", a
   await expect(count).toContainText("1 / 3");
   // Another place starts again at its first picture; one picture alone has nothing to turn.
   await island.locator(".island-list").getByRole("button", { name: /La Soufrière/ }).click();
-  await expect(count).toContainText("1 / 2");
+  await expect(count).toContainText("1 / 3");
   await expect(island.getByRole("img", { name: "Le sommet fumant de la Soufrière et une cascade dans la forêt" })).toBeInViewport({ ratio: 0.9 });
   await expect(island.getByRole("link", { name: "Voir la page des Îles de Guadeloupe" })).toHaveAttribute("href", /lesilesdeguadeloupe\.com\/decouvrir\/espaces-naturels\/le-volcan-la-soufriere\/$/);
   await island.locator(".island-list").getByRole("button", { name: /Le bourg/ }).click();
