@@ -298,7 +298,7 @@ test.describe("section title", () => {
     await page.waitForTimeout(500);
   };
 
-  test("reveals word by word with the scroll, like the manifesto", async ({ page }) => {
+  test("reveals word by word with the scroll", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/fr");
     await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });

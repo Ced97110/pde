@@ -25,8 +25,6 @@ export const fr = {
       "Votre appartement se situe sur la plage de Sainte-Anne, ce qui vous permet de vous baigner à toute heure, de profiter des activités de la base nautique et de goûter les spécialités créoles (langoustes, accras, colombo, bokits, sorbet coco..) au bord du lagon.",
     ],
     beachIntroPhotoAlt: "La plage du bourg de Sainte-Anne : eau turquoise, sable clair, rangée de cocotiers et baigneurs",
-    manifesto:
-      "Votre appartement se situe sur la plage de Sainte-Anne, ce qui vous permet de vous baigner à toute heure.",
     beachPhotoAlt: "Chambre ouverte sur le balcon, les palmiers et la mer",
     hostTitle: "Chez Marie-Claude",
     hostPhotoAlt: "Fleur rouge tropicale",

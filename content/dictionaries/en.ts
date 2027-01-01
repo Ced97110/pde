@@ -27,8 +27,6 @@ export const en: Dictionary = {
       "Your apartment is on the beach of Sainte-Anne, so you can swim at any hour, enjoy the activities of the water sports centre and taste the Creole specialities (lobster, accras, colombo, bokits, coconut sorbet…) beside the lagoon.",
     ],
     beachIntroPhotoAlt: "The town beach of Sainte-Anne: turquoise water, pale sand, a row of coconut palms and swimmers",
-    manifesto: 
-      "Your apartment is right on the beach in Sainte-Anne, so you can swim at any hour.",
     beachPhotoAlt: "Bedroom opening onto the balcony, the palm trees and the sea",
     hostTitle: "Staying with Marie-Claude",
     hostPhotoAlt: "Red tropical flower",

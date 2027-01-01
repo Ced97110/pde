@@ -10,7 +10,7 @@ interface ScrollWordsProps {
   className?: string;
 }
 
-// A section title whose words appear one by one with the scroll, like the manifesto.
+// A section title whose words appear one by one with the scroll.
 export function ScrollWords({ text, className }: ScrollWordsProps) {
   const rootRef = useRef<HTMLHeadingElement>(null);
 

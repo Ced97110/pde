@@ -8,7 +8,6 @@ import { policies } from "@/content/pricing";
 import { HeroIntro } from "@/components/HeroIntro";
 import { BeachParallax } from "@/components/BeachParallax";
 import { IslandMap } from "@/components/IslandMap";
-import { Manifesto } from "@/components/Manifesto";
 import { Nightfall } from "@/components/Nightfall";
 import { ReviewCard } from "@/components/ReviewCard";
 import { RollingLabel } from "@/components/RollingLabel";
@@ -66,8 +65,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           </Link>
         </div>
       </section>
-
-      <Manifesto text={dict.home.manifesto} />
 
       <section id="plage" className="beach-intro grid min-h-svh items-center gap-10 px-[var(--page-margin)] py-20 sm:py-28 lg:grid-cols-2 lg:gap-x-12">
         <div data-reveal="photo" className="relative aspect-[3/2] overflow-hidden lg:aspect-[4/5] lg:max-h-[80svh] lg:w-full">
