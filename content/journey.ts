@@ -15,25 +15,32 @@ export interface JourneyStep {
   // Top and bottom of the water, for its ripples.
   water?: [number, number];
   place: LocalizedText;
+  // One short line, or a text in paragraphs, parted by a line break.
   sentence: LocalizedText;
   alt: LocalizedText;
 }
 
 // Each photograph proves its sentence and brings the visitor closer: the lagoon from afar, at its edge, at the table,
-// on the sand, in the town, at the door. All of it is 40 m away, hence the last one: the swim at sunrise.
-// Step 0 is the hero: its title is in the dictionaries.
+// on the sand, in the town, at the door. The last one is the evening, back from the water.
+// Steps 0 and 6 carry the owner's own texts, word for word.
 export const journey: JourneyStep[] = [
   {
-    src: "/images/hero/cocotier.jpg",
-    width: 2000,
-    height: 1335,
-    focus: [0.27, 1],
-    goal: [0.55, 0.5],
+    src: "/images/hero/plage.jpg",
+    width: 1920,
+    height: 1280,
+    focus: [0.72, 1],
+    goal: [0.58, 0.55],
     walls: 0.35,
-    water: [0.48, 1],
+    water: [0.6, 1],
     place: { fr: "Le lagon", en: "The lagoon" },
-    sentence: { fr: "", en: "" },
-    alt: { fr: "", en: "" },
+    sentence: {
+      fr: "La plage du bourg à Sainte-Anne est la plus belle plage de Guadeloupe : sable blanc fin, eau turquoise protégée par la barrière de corail, cocotiers penchés, petites criques…\nAprès une journée de farniente ou d'exploration de l'île, rentrez admirer les couchers de soleil exceptionnels sur les crêtes de la Basse-Terre, Marie-Galante et l'archipel des Saintes puis laissez-vous bercer par le chant des grenouilles une fois la nuit tombée.",
+      en: "The town beach of Sainte-Anne is the most beautiful beach in Guadeloupe: fine white sand, turquoise water sheltered by the coral reef, leaning coconut palms, small coves…\nAfter a day spent lazing or exploring the island, come home to admire the exceptional sunsets over the ridges of Basse-Terre, Marie-Galante and the Saintes archipelago, then let the song of the frogs lull you once night has fallen.",
+    },
+    alt: {
+      fr: "La plage du bourg de Sainte-Anne : eau turquoise, sable clair, rangée de cocotiers et baigneurs",
+      en: "The town beach of Sainte-Anne: turquoise water, pale sand, a row of coconut palms and swimmers",
+    },
   },
   {
     src: "/images/sainte-anne/lagon.jpg",
@@ -130,14 +137,14 @@ export const journey: JourneyStep[] = [
     zoom: 1.2,
     goal: [0.5, 0.75],
     walls: 0.5,
-    place: { fr: "L'aube", en: "Dawn" },
+    place: { fr: "Le couchant", en: "Sunset" },
     sentence: {
-      fr: "Demain, vous vous baignez au lever du soleil",
-      en: "Tomorrow, you swim at sunrise",
+      fr: "Un havre de paix où le rythme des vagues, la douceur des alizés et la magie des couchers de soleil sur la Basse-Terre font de chaque journée un souvenir inoubliable.",
+      en: "A haven of peace where the rhythm of the waves, the soft trade winds and the magic of the sunsets over Basse-Terre make every day an unforgettable memory.",
     },
     alt: {
-      fr: "Le soleil se lève sur la mer derrière cinq cocotiers",
-      en: "The sun rises over the sea behind five palm trees",
+      fr: "Le soleil à l'horizon sur la mer, derrière cinq cocotiers",
+      en: "The sun on the horizon over the sea, behind five palm trees",
     },
   },
 ];

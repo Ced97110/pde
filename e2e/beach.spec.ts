@@ -13,9 +13,9 @@ const scrollSection = async (page: Page, viewportRatio: number) => {
   await page.waitForTimeout(700);
 };
 
-// Puts the bottom of the manifesto, the curtain over the photo, at a fraction of the screen height.
-const liftManifesto = async (page: Page, viewportRatio: number) => {
-  const bottom = await page.locator(".manifesto").evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY);
+// Puts the bottom of the walk, the curtain over the photo, at a fraction of the screen height.
+const liftCurtain = async (page: Page, viewportRatio: number) => {
+  const bottom = await page.locator(".journey").evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY);
   const height = page.viewportSize()!.height;
   await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), bottom - height * viewportRatio);
   await page.waitForTimeout(400);
@@ -41,10 +41,10 @@ test.describe("layout at 1440px", () => {
     await page.goto("/fr");
   });
 
-  test("sits between the manifesto and the gîtes", async ({ page }) => {
+  test("sits between the walk and the gîtes", async ({ page }) => {
     const order = await page.evaluate(() => {
       const stage = document.querySelector(".beach")?.parentElement;
-      return [stage?.previousElementSibling?.classList.contains("manifesto"), stage?.nextElementSibling?.id];
+      return [stage?.previousElementSibling?.classList.contains("journey"), stage?.nextElementSibling?.id];
     });
     expect(order).toEqual([true, "gites"]);
   });
@@ -72,30 +72,30 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
       await waitForIntro(page);
     });
 
-    test("reveals the photo, already in place, as the manifesto lifts away", async ({ page }) => {
-      await liftManifesto(page, 0.5);
+    test("reveals the photo, already in place, as the walk lifts away", async ({ page }) => {
+      await liftCurtain(page, 0.5);
       expect(Math.round((await section(page).boundingBox())!.y)).toBe(0);
       expect(await photoAt(page, width / 2, height * 0.75)).toBe(true);
       expect(await photoAt(page, width / 2, height * 0.25)).toBe(false);
-      await liftManifesto(page, 0.1);
+      await liftCurtain(page, 0.1);
       expect(Math.round((await section(page).boundingBox())!.y)).toBe(0);
       expect(await photoAt(page, width / 2, height * 0.5)).toBe(true);
     });
 
     test("shows the whole photo for a moment, then lets the gîtes cover it", async ({ page }) => {
-      await liftManifesto(page, -0.25);
+      await liftCurtain(page, -0.25);
       expect(Math.round((await section(page).boundingBox())!.y)).toBe(0);
       expect(Math.round((await units(page).boundingBox())!.y)).toBeGreaterThanOrEqual(height);
-      await liftManifesto(page, -1);
+      await liftCurtain(page, -1);
       expect(Math.round((await section(page).boundingBox())!.y)).toBe(0);
       expect(Math.round((await units(page).boundingBox())!.y)).toBe(height / 2);
-      await liftManifesto(page, -1.5);
+      await liftCurtain(page, -1.5);
       expect(Math.round((await units(page).boundingBox())!.y)).toBeLessThanOrEqual(0);
     });
 
     test("keeps the photo itself still throughout", async ({ page }) => {
       for (const ratio of [0.5, -0.25, -1]) {
-        await liftManifesto(page, ratio);
+        await liftCurtain(page, ratio);
         expect(await translateY(page)).toBe(0);
       }
     });
@@ -142,16 +142,16 @@ test("gives both curtains an opaque background", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/fr");
   await expect(units(page)).toHaveCSS("background-color", "rgb(255, 255, 255)");
-  await expect(page.locator(".manifesto")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(page.locator(".journey")).toHaveCSS("background-color", "rgb(255, 255, 255)");
 });
 
 test("keeps the reveal and the cover under reduced motion, which only follow the scroll", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/fr");
-  await liftManifesto(page, 0.5);
+  await liftCurtain(page, 0.5);
   expect(await photoAt(page, 720, 675)).toBe(true);
-  await liftManifesto(page, -1);
+  await liftCurtain(page, -1);
   expect(Math.round((await units(page).boundingBox())!.y)).toBe(450);
 });
 
