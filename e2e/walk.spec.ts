@@ -36,7 +36,7 @@ test("slides one whole screen at each notch of the wheel, down then up", async (
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
-test("slows down on arrival", async ({ page }) => {
+test("starts from the hero without a jolt and slows down on arrival", async ({ page }) => {
   await open(page, 1440, 900);
   const places = await page.evaluate(
     () =>
@@ -55,8 +55,16 @@ test("slows down on arrival", async ({ page }) => {
   const end = places.at(-1)![1];
   expect(end).toBeGreaterThan(800);
   const reached = (share: number) => places.find(([, y]) => y >= end * share)![0];
-  // The last tenth of the way takes longer than the first half.
-  expect(reached(0.995) - reached(0.9)).toBeGreaterThan(reached(0.5) - reached(0.01));
+  // No more than a fifth of the way in the first fifth of a second.
+  expect(places.find(([time]) => time >= 200)![1]).toBeLessThan(end * 0.2);
+  // The last tenth of the way takes at least twice as long as a tenth in the middle.
+  expect(reached(0.995) - reached(0.9)).toBeGreaterThan(2 * (reached(0.55) - reached(0.45)));
+});
+
+test("has the first photograph ready before the first notch", async ({ page }) => {
+  await open(page, 1440, 900);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  expect(await step(page, 0).locator("img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
 });
 
 test("turns a single page for a long trackpad gesture", async ({ page }) => {

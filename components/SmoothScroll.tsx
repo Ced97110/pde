@@ -8,9 +8,9 @@ import "lenis/dist/lenis.css";
 
 // What scrolls by itself, or covers the page.
 const OWN_SCROLL = "dialog, .island-card, .island-list, .hero-panel";
-// One notch of the wheel: a quick start, then a long slowing down.
-const GLIDE_SECONDS = 1.2;
-const easeOut = (progress: number) => 1 - (1 - progress) ** 4;
+// One notch of the wheel: the page gathers speed without a jolt, then slows down for a long time.
+const GLIDE_SECONDS = 1.4;
+const glide = (progress: number) => 1 - (1 - progress ** 1.6) ** 3.4;
 
 // The top of the page, each screen of the story, then the photograph it uncovers. None on a low screen, where the
 // story may be taller than the window.
@@ -55,7 +55,7 @@ export function SmoothScroll() {
           if (event.cancelable) event.preventDefault();
           if (target === null || isSpent) return false;
           isSpent = true;
-          lenis.scrollTo(target, { duration: GLIDE_SECONDS, easing: easeOut, lock: true });
+          lenis.scrollTo(target, { duration: GLIDE_SECONDS, easing: glide, lock: true });
           return false;
         };
 

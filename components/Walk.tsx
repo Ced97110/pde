@@ -36,7 +36,7 @@ export function Walk({ locale, children }: WalkProps) {
   return (
     <div ref={rootRef} className="walk-stage">
       <div className="walk-step walk-message">
-        <Photo photo={walkOpening} locale={locale} />
+        <Photo photo={walkOpening} locale={locale} isNext />
         <div className="walk-opening">{children}</div>
       </div>
       {walk.map((step) => (
@@ -52,7 +52,8 @@ export function Walk({ locale, children }: WalkProps) {
   );
 }
 
-function Photo({ photo, locale }: { photo: WalkPhoto; locale: Locale }) {
+// `isNext`: one notch away from the top of the page, so it loads at once, after what the first screen needs.
+function Photo({ photo, locale, isNext = false }: { photo: WalkPhoto; locale: Locale; isNext?: boolean }) {
   return (
     <>
       <Image
@@ -60,6 +61,8 @@ function Photo({ photo, locale }: { photo: WalkPhoto; locale: Locale }) {
         alt={photo.alt[locale]}
         fill
         quality={75}
+        loading={isNext ? "eager" : "lazy"}
+        fetchPriority={isNext ? "low" : undefined}
         sizes="(max-width: 767px) 60vh, max(100vw, 150vh)"
         className="object-cover"
         style={{ objectPosition: `${photo.focus[0] * 100}% ${photo.focus[1] * 100}%` }}

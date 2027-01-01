@@ -434,6 +434,8 @@ html[data-hero-intro="pending"] .hero-book {
    slides from one to the next. */
 .walk-step {
   position: relative;
+  /* Dark until the photograph is there: the words are white. */
+  background: var(--persienne);
   height: 100svh;
   overflow: hidden;
 }
@@ -499,6 +501,10 @@ html[data-motion="live"] .walk-stage[data-live] [data-current] :is(.walk-veil, .
     scroll-margin-top: -5rem;
     scroll-snap-align: start;
     scroll-snap-stop: always;
+  }
+
+  .hero {
+    scroll-snap-align: start;
   }
 }
 
