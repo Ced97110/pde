@@ -349,7 +349,7 @@ html[data-journey="live"] .journey-sentence {
 /* The same in the walk, gone with its words: `--words` is their opacity (components/Journey.tsx). */
 html[data-journey="live"] .journey-photo img,
 .journey-canvas {
-  filter: brightness(calc(1 - 0.43 * var(--words, 1)));
+  filter: brightness(calc(1 - var(--shade, 0.43) * var(--words, 1)));
 }
 
 /* Before the photograph arrives, the white title needs a ground of its own. */
@@ -466,6 +466,10 @@ html[data-journey="live"] .journey-sentence {
   opacity: var(--shown);
   transform: translate(-50%, calc(-50% + (1 - var(--shown)) * 0.75rem));
   pointer-events: none;
+}
+
+html[data-journey="live"] .journey-sentence[data-low] {
+  top: 68svh;
 }
 
 .journey-sentence .title-type {
