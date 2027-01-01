@@ -23,11 +23,9 @@ export const en: Dictionary = {
       "Seaside holiday rentals right on the town beach of Sainte-Anne, Guadeloupe",
   },
   home: {
-    beachText: [
-      "The town beach of Sainte-Anne is the most beautiful beach in Guadeloupe: fine white sand, turquoise water sheltered by the coral reef, leaning coconut palms, small coves… After a day spent lazing or exploring the island, come home to admire the exceptional sunsets over the ridges of Basse-Terre, Marie-Galante and the Saintes archipelago, then let the song of the frogs lull you once night has fallen.",
-      "Your apartment is on the beach of Sainte-Anne, so you can swim at any hour, enjoy the activities of the water sports centre and taste the Creole specialities (lobster, accras, colombo, bokits, coconut sorbet…) beside the lagoon.",
-    ],
-    residenceTitle: "Résidence Les Eaux Bleues",
+    walkTitle: "Right on the most beautiful beach of the island",
+    // Left open on purpose: the sentences of content/walk.ts finish it.
+    walkText: "Your apartment is on the beach of Sainte-Anne, which lets you:",
     beachPhotoAlt: "Bedroom opening onto the balcony, the palm trees and the sea",
     hostTitle: "Staying with Marie-Claude",
     hostPhotoAlt: "Red tropical flower",

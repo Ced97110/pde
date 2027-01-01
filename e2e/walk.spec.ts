@@ -22,8 +22,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
       await open(page, width, height);
       await walkTo(page, 0);
       await expect(current(page)).toHaveClass(/walk-message/);
-      await expect(current(page).locator("h2")).toHaveText("Résidence Les Eaux Bleues");
-      await expect(current(page).locator("p")).toHaveCount(2);
+      await expect(current(page).locator("h2")).toHaveText("Directement sur la plus belle plage de l’île");
+      await expect(current(page).locator("p")).toHaveText(/^Votre appartement se situe sur la plage de Sainte-Anne, ce qui vous permet de\s:$/);
       const title = (await current(page).locator("h2").boundingBox())!;
       const last = (await current(page).locator("p").last().boundingBox())!;
       expect(title.y).toBeGreaterThanOrEqual(56);

@@ -21,11 +21,9 @@ export const fr = {
       "Appartements en bord de mer, sur la plage du bourg de Sainte-Anne, Guadeloupe",
   },
   home: {
-    beachText: [
-      "La plage du bourg à Sainte-Anne est la plus belle plage de Guadeloupe : sable blanc fin, eau turquoise protégée par la barrière de corail, cocotiers penchés, petites criques… Après une journée de farniente ou d'exploration de l'île, rentrez admirer les couchers de soleil exceptionnels sur les crêtes de la Basse-Terre, Marie-Galante et l'archipel des Saintes puis laissez-vous bercer par le chant des grenouilles une fois la nuit tombée.",
-      "Votre appartement se situe sur la plage de Sainte-Anne, ce qui vous permet de vous baigner à toute heure, de profiter des activités de la base nautique et de goûter les spécialités créoles (langoustes, accras, colombo, bokits, sorbet coco..) au bord du lagon.",
-    ],
-    residenceTitle: "Résidence Les Eaux Bleues",
+    walkTitle: "Directement sur la plus belle plage de l'île",
+    // Left open on purpose: the sentences of content/walk.ts finish it.
+    walkText: "Votre appartement se situe sur la plage de Sainte-Anne, ce qui vous permet de :",
     beachPhotoAlt: "Chambre ouverte sur le balcon, les palmiers et la mer",
     hostTitle: "Chez Marie-Claude",
     hostPhotoAlt: "Fleur rouge tropicale",

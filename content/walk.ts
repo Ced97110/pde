@@ -12,6 +12,7 @@ export interface WalkStep {
   // How dark the photograph gets under its words: the least that keeps 4.5:1 (e2e/walk.spec.ts).
   shade: number;
   place: LocalizedText;
+  // Finishes the sentence of the white page ("…ce qui vous permet de :"): starts with a verb in the infinitive.
   sentence: LocalizedText;
   alt: LocalizedText;
 }
@@ -27,7 +28,7 @@ export const walk: WalkStep[] = [
     opening: [0.35, 0.14, 0.66, 0.6],
     shade: 0.54,
     place: { fr: "Le balcon", en: "The balcony" },
-    sentence: { fr: "Entre les palmes, la mer.", en: "Between the palms, the sea." },
+    sentence: { fr: "Voir la mer entre les palmes", en: "See the sea between the palms" },
     alt: {
       fr: "Depuis le balcon : le jardin, les cocotiers et la mer au bout de l'allée",
       en: "From the balcony: the garden, the coconut palms and the sea at the end of the path",
@@ -41,7 +42,7 @@ export const walk: WalkStep[] = [
     opening: [0.41, 0.36, 0.6, 0.64],
     shade: 0.42,
     place: { fr: "L'allée", en: "The path" },
-    sentence: { fr: "Au bout de l'allée, le sable.", en: "At the end of the path, the sand." },
+    sentence: { fr: "Vous baigner à toute heure", en: "Swim at any hour" },
     alt: {
       fr: "L'allée fleurie qui mène du portail à la plage, entre les palmiers",
       en: "The flowered path that leads from the gate to the beach, between the palm trees",
