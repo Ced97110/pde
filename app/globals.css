@@ -473,10 +473,10 @@ html[data-hero-intro="pending"] .hero-book {
   text-wrap: balance;
 }
 
-/* Pinned: one step at a time. The height is one screen for each step, the white page included (8). */
+/* Pinned: one step at a time. The height is one screen for each step, the white page included (5). */
 @media (min-height: 600px) {
   html[data-motion="live"] .walk {
-    height: 800svh;
+    height: 500svh;
   }
 
   html[data-motion="live"] .walk-stage {

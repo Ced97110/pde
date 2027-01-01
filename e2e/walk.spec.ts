@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { worstWhiteContrast } from "./contrast";
 
-const STEPS = 7;
+const STEPS = 4;
 const current = (page: Page) => page.locator(".walk-step[data-current]");
 
 // Screens of scroll since the stage was pinned.
@@ -30,14 +30,16 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
       expect(last.y + last.height).toBeLessThanOrEqual(height);
     });
 
-    test("gives way to the gate at the first movement, then shows each screen in turn, readable", async ({ page }) => {
+    test("gives way to the balcony at the first movement, then shows each screen in turn, readable", async ({ page }) => {
       test.setTimeout(90_000);
       await open(page, width, height);
       await walkTo(page, 0);
       await walkTo(page, 0.12);
+      await expect(page.locator(".walk-step").nth(1).locator("img")).toHaveAttribute("src", /vue-balcon/);
       for (let index = 1; index <= STEPS; index++) {
         if (index > 1) await walkTo(page, index - 0.5);
         const step = page.locator(".walk-step").nth(index);
+        if (index === 2) await expect(step.locator("img")).toHaveAttribute("src", /allee-plage/);
         await expect(step).toHaveAttribute("data-current", "", { timeout: 8_000 });
         await expect(page.locator(".walk-step[data-shown]")).toHaveCount(1);
         expect(Math.round((await page.locator(".walk-stage").boundingBox())!.y)).toBe(0);

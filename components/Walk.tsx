@@ -21,7 +21,7 @@ interface WalkProps {
   children: ReactNode;
 }
 
-// The walk from the gate to the sea. The stage is pinned; the scroll chooses the step and the passage plays by itself,
+// The walk from the balcony to the sea. The stage is pinned; the scroll chooses the step and the passage plays by itself,
 // so the visitor never rests between two photographs.
 export function Walk({ locale, children }: WalkProps) {
   const rootRef = useRef<HTMLDivElement>(null);

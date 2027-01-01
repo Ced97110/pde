@@ -16,54 +16,9 @@ export interface WalkStep {
   alt: LocalizedText;
 }
 
-// From the gate to the sea, in the order of the walk. To change a photograph: replace src, width and height, then
-// measure its opening again. The terrace, the bedroom and the balcony belong to the same apartment, Maracudja.
+// From the balcony, where the sea shows first, to the sea itself, in the order of the walk. To change a photograph: replace src, width and height, then
+// measure its opening again.
 export const walk: WalkStep[] = [
-  {
-    src: "/images/gallery/2026-10-14-69.jpg",
-    width: 2000,
-    height: 1333,
-    focus: [0.5, 0.5],
-    opening: [0.25, 0.2, 0.75, 0.78],
-    shade: 0.45,
-    place: { fr: "Le portail", en: "The gate" },
-    sentence: { fr: "Le portail est ouvert, on vous attend.", en: "The gate is open, we are expecting you." },
-    alt: {
-      fr: "Le portail blanc grand ouvert sur l'allée, la maison au fond entre les arbres",
-      en: "The white gate wide open on the drive, the house at the far end between the trees",
-    },
-  },
-  {
-    src: "/images/gallery/2026-10-14-56.jpg",
-    width: 2000,
-    height: 1333,
-    focus: [0.45, 0.5],
-    opening: [0.4, 0.12, 0.47, 0.85],
-    shade: 0.54,
-    place: { fr: "La terrasse", en: "The terrace" },
-    sentence: { fr: "Le premier petit-déjeuner est offert.", en: "Your first breakfast is on us." },
-    alt: {
-      fr: "La terrasse couverte, sa table et sa cuisine rouge, la porte de l'appartement ouverte",
-      en: "The covered terrace with its table and red kitchen, the door of the apartment open",
-    },
-  },
-  {
-    src: "/images/gallery/2026-10-14-49.jpg",
-    width: 2000,
-    height: 1333,
-    focus: [0.62, 0.5],
-    opening: [0.605, 0.13, 0.72, 0.6],
-    shade: 0.54,
-    place: { fr: "La chambre", en: "The bedroom" },
-    sentence: {
-      fr: "Posez vos valises. Les draps sont fournis, la chambre est climatisée.",
-      en: "Put your bags down. The linen is provided, the room is air-conditioned.",
-    },
-    alt: {
-      fr: "La chambre claire, son grand lit et la porte ouverte sur le balcon",
-      en: "The bright bedroom, its double bed and the door open onto the balcony",
-    },
-  },
   {
     src: "/images/residence/vue-balcon.jpg",
     width: 2000,
