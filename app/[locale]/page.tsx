@@ -75,7 +75,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           />
         </div>
         <div data-reveal className="max-w-xl">
-          <h2 className="section-title text-persienne">{typographic(dict.hero.title)}</h2>
+          <h2 className="section-title text-persienne">{typographic(dict.home.beachTitle)}</h2>
           {dict.home.beachText.map((paragraph) => (
             <p key={paragraph} className="mt-5">
               {typographic(paragraph)}

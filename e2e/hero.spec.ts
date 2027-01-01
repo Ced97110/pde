@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { worstWhiteContrast } from "./contrast";
 
-const TITLE = "Directement sur la plus belle plage de l’île";
+const TITLE = "Baignez-vous à toute heure sur la plus belle plage de la Guadeloupe";
 
 test("plays the title intro once per session and ends within 3 seconds", async ({ page }) => {
   await page.goto("/fr");
@@ -105,7 +105,7 @@ test("translates the hero title", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Right on the island’s most beautiful beach",
+    "Swim at any hour on the most beautiful beach in Guadeloupe",
   );
 });
 
