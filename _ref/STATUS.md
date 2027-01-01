@@ -364,3 +364,9 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Problem: with ten places the strip ran 45 px past the screen at 1440 px. Fix: a smaller gap from 1400 px.
 - The network of this environment now allows data.geopf.fr (owner's approval in the session).
 - Later the same day the owner sent two pictures: the terminal from its car park (first picture of the airport, 250 px of sky cut so that the building stands above the words on a phone) and the steaming chasm of La Soufrière (second of three there). The owner confirmed both are cleared for the site; number plates can be read on the airport picture.
+
+## The island seen from straight above (2027-01-01)
+- Owner: "the map must not be shown at a 45 degree angle"; asked which angle, they chose the view from straight above, north at the top, as on a paper map. Before: 45 degrees on wide screens, 56 on upright ones.
+- lib/map3d/scene.ts, frameOverview: the camera stands over the islands (pitch 90 degrees, azimuth 0). Trap: the probe camera needs `up` set to the north, or looking straight down has no top. The dives to the places are unchanged (they still arrive at 45 degrees).
+- Both stills taken again (they only show without JavaScript or WebGL): canvas alone, pins, panel and loader hidden, the edge fade switched off for the shot (a line changed by hand and put back). Portrait: 390 x 844 at 2.5, `--rise` 300px. Landscape: 1680 x 880, with the soft edges of the old picture. `--middle` for tablets is now 165.6vw: the smaller islands pull the frame 0.0475 degree south, about 7.4 % of the width.
+- Checked by pictures, 3D against still: 390x844, 768x1024, 820x1180, 1440x900; the 3D map also at 844x390.

@@ -1409,7 +1409,7 @@ body:has(.mobile-booking-bar) footer {
 /* From this width the 3D map also frames the smaller islands, so the main one stands higher. */
 @media (min-width: 768px) and (orientation: portrait) {
   .island-still {
-    --middle: 167.7vw;
+    --middle: 165.6vw;
   }
 }
 

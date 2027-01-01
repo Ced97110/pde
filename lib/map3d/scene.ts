@@ -563,13 +563,14 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   // Finds where the camera must stand for the islands to fill what is left free of the map.
   const frameOverview = (width: number, height: number, covered: number) => {
     const isUpright = width < height;
-    // Upright screens look down more steeply, so the islands take more of the height.
-    const tilt = THREE.MathUtils.degToRad(isUpright ? 56 : 45);
-    const away = new THREE.Vector3(0.03, Math.sin(tilt), Math.cos(tilt)).normalize();
+    // The island is seen from straight above, north at the top, as on a paper map (the owner's choice).
+    const away = new THREE.Vector3(0, 1, 0);
     const outline = (width < 768 ? MAIN_OUTLINE : [...MAIN_OUTLINE, ...OTHER_ISLANDS]).map(([latitude, longitude]) => point(latitude, longitude));
     const side = isUpright ? 14 : 48;
     const margin = isUpright ? 24 : 36;
     const probe = new THREE.PerspectiveCamera(ISLAND_FOV, width / height, camera.near, camera.far);
+    // Looking straight down, the top of the picture is the north.
+    probe.up.set(0, 0, -1);
     probe.setViewOffset(width, height, 0, covered / 2, width, height);
     const centre = new THREE.Vector3(-3, 0, 6);
     let distance = 150;
@@ -586,10 +587,10 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
       const size = box.getSize(new THREE.Vector2());
       const perPixel = (2 * distance * Math.tan(THREE.MathUtils.degToRad(probe.fov / 2))) / height;
       centre.x += (middle.x - width / 2) * perPixel;
-      centre.z += ((middle.y - (height - covered) / 2) * perPixel) / Math.sin(tilt);
+      centre.z += (middle.y - (height - covered) / 2) * perPixel;
       distance *= Math.max(size.x / (width - 2 * side), size.y / (height - covered - 2 * margin));
     }
-    Object.assign(overview, { x: centre.x, y: centre.y, z: centre.z, distance, pitch: Math.asin(away.y), azimuth: Math.atan2(away.x, away.z) });
+    Object.assign(overview, { x: centre.x, y: centre.y, z: centre.z, distance, pitch: Math.PI / 2, azimuth: 0 });
   };
 
   let selected: string | null = null;
