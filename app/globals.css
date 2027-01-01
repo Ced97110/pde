@@ -1795,6 +1795,13 @@ body:has(.mobile-booking-bar) footer {
   flex: 1 0 auto;
 }
 
+/* Ten places stand side by side on a laptop screen once they close up a little. */
+@media (min-width: 1400px) {
+  .island-list {
+    gap: 0.25rem;
+  }
+}
+
 .island-list button {
   display: flex;
   flex-direction: column;

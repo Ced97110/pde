@@ -42,6 +42,16 @@ export const distances: Distance[] = [
     },
   },
   {
+    places: ["aeroport"],
+    minutes: 30,
+    mode: "drive",
+    place: { fr: "L'aéroport", en: "The airport" },
+    text: {
+      fr: "Aéroport Guadeloupe Maryse Condé : votre arrivée et votre départ.",
+      en: "Guadeloupe Maryse Condé Airport: where you land and take off.",
+    },
+  },
+  {
     places: ["pointe_chateaux"],
     minutes: 40,
     mode: "drive",

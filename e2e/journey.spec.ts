@@ -129,7 +129,7 @@ test("lists every place of the map and opens its card on a click", async ({ page
   await open(page, 1440, 900);
   const island = page.locator(".island");
   await expect(island.locator(".island-list button")).toHaveText([
-    /La plage.*à votre porte/, /Le bourg.*5 min à pied/, /L’îlet du Gosier.*20 min en voiture/, /La Pointe des Châteaux.*40 min/,
+    /La plage.*à votre porte/, /Le bourg.*5 min à pied/, /L’îlet du Gosier.*20 min en voiture/, /L’aéroport.*30 min en voiture/, /La Pointe des Châteaux.*40 min/,
     /La Pointe de la Grande Vigie.*40 min/, /Malendure.*La Basse-Terre/, /La cascade aux Écrevisses.*La Basse-Terre/, /La Soufrière.*La Basse-Terre/, /Les bains chauds.*La Basse-Terre/,
   ]);
   const place = island.getByRole("button", { name: /La Pointe des Châteaux/, pressed: false });
@@ -160,7 +160,7 @@ test("keeps a still picture and the whole list without JavaScript", async ({ bro
   await expect(page.locator(".island-still")).toBeVisible();
   await expect(page.locator(".island-loader")).toBeHidden();
   await expect(page.locator(".island-canvas")).toBeHidden();
-  await expect(page.locator(".island-list button")).toHaveCount(9);
+  await expect(page.locator(".island-list button")).toHaveCount(10);
   await context.close();
 });
 
