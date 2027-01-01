@@ -278,3 +278,9 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - On request: the picture now runs under the words (phones) and under the strip of places (every screen). Contrast over a pure white picture: 5.2 at least on the strip (veil at 80 %), 6.9 on the panels (88 %).
 - On request: the way back is written out, "Revenir à la carte", in the upper corner on every screen (it was a bare cross on phones, a link among the words on wide screens). Escape does the same. The keyboard focus returns to the place in the strip.
 - A tall phone shows about a third of the width of a landscape picture: `focus` in content/placeCards.ts says which third. Check it on a phone size for every new picture.
+
+## The map on an upright screen (2027-01-01)
+- Problem: on a screen held upright the map appeared flattened, cut and too low, then jumped. Cause: the still shown until WebGL draws existed only in landscape (camera at 45 degrees), while the 3D map looks down at 56 degrees on upright screens. Fix: a second still, public/map/overview-portrait.webp, chosen by `<picture>` when the screen is upright, in the same box and with the same fades as the canvas.
+- Problem: "Votre appartement" ran off the side of phones, under the pin of La Pointe des Châteaux. Cause: the name always stood to the right of its pin. Fix: below the pin on upright phones.
+- If the look or the framing of the map changes, take both stills again. The upright one: 390 x 844 at 2.5 pixels per point, `--rise` at 300px, `melt` hidden, pins hidden. `--middle` in globals.css is where the island is centred in it; check it on a phone and on a tablet (the tablet also frames the small islands).
+- Checked by pictures, still against 3D map: 360x640, 390x660, 390x844, 768x1024, 820x1180. Not checked: a real phone, Safari, Firefox.

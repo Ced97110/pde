@@ -1033,6 +1033,30 @@ body:has(.mobile-booking-bar) footer {
   }
 }
 
+/* Held upright, the still stands exactly where the 3D map will draw the island, or it would jump when the map takes
+   over. Same box and same fades as the canvas; the picture is as wide as the screen and its island (at --middle widths
+   below its top) is centred above the strip of places, as frameOverview does in lib/map3d/scene.ts. */
+@media (orientation: portrait) {
+  .island-still {
+    --rise: 11.5rem;
+    --middle: 158.2vw;
+    top: calc(-1 * var(--rise));
+    left: 0;
+    width: 100%;
+    height: calc(100% + var(--rise));
+    object-fit: cover;
+    object-position: 0 calc(var(--rise) + (max(100svh - 5rem, 26rem) - min(130px, (100svh - 5rem) * 0.2)) / 2 - var(--middle));
+    mask-image: linear-gradient(transparent, #000 var(--rise), #000 calc(100% - 186px), transparent calc(100% - 76px));
+  }
+}
+
+/* From this width the 3D map also frames the smaller islands, so the main one stands higher. */
+@media (min-width: 768px) and (orientation: portrait) {
+  .island-still {
+    --middle: 167.7vw;
+  }
+}
+
 /* The canvas starts above the view, behind the title: its first pixels are clear and the sea thickens downwards.
    lib/map3d/scene.ts reads this height. */
 .island-canvas {
@@ -1131,6 +1155,15 @@ body:has(.mobile-booking-bar) footer {
 .island-marker[data-selected] .island-tag,
 .island-marker:hover .island-tag {
   display: block;
+}
+
+/* On a narrow screen the name of the house would run off the side and under the eastern pin: it goes below its own. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .island-home .island-tag {
+    top: 36px;
+    left: 12px;
+    transform: translateX(-50%);
+  }
 }
 
 .island-marker[data-selected],

@@ -152,8 +152,11 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
           </div>
         )}
       <div ref={view} className="island-view">
-        {/* eslint-disable-next-line @next/next/no-img-element -- a plain still with soft, see-through edges, shown until WebGL draws and when it cannot */}
-        <img className="island-still" src="/map/overview.webp" alt={typographic(text.stillAlt)} width={1680} height={984} loading="lazy" />
+        {/* Plain stills, shown until WebGL draws and when it cannot. Upright screens look down more steeply, so they have their own. */}
+        <picture>
+          <source media="(orientation: portrait)" srcSet="/map/overview-portrait.webp" width={975} height={2660} />
+          <img className="island-still" src="/map/overview.webp" alt={typographic(text.stillAlt)} width={1680} height={984} loading="lazy" />
+        </picture>
         <canvas ref={canvas} className="island-canvas" aria-hidden="true" />
         <div className="island-markers" aria-hidden="true">
           <span data-marker={HOME_ID} className="island-marker island-home">

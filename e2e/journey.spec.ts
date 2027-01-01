@@ -191,6 +191,24 @@ test("keeps a still picture and the whole list without JavaScript", async ({ bro
   await context.close();
 });
 
+test("shows an upright still on an upright screen, and keeps the name of the house inside it", async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/fr");
+  const still = page.locator(".island-still");
+  const source = () => still.evaluate((image: HTMLImageElement) => image.currentSrc);
+  await scrollToView(page);
+  await expect.poll(source).toContain("/map/overview-portrait.webp");
+  // The same box as the canvas that replaces it: the island must not jump.
+  expect(await still.boundingBox()).toEqual(await page.locator(".island-canvas").boundingBox());
+  await expect(page.locator(".island")).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
+  const tag = (await page.locator(".island-home .island-tag").boundingBox())!;
+  expect(tag.x).toBeGreaterThanOrEqual(0);
+  expect(tag.x + tag.width).toBeLessThanOrEqual(390);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect.poll(source).toContain("/map/overview.webp");
+});
+
 test("lets the map fill the screen on phones, with the places in one strip at its foot", async ({ page }) => {
   await open(page, 390, 844);
   const [view, list] = [(await page.locator(".island-view").boundingBox())!, (await page.locator(".island-list").boundingBox())!];
