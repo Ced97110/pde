@@ -420,6 +420,8 @@ html[data-journey="live"] .journey-stage {
   top: 0;
   height: 100lvh;
   overflow: hidden;
+  /* The ground of the white words until the first photograph arrives. */
+  background: var(--night);
 }
 
 html[data-journey="live"] .journey-photo {
@@ -448,10 +450,77 @@ html[data-journey="live"] .journey[data-canvas] .journey-canvas {
   visibility: visible;
 }
 
-/* The first photograph and its text are there before any script. */
+/* The mosaic counts many pictures: none is asked for before the visitor comes near. */
 html[data-journey="live"] .journey li:first-child .journey-photo {
-  display: block;
   opacity: 1;
+}
+
+html[data-journey="live"] .journey-mosaic[data-near] {
+  display: grid;
+}
+
+/* The mosaic that opens the walk: the photograph of the beach in the middle, under the words, the others around it.
+   lib/journey/mosaic.ts paints the same layout for the canvas. */
+.journey-mosaic {
+  --middle: 46%;
+  display: grid;
+  gap: 6px;
+  grid-template: 1fr var(--middle) 1fr / repeat(6, 1fr);
+  grid-template-areas: "b b b c c c" "a a a a a a" "d d e e f f";
+  background: var(--ground);
+}
+
+.journey-tile {
+  position: relative;
+  grid-area: a;
+  overflow: hidden;
+}
+
+.journey-tile:nth-child(2) { grid-area: b; }
+.journey-tile:nth-child(3) { grid-area: c; }
+.journey-tile:nth-child(4) { grid-area: d; }
+.journey-tile:nth-child(5) { grid-area: e; }
+.journey-tile:nth-child(6) { grid-area: f; }
+.journey-tile:nth-child(n + 7) { display: none; }
+
+@media (orientation: landscape) {
+  .journey-mosaic {
+    grid-template: 1fr var(--middle) 1fr / repeat(12, 1fr);
+    grid-template-areas:
+      "b b b b c c c c d d d d"
+      "e e a a a a a a a a f f"
+      "g g g g h h h h i i i i";
+  }
+
+  .journey-tile:nth-child(7) { display: block; grid-area: g; }
+  .journey-tile:nth-child(8) { display: block; grid-area: h; }
+  .journey-tile:nth-child(9) { display: block; grid-area: i; }
+}
+
+/* Live, the middle follows the words: centred on the small screen of a phone, and high enough for the whole text. */
+html[data-journey="live"] .journey-mosaic {
+  --middle: max(50svh, 25rem);
+  grid-template-rows: calc(50svh - var(--middle) / 2) var(--middle) 1fr;
+}
+
+/* A phone held sideways: its text is smaller. */
+@media (orientation: landscape) and (max-height: 699px) {
+  html[data-journey="live"] .journey-mosaic {
+    --middle: max(50svh, 18rem);
+  }
+}
+
+/* The pictures around keep their light; only the middle one is darker, for the words. */
+html[data-journey="live"] .journey-mosaic img {
+  filter: none;
+}
+
+html[data-journey="live"] .journey-tile:first-child {
+  background: #000;
+}
+
+html[data-journey="live"] .journey-tile:first-child img {
+  opacity: 0.57;
 }
 
 /* Painted once, by the canvas. */

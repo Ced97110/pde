@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { journey } from "@/content/journey";
 import type { Locale } from "@/content/business";
+import { paintMosaic } from "@/lib/journey/mosaic";
 import type { JourneyScene } from "@/lib/journey/scene";
 import { LAST_STEP, sentenceOpacity, smooth, stepAt, walk, type Walk } from "@/lib/journey/steps";
 import { typographic } from "@/lib/typography";
@@ -42,7 +43,8 @@ export function Journey({ locale, label }: JourneyProps) {
     if (!root || !canvas) return;
     const stage = root.querySelector<HTMLElement>(".journey-stage")!;
     const figures = [...root.querySelectorAll<HTMLElement>(".journey-photo")];
-    const images = figures.map((figure) => figure.querySelector("img")!);
+    // One photograph for a step, several for a mosaic: those the screen has room for.
+    const imagesOf = (index: number) => [...figures[index].querySelectorAll("img")].filter((image) => image.getClientRects().length > 0);
     const links = [...root.querySelectorAll<HTMLElement>(".journey-rail a")];
 
     let current: Walk = { step: 0, speed: 0 };
@@ -60,27 +62,33 @@ export function Journey({ locale, label }: JourneyProps) {
       if (index > LAST_STEP || asked.has(index)) return;
       asked.add(index);
       figures[index].dataset.near = "";
-      const image = images[index];
-      const settle = () => {
+      const loaded = imagesOf(index).map(
+        (image) =>
+          new Promise<void>((resolve) => {
+            // decode() alone rejects while a lazy picture has not started to load.
+            const decode = () => void image.decode().then(resolve, () => resolve());
+            if (image.complete && image.currentSrc) decode();
+            else {
+              image.addEventListener("load", decode, { once: true });
+              image.addEventListener("error", () => resolve(), { once: true });
+            }
+          }),
+      );
+      void Promise.all(loaded).then(() => {
         if (isOver) return;
         ready.add(index);
         wake();
-      };
-      // decode() alone rejects while a lazy picture has not started to load.
-      const decode = () => void image.decode().then(settle, settle);
-      if (image.complete && image.currentSrc) decode();
-      else {
-        image.addEventListener("load", decode, { once: true });
-        image.addEventListener("error", settle, { once: true });
-      }
+      });
     };
 
     const hung = new Set<number>();
     const shown = new Set<number>();
     const hang = (index: number) => {
-      if (hung.has(index) || !images[index].naturalWidth) return;
+      const images = imagesOf(index);
+      if (hung.has(index) || !images[0]?.naturalWidth) return;
       hung.add(index);
-      void createImageBitmap(images[index], { imageOrientation: "flipY", premultiplyAlpha: "none" }).then((bitmap) => {
+      const picture = journey[index].mosaic ? paintMosaic(figures[index], images) : images[0];
+      void createImageBitmap(picture, { imageOrientation: "flipY", premultiplyAlpha: "none" }).then((bitmap) => {
         if (!scene) return bitmap.close();
         scene.add(index, bitmap);
         shown.add(index);
@@ -179,6 +187,8 @@ export function Journey({ locale, label }: JourneyProps) {
     window.addEventListener("scroll", onScroll, { passive: true });
     const observer = new ResizeObserver(() => {
       scene?.resize();
+      // A mosaic is laid out for one screen: another size asks for its pictures, and paints them, again.
+      journey.forEach(({ mosaic }, index) => mosaic && [asked, ready, hung].forEach((set) => set.delete(index)));
       wake();
     });
     observer.observe(stage);
@@ -203,17 +213,32 @@ export function Journey({ locale, label }: JourneyProps) {
       <div className="journey-stage">
         <canvas ref={canvasRef} className="journey-canvas" aria-hidden="true" />
         <ol>
-          {journey.map(({ src, focus, place, sentence, alt, width, height, isLow }, index) => (
+          {journey.map(({ src, mosaic, focus, place, sentence, alt, width, height, isLow }, index) => (
             <li key={src}>
-              <div className="journey-photo">
-                <Image
-                  src={src}
-                  alt={typographic(alt[locale])}
-                  fill
-                  sizes={`max(100vw, ${Math.round((100 * width) / height)}vh)`}
-                  style={{ objectPosition: `${focus[0] * 100}% ${focus[1] * 100}%` }}
-                  className="object-cover"
-                />
+              <div className={mosaic ? "journey-photo journey-mosaic" : "journey-photo"}>
+                {mosaic ? (
+                  [{ src, alt, focus: undefined }, ...mosaic].map((tile, place) => (
+                    <div key={tile.src} className="journey-tile">
+                      <Image
+                        src={tile.src}
+                        alt={typographic(tile.alt[locale])}
+                        fill
+                        sizes={place === 0 ? "(orientation: landscape) 60vw, 150vw" : "(orientation: landscape) 40vw, 60vw"}
+                        style={{ objectPosition: tile.focus ?? "50% 50%" }}
+                        className="object-cover"
+                      />
+                    </div>
+                  ))
+                ) : (
+                  <Image
+                    src={src}
+                    alt={typographic(alt[locale])}
+                    fill
+                    sizes={`max(100vw, ${Math.round((100 * width) / height)}vh)`}
+                    style={{ objectPosition: `${focus[0] * 100}% ${focus[1] * 100}%` }}
+                    className="object-cover"
+                  />
+                )}
               </div>
               <div className="journey-sentence" data-low={isLow || undefined} style={{ "--shown": `var(--sentence-${index}, ${index === 0 ? 1 : 0})` } as React.CSSProperties}>
                 <p className="label">{typographic(place[locale])}</p>

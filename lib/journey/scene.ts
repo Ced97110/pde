@@ -18,6 +18,7 @@ import { smooth } from "./steps";
 // Each photograph is thrown on a passage that runs away from the camera: near at its edges, FAR_DEPTH at the goal.
 // Seen from its step it is the plain photograph; a step forward gives its walls and its ground a real parallax.
 const FAR_DEPTH = 3.4;
+const FLAT_DEPTH = 2.9;
 // Share of that depth walked before the next photograph takes over: more than this bends trees and walls.
 const STRIDE = 0.4;
 // The next photograph comes through a veil this wide, so that no edge is ever seen. 1 is half the screen's diagonal.
@@ -67,6 +68,9 @@ const FRAGMENT = /* glsl */ `
 
 interface Photo {
   step: JourneyStep;
+  // Of the picture itself: a mosaic takes the shape of the screen.
+  width: number;
+  height: number;
   mesh: Mesh<PlaneGeometry, ShaderMaterial>;
   // Ray from the camera to the goal, for a depth of 1.
   ray: Vector2;
@@ -75,6 +79,7 @@ interface Photo {
 
 export interface JourneyScene {
   // A bitmap upside down, as WebGL reads it. Not the <img> itself: three.js would take its size on the page for its own.
+  // Given again, it replaces the one before.
   add: (index: number, image: ImageBitmap) => void;
   resize: () => void;
   // Returns the photographs really drawn.
@@ -95,11 +100,11 @@ export function createJourneyScene(canvas: HTMLCanvasElement, steps: JourneyStep
   canvas.addEventListener("webglcontextlost", onLost);
 
   // Lays the photograph out like `object-fit: cover`, then pushes each point back along its own ray.
-  const layOut = ({ step, mesh, ray, box: bounds }: Photo) => {
+  const layOut = ({ step, mesh, width: wide, height: high, ray, box: bounds }: Photo) => {
     const half = Math.tan((VIEW_ANGLE * Math.PI) / 360);
     const view = { width: 2 * half * camera.aspect, height: 2 * half };
-    const scale = Math.max(view.width / step.width, view.height / step.height) * (step.zoom ?? 1);
-    const [width, height] = [step.width * scale, step.height * scale];
+    const scale = Math.max(view.width / wide, view.height / high) * (step.zoom ?? 1);
+    const [width, height] = [wide * scale, high * scale];
     const left = -view.width / 2 - (width - view.width) * step.focus[0];
     const top = view.height / 2 + (height - view.height) * step.focus[1];
     // The goal stays inside the part of the photograph the screen shows.
@@ -112,7 +117,8 @@ export function createJourneyScene(canvas: HTMLCanvasElement, steps: JourneyStep
       const x = left + uv.getX(index) * width;
       const y = top - (1 - uv.getY(index)) * height;
       const [dx, dy] = [(x - ray.x) / radius, (y - ray.y) / radius];
-      const depth = 1 / (1 / FAR_DEPTH + Math.hypot(dx * step.walls, dy) * 0.9);
+      // A mosaic stays flat, or its straight joints would bend.
+      const depth = step.mosaic ? FLAT_DEPTH : 1 / (1 / FAR_DEPTH + Math.hypot(dx * step.walls, dy) * 0.9);
       position.setXYZ(index, x * depth, y * depth, -depth);
       reach.setX(index, Math.hypot(dx, dy));
     }
@@ -133,10 +139,21 @@ export function createJourneyScene(canvas: HTMLCanvasElement, steps: JourneyStep
   };
   resize();
 
+  const free = ({ mesh }: Photo) => {
+    scene.remove(mesh);
+    mesh.geometry.dispose();
+    const texture = mesh.material.uniforms.photo.value as Texture;
+    (texture.image as ImageBitmap).close();
+    texture.dispose();
+    mesh.material.dispose();
+  };
+
   return {
     resize,
     add(index, image) {
       const step = steps[index];
+      const replaced = photos.get(index);
+      if (replaced) free(replaced);
       const texture = new Texture(image);
       texture.flipY = false;
       texture.generateMipmaps = false;
@@ -161,7 +178,7 @@ export function createJourneyScene(canvas: HTMLCanvasElement, steps: JourneyStep
       // The sight test below replaces the one of three.js. The nearest photograph is drawn last, over the next one.
       mesh.frustumCulled = false;
       mesh.renderOrder = -index;
-      const photo = { step, mesh, ray: new Vector2(), box: new Box3() };
+      const photo = { step, width: image.width, height: image.height, mesh, ray: new Vector2(), box: new Box3() };
       photos.set(index, photo);
       scene.add(mesh);
       layOut(photo);
@@ -189,13 +206,7 @@ export function createJourneyScene(canvas: HTMLCanvasElement, steps: JourneyStep
     },
     dispose() {
       canvas.removeEventListener("webglcontextlost", onLost);
-      photos.forEach(({ mesh }) => {
-        mesh.geometry.dispose();
-        const texture = mesh.material.uniforms.photo.value as Texture;
-        (texture.image as ImageBitmap).close();
-        texture.dispose();
-        mesh.material.dispose();
-      });
+      photos.forEach(free);
       renderer.dispose();
     },
   };

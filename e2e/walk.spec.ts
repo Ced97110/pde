@@ -163,6 +163,47 @@ test("loads nothing of the walk before the visitor comes near", async ({ page })
   await expect.poll(() => asked.some((url) => url.includes("/images/sainte-anne/lagon"))).toBe(true);
 });
 
+for (const [width, height, count] of [[1440, 900, 9], [390, 844, 6], [820, 1180, 6], [844, 390, 9]]) {
+  test(`opens on a mosaic of the beach, without a hole, at ${width}x${height}`, async ({ page }) => {
+    await open(page, [width, height]);
+    await scrollTo(page, 0);
+    await expect(journey(page)).toHaveAttribute("data-canvas", "ready", { timeout: 15_000 });
+    const tiles = await page.locator(".journey-tile").evaluateAll((all) => all.map((tile) => tile.getBoundingClientRect().toJSON()).filter((box) => box.width > 0));
+    expect(tiles).toHaveLength(count);
+    // The pictures and their joints cover the whole screen.
+    const covered = tiles.reduce((sum, box) => sum + (box.width + 6) * (box.height + 6), 0);
+    expect(covered / ((width + 6) * (height + 6))).toBeCloseTo(1, 2);
+    // The owner's text stays on the picture of the middle.
+    const words = (await page.locator(".journey-sentence").first().boundingBox())!;
+    expect(words.y).toBeGreaterThanOrEqual(tiles[0].y);
+    expect(words.y + words.height).toBeLessThanOrEqual(tiles[0].y + tiles[0].height);
+  });
+}
+
+test("lays the mosaic out again when the screen turns", async ({ page }) => {
+  await open(page, SCREENS[1]);
+  await scrollTo(page, 0);
+  await expect(journey(page)).toHaveAttribute("data-canvas", "ready", { timeout: 15_000 });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await scrollTo(page, 0);
+  await page.waitForTimeout(2_500);
+  // The canvas shows what the page laid out: same picture with the scene and without it.
+  const clip = { x: 0, y: 300, width: 600, height: 90 };
+  const scene = await page.screenshot({ clip });
+  await page.addStyleTag({ content: ".journey-canvas { visibility: hidden !important } .journey-photo { visibility: visible !important }" });
+  const layout = await page.screenshot({ clip });
+  const gap = await page.evaluate(async (shots) => {
+    const [a, b] = await Promise.all(shots.map(async (shot) => {
+      const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${shot}`)).blob());
+      const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
+      context.drawImage(bitmap, 0, 0);
+      return context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+    }));
+    return a.reduce((sum, value, index) => sum + Math.abs(value - b[index]), 0) / a.length;
+  }, [scene.toString("base64"), layout.toString("base64")]);
+  expect(gap).toBeLessThan(8);
+});
+
 test("fades the photographs into one another without WebGL", async ({ page }) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
@@ -186,7 +227,7 @@ for (const mode of ["reduced motion", "no JavaScript"] as const) {
       const words = page.locator(".journey-sentence").nth(index);
       await expect(words).toBeVisible();
       expect(await textOf(words)).toBe(sentence);
-      await expect(page.locator(".journey-photo img").nth(index)).toHaveAttribute("alt", /.{20,}/);
+      for (const image of await page.locator(".journey-photo").nth(index).locator("img").all()) await expect(image).toHaveAttribute("alt", /.{20,}/);
     }
     const tops = await page.locator(".journey-photo").evaluateAll((all) => all.map((photo) => photo.getBoundingClientRect().top));
     expect([...tops].sort((a, b) => a - b)).toEqual(tops);

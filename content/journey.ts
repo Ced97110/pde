@@ -1,9 +1,19 @@
 import type { LocalizedText } from "./units";
 
+// One picture of the mosaic, and the part of it to keep, as a CSS object-position.
+interface MosaicTile {
+  src: string;
+  focus?: string;
+  alt: LocalizedText;
+}
+
 export interface JourneyStep {
   src: string;
   width: number;
   height: number;
+  // More photographs laid around this one, which stays in the middle and carries the words. Placed in app/globals.css
+  // in this order; a screen held upright shows the first five.
+  mosaic?: MosaicTile[];
   // Part of the photograph kept when the screen crops it, in shares of its width and height.
   focus: [number, number];
   // Brought closer, so that its subject rises above the sentence.
@@ -32,10 +42,51 @@ export const journey: JourneyStep[] = [
     src: "/images/hero/plage.jpg",
     width: 1920,
     height: 1280,
-    focus: [0.72, 1],
-    goal: [0.58, 0.55],
-    walls: 0.35,
-    water: [0.6, 1],
+    focus: [0.5, 0.5],
+    goal: [0.5, 0.5],
+    walls: 0.3,
+    shade: 0,
+    mosaic: [
+      {
+        src: "/images/sainte-anne/mosaique/palmes.jpg",
+        alt: { fr: "Les palmes des cocotiers vues d'en dessous, sur le ciel", en: "Coconut palms seen from below, against the sky" },
+      },
+      {
+        src: "/images/sainte-anne/mosaique/rochers.jpg",
+        focus: "50% 45%",
+        alt: { fr: "Des voiliers sur l'eau turquoise, derrière les rochers", en: "Sailing boats on the turquoise water, beyond the rocks" },
+      },
+      {
+        src: "/images/sainte-anne/mosaique/feuille.jpg",
+        focus: "40% 55%",
+        alt: { fr: "Une palme au-dessus de l'eau verte, le long des rochers", en: "A palm leaf over the green water, along the rocks" },
+      },
+      {
+        src: "/images/sainte-anne/mosaique/deux-cocotiers.jpg",
+        focus: "50% 35%",
+        alt: { fr: "Deux grands cocotiers à contre-jour sur le sable", en: "Two tall coconut palms on the sand, against the light" },
+      },
+      {
+        src: "/images/sainte-anne/rivage.jpg",
+        focus: "40% 50%",
+        alt: { fr: "Les cocotiers du rivage et leur reflet dans l'eau claire", en: "The palms of the shore and their reflection in the clear water" },
+      },
+      {
+        src: "/images/sainte-anne/mosaique/cocotier-seul.jpg",
+        focus: "50% 45%",
+        alt: { fr: "Un cocotier seul au bout de la digue de rochers", en: "A lone coconut palm at the end of the rocky breakwater" },
+      },
+      {
+        src: "/images/sainte-anne/mosaique/promenade.jpg",
+        focus: "50% 60%",
+        alt: { fr: "La promenade du bord de mer, à l'ombre d'un cocotier", en: "The seafront promenade, in the shade of a coconut palm" },
+      },
+      {
+        src: "/images/sainte-anne/baignade.jpg",
+        focus: "50% 60%",
+        alt: { fr: "Trois paires de jambes dressées hors de l'eau, devant la plage", en: "Three pairs of legs sticking out of the water, off the beach" },
+      },
+    ],
     place: { fr: "Le lagon", en: "The lagoon" },
     sentence: {
       fr: "La plage du bourg à Sainte-Anne est la plus belle plage de Guadeloupe : sable blanc fin, eau turquoise protégée par la barrière de corail, cocotiers penchés, petites criques…\nAprès une journée de farniente ou d'exploration de l'île, rentrez admirer les couchers de soleil exceptionnels sur les crêtes de la Basse-Terre, Marie-Galante et l'archipel des Saintes puis laissez-vous bercer par le chant des grenouilles une fois la nuit tombée.",
