@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import type { Locale } from "@/content/business";
 import { walk, walkOpening, type WalkPhoto } from "@/content/walk";
 import { typographic } from "@/lib/typography";
-import { stepAt } from "@/lib/walk/step";
+import { chase, stepAt } from "@/lib/walk/step";
 
 interface WalkProps {
   locale: Locale;
@@ -13,9 +13,12 @@ interface WalkProps {
   children: ReactNode;
 }
 
-// The story of the residence, one screen after another in the flow of the page. components/SmoothScroll.tsx slides
-// from one to the next; here the screens gone by are counted into a step number, and the rest follows: the photograph
-// of that step gets its words, and the marker of the path moves on to its point.
+// The decor moves on by half a step a second at most, wherever the wheel has sent the page.
+const PACE = 0.5;
+
+// The story of the residence, on a stage that stays on the screen while its pictures take their turn. The wheel
+// chooses where the page stops; the screens gone by are counted into a step number, and the rest follows at its own
+// pace: the picture of that step and its words, and the marker of the path.
 export function Walk({ locale, children }: WalkProps) {
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -23,29 +26,44 @@ export function Walk({ locale, children }: WalkProps) {
     const root = rootRef.current;
     if (!root) return;
     const page = document.documentElement;
-    // The hero is the first screen of the story.
-    const screens = [document.querySelector(".hero"), ...root.querySelectorAll(".walk-step")];
+    const isLive = page.dataset.motion === "live";
+    // The hero is the first screen of the story; the pictures of the stage come next, one a screen of scroll.
+    const hero = document.querySelector(".hero");
+    const pictures = [...root.querySelectorAll<HTMLElement>(".walk-step")];
+    const count = pictures.length + 1;
+    const within = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
     let frame = 0;
-    let shown = -1;
+    let before = 0;
+    // The picture the stage shows, from 1 to the last: it follows the scroll at its own pace.
+    let decor = 1;
 
-    // The one number everything follows: the current screen, the place of the marker, the booking button.
-    const follow = () => {
+    const draw = (now: number) => {
       frame = 0;
-      const screen = root.querySelector<HTMLElement>(".walk-step:not(.walk-message)")?.offsetHeight ?? window.innerHeight;
-      const step = stepAt(window.scrollY, screen, screens.length);
-      if (step === shown) return;
-      shown = step;
-      page.dataset.storyStep = step < screens.length ? String(step) : "end";
-      page.style.setProperty("--story-step", String(Math.min(step, screens.length - 1)));
-      screens.forEach((each, index) => each?.toggleAttribute("data-current", index === step));
+      const screen = root.querySelector<HTMLElement>(".walk-pin")?.offsetHeight || window.innerHeight;
+      // The screens gone by, then the one number everything follows.
+      const place = window.scrollY / screen;
+      const aim = within(place, 1, count - 1);
+      decor = isLive ? chase(decor, aim, before ? Math.min(0.1, (now - before) / 1000) : 0, PACE) : aim;
+      before = now;
+      const step = place < 1 ? place : decor;
+      page.dataset.storyStep = stepAt(window.scrollY, screen, count) === count ? "end" : String(Math.round(step));
+      page.style.setProperty("--story-step", step.toFixed(3));
+      hero?.toggleAttribute("data-current", place < 0.5);
+      pictures.forEach((picture, index) => {
+        // Each picture comes over the one before.
+        if (isLive) picture.style.opacity = String(within(decor - index, 0, 1));
+        picture.toggleAttribute("data-current", place >= 0.5 && Math.abs(decor - index - 1) < (isLive ? 0.25 : 0.5));
+      });
+      if (decor === aim) before = 0;
+      else frame = requestAnimationFrame(draw);
     };
     const onMove = () => {
-      frame ||= requestAnimationFrame(follow);
+      frame ||= requestAnimationFrame(draw);
     };
 
-    follow();
-    // Until then the words simply show: nothing is lost without JavaScript.
+    // Until then the pictures follow each other down the page with their words: nothing is lost without JavaScript.
     root.dataset.live = "";
+    draw(performance.now());
     window.addEventListener("scroll", onMove, { passive: true });
     window.addEventListener("resize", onMove);
     return () => {
@@ -55,11 +73,13 @@ export function Walk({ locale, children }: WalkProps) {
       delete root.dataset.live;
       delete page.dataset.storyStep;
       page.style.removeProperty("--story-step");
+      pictures.forEach((picture) => picture.style.removeProperty("opacity"));
     };
   }, []);
 
   return (
-    <div ref={rootRef} className="walk-stage">
+    <div ref={rootRef} className="walk-stage" style={{ "--pictures": walk.length + 1 } as CSSProperties}>
+      <div className="walk-pin">
       <div className="walk-step walk-message">
         <Photo photo={walkOpening} locale={locale} isNext />
         <div className="walk-opening">{children}</div>
@@ -73,6 +93,7 @@ export function Walk({ locale, children }: WalkProps) {
           </div>
         </div>
       ))}
+      </div>
       {/* The path: one point a screen, the hero included, and the marker that goes from point to point. */}
       <div className="walk-path" aria-hidden="true">
         <span />

@@ -442,8 +442,7 @@ html[data-hero-intro="pending"] .hero-book {
   background: var(--ground);
 }
 
-/* The story (components/Walk.tsx): whole screens in the flow of the page. With a wheel, components/SmoothScroll.tsx
-   slides from one to the next. */
+/* The story (components/Walk.tsx). Without its script, whole screens in the flow of the page. */
 .walk-step {
   position: relative;
   /* Dark until the photograph is there: the words are white. */
@@ -467,6 +466,28 @@ html[data-hero-intro="pending"] .hero-book {
 
 .walk-opening {
   position: relative;
+}
+
+/* With its script: a stage that stays on the screen for one screen of scroll a picture, each picture coming over the
+   one before (its opacity is set by the script). */
+html[data-motion="live"] .walk-stage[data-live] {
+  height: calc(var(--pictures) * 100svh);
+  height: calc(var(--pictures) * 100lvh);
+}
+
+html[data-motion="live"] .walk-stage[data-live] .walk-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  height: 100lvh;
+  overflow: hidden;
+}
+
+html[data-motion="live"] .walk-stage[data-live] .walk-step {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  min-height: 0;
 }
 
 .walk-veil {
@@ -560,7 +581,7 @@ html[data-story-step]:not([data-story-step="end"]) .walk-path {
   box-shadow: 0 0 0 1px rgb(4 28 51 / 0.35);
   translate: -50% calc(var(--story-step, 0) * var(--pace));
   rotate: 45deg;
-  transition: translate 600ms cubic-bezier(0.65, 0, 0.35, 1);
+  transition: translate 200ms linear;
 }
 
 @media (prefers-reduced-motion: reduce) {

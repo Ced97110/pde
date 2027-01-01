@@ -1,9 +1,8 @@
-import { test, expect, type CDPSession, type Page } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { worstWhiteContrast } from "./contrast";
 
 const STEPS = 4;
 const step = (page: Page, index: number) => page.locator(".walk-step").nth(index);
-const topOf = (page: Page, index: number) => step(page, index).evaluate((el) => Math.round(el.getBoundingClientRect().top));
 
 const open = async (page: Page, width: number, height: number) => {
   await page.setViewportSize({ width, height });
@@ -20,45 +19,63 @@ const notch = async (page: Page, direction = 1) => {
   await page.waitForTimeout(1700);
 };
 
-test("slides one whole screen at each notch of the wheel, down then up", async ({ page }) => {
+const go = (page: Page, top: number) => page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top);
+const decor = (page: Page) => page.evaluate(() => Number(document.documentElement.style.getPropertyValue("--story-step")));
+const opacity = (page: Page, index: number) => step(page, index).evaluate((el) => Number(getComputedStyle(el).opacity));
+
+test("keeps the stage on the screen while the pictures take their turn", async ({ page }) => {
   await open(page, 1440, 900);
-  for (let index = 0; index <= STEPS; index++) {
-    await notch(page);
-    expect(await topOf(page, index), `down, screen ${index}`).toBe(0);
+  const pin = page.locator(".walk-pin");
+  const top = async () => Math.round((await pin.boundingBox())!.y);
+  await go(page, 450);
+  expect(await top()).toBe(450);
+  for (let screens = 1; screens <= STEPS + 1; screens += 0.5) {
+    await go(page, screens * 900);
+    expect(await top(), `after ${screens} screens`).toBe(0);
+    expect((await pin.boundingBox())!.height).toBe(900);
   }
-  await notch(page);
-  expect(Math.round((await page.locator("#plage").boundingBox())!.y + (await page.locator("#plage").boundingBox())!.height)).toBe(0);
-  for (let index = STEPS; index >= 0; index--) {
-    await notch(page, -1);
-    expect(await topOf(page, index), `up, screen ${index}`).toBe(0);
-  }
-  await notch(page, -1);
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await go(page, (STEPS + 1.5) * 900);
+  expect(await top()).toBe(-450);
 });
 
-test("starts from the hero without a jolt and slows down on arrival", async ({ page }) => {
+test("lets the wheel choose where the page stops", async ({ page }) => {
   await open(page, 1440, 900);
-  const places = await page.evaluate(
-    () =>
-      new Promise<[number, number][]>((resolve) => {
-        const seen: [number, number][] = [];
-        const start = performance.now();
-        const look = () => {
-          seen.push([performance.now() - start, window.scrollY]);
-          if (performance.now() - start < 2200) requestAnimationFrame(look);
-          else resolve(seen);
-        };
-        look();
-        document.querySelector(".hero")!.dispatchEvent(new WheelEvent("wheel", { deltaY: 100, bubbles: true, cancelable: true }));
-      }),
-  );
-  const end = places.at(-1)![1];
-  expect(end).toBeGreaterThan(800);
-  const reached = (share: number) => places.find(([, y]) => y >= end * share)![0];
-  // No more than a fifth of the way in the first fifth of a second.
-  expect(places.find(([time]) => time >= 200)![1]).toBeLessThan(end * 0.2);
-  // The last tenth of the way takes at least twice as long as a tenth in the middle.
-  expect(reached(0.995) - reached(0.9)).toBeGreaterThan(2 * (reached(0.55) - reached(0.45)));
+  await notch(page);
+  expect(Math.round(await page.evaluate(() => window.scrollY))).toBe(100);
+  await go(page, 2.3 * 900);
+  await page.waitForTimeout(300);
+  await notch(page);
+  expect(Math.round(await page.evaluate(() => window.scrollY))).toBe(2.3 * 900 + 100);
+});
+
+test("moves the decor on by half a step a second at most, each picture in its turn", async ({ page }) => {
+  test.setTimeout(40_000);
+  await open(page, 1440, 900);
+  await go(page, 900);
+  await expect.poll(() => decor(page)).toBe(1);
+  // The wheel is already at the last picture.
+  await go(page, (STEPS + 1) * 900);
+  const start = Date.now();
+  let previous = 1;
+  for (let look = 0; look < 6; look++) {
+    await page.waitForTimeout(500);
+    const [now, seconds] = [await decor(page), (Date.now() - start) / 1000];
+    expect(now, `after ${seconds}s`).toBeGreaterThan(previous);
+    expect(now - 1, `after ${seconds}s`).toBeLessThanOrEqual(0.5 * seconds + 0.05);
+    previous = now;
+    // Only the picture on its way in shows through: those after it wait for their turn.
+    const coming = Math.floor(now);
+    for (let index = coming + 1; index <= STEPS; index++) expect(await opacity(page, index), `picture ${index} at ${now}`).toBe(0);
+    for (let index = 0; index < coming; index++) expect(await opacity(page, index)).toBe(1);
+  }
+  await expect.poll(() => decor(page), { timeout: 12_000 }).toBe(STEPS + 1);
+  expect(await opacity(page, STEPS)).toBe(1);
+  await expect(step(page, STEPS)).toHaveAttribute("data-current", "");
+  // And back, at the same pace.
+  await go(page, 900);
+  await page.waitForTimeout(1_000);
+  expect(await decor(page)).toBeGreaterThanOrEqual(STEPS + 1 - 0.56);
+  expect(await decor(page)).toBeLessThan(STEPS + 1);
 });
 
 test("has the first photograph ready before the first notch", async ({ page }) => {
@@ -74,7 +91,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await expect(button).toBeVisible();
     const home = (await button.boundingBox())!;
     const go = (top: number) => page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top);
-    const last = await step(page, STEPS).evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    const last = (STEPS + 1) * height;
     for (let share = 0; share <= 1; share += 0.1) {
       await go(last * share);
       expect(await button.boundingBox(), `at ${Math.round(share * 100)} %`).toEqual(home);
@@ -94,7 +111,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await expect(button).toBeVisible();
   });
 
-  test(`moves the marker of the path from point to point, one step a screen, at ${width}px`, async ({ page }) => {
+  test(`moves the marker of the path from point to point, one step a screen of scroll, at ${width}px`, async ({ page }) => {
     await open(page, width, height);
     const path = page.locator(".walk-path");
     const middle = (locator: import("@playwright/test").Locator) =>
@@ -109,8 +126,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
       await expect(path).toBeVisible();
       await expect.poll(() => middle(path.locator(".walk-marker"))).toEqual(await middle(path.locator("span").nth(index)));
       // The screen of that step, and no other, is the current one.
-      await expect(page.locator(".hero[data-current], .walk-step[data-current]")).toHaveCount(1);
       await expect(index === 0 ? page.locator(".hero") : step(page, index - 1)).toHaveAttribute("data-current", "");
+      await expect(page.locator(".hero[data-current], .walk-step[data-current]")).toHaveCount(1);
     }
     // The story over, the path goes with it.
     await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), (STEPS + 3) * height);
@@ -122,7 +139,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await open(page, width, height);
     const button = page.locator(".hero-book");
     for (let index = 0; index <= STEPS; index++) {
-      await step(page, index).evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: "instant" }));
+      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), (index + 1) * height);
       const words = (await step(page, index).locator(".walk-words, .walk-opening").boundingBox())!;
       expect(words.y + words.height, `screen ${index}`).toBeLessThan((await button.boundingBox())!.y - 12);
     }
@@ -132,16 +149,6 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await expect(page.locator(".hero-panel")).toHaveCount(0);
   });
 }
-
-test("turns a single page for a long trackpad gesture", async ({ page }) => {
-  await open(page, 1440, 900);
-  for (let delta = 90; delta >= 2; delta *= 0.94) {
-    await page.mouse.wheel(0, delta);
-    await page.waitForTimeout(16);
-  }
-  await page.waitForTimeout(1500);
-  expect(await topOf(page, 0)).toBe(0);
-});
 
 test("leaves the rest of the page to a free scroll", async ({ page }) => {
   await open(page, 1440, 900);
@@ -165,7 +172,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
       [4, /restaurants/, [".walk-sentence"]],
     ] as const) {
       const screen = step(page, index);
-      await screen.evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: "instant" }));
+      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), (index + 1) * height);
+      await expect(screen).toHaveCSS("opacity", "1");
       await expect(screen.locator("img")).toHaveAttribute("src", photo);
       await expect.poll(() => screen.locator("img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
       await expect(screen.locator(".walk-words, .walk-opening")).toHaveCSS("opacity", "1");
@@ -186,68 +194,4 @@ test("shows every sentence without motion", async ({ page }) => {
   await page.goto("/fr");
   await expect(page.locator(".walk-words")).toHaveCount(STEPS);
   for (const words of await page.locator(".walk-words, .walk-opening").all()) await expect(words).toHaveCSS("opacity", "1");
-});
-
-test.describe("under a finger", () => {
-  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 664 } });
-
-  // A real swipe of the phone: `distance` pixels up the screen (down the page) in `time` milliseconds.
-  const sessions = new WeakMap<Page, CDPSession>();
-  async function swipe(page: Page, distance: number, time = 120) {
-    const cdp = sessions.get(page) ?? (await page.context().newCDPSession(page));
-    sessions.set(page, cdp);
-    const from = distance > 0 ? 460 : 200;
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 200, y: from }] });
-    for (let part = 1; part <= 8; part++) {
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 200, y: from - (distance * part) / 8 }] });
-      await page.waitForTimeout(time / 8);
-    }
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  }
-
-  const topOf = (page: Page, index: number) => step(page, index).evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY));
-  const rested = async (page: Page) => {
-    await page.waitForTimeout(1_500);
-    return page.evaluate(() => Math.round(window.scrollY));
-  };
-
-  test("slides to the same place whatever the swipe: short, long, slow or thrown", async ({ page }) => {
-    await page.goto("/fr");
-    await expect(page.locator(".walk-stage")).toHaveAttribute("data-live", "");
-    const swipes: [number, number][] = [[60, 120], [500, 60], [250, 400], [30, 40]];
-    for (const [index, [distance, time]] of swipes.entries()) {
-      await swipe(page, distance, time);
-      expect(await rested(page), `swipe of ${distance}px`).toBe(await topOf(page, index));
-    }
-    // Too short to be a swipe: the page has not moved at all.
-    await swipe(page, 15);
-    expect(await rested(page)).toBe(await topOf(page, 3));
-    // And back, one screen at a time.
-    await swipe(page, -90);
-    expect(await rested(page)).toBe(await topOf(page, 2));
-  });
-
-  test("turns one page for two swipes in a row", async ({ page }) => {
-    await page.goto("/fr");
-    await expect(page.locator(".walk-stage")).toHaveAttribute("data-live", "");
-    await swipe(page, 300, 40);
-    const started = Date.now();
-    await swipe(page, 300, 40);
-    // The second swipe ended while the page was still sliding.
-    expect(Date.now() - started).toBeLessThan(600);
-    expect(await rested(page)).toBe(await topOf(page, 0));
-  });
-
-  test("leaves the scroll of the phone alone after the story, and settles on a screen on the way back", async ({ page }) => {
-    await page.goto("/fr");
-    await expect(page.locator(".walk-stage")).toHaveAttribute("data-live", "");
-    const end = await page.locator(".walk").evaluate((el) => Math.round(el.getBoundingClientRect().bottom + window.scrollY));
-    await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), end);
-    await swipe(page, 300, 300);
-    const free = await rested(page);
-    expect(free).toBeGreaterThan(end + 100);
-    await swipe(page, -(free - end + 150), 300);
-    const stops = [end, await topOf(page, STEPS)];
-    expect(stops).toContain(await rested(page));
-  });
 });
