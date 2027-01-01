@@ -10,11 +10,12 @@ interface PlacePhotosProps {
   photos: PlacePhoto[];
   locale: Locale;
   text: Dictionary["map"];
+  onBack: () => void;
   children: ReactNode;
 }
 
 // The pictures of a place, edge to edge, one at a time: swiped, or turned with the arrows. Its words stand beside them.
-export function PlacePhotos({ photos, locale, text, children }: PlacePhotosProps) {
+export function PlacePhotos({ photos, locale, text, onBack, children }: PlacePhotosProps) {
   const [index, setIndex] = useState(0);
   // The furthest picture reached: the one after it is loaded ahead, the others wait.
   const [furthest, setFurthest] = useState(0);
@@ -46,7 +47,7 @@ export function PlacePhotos({ photos, locale, text, children }: PlacePhotosProps
       <ul ref={strip} className="island-photos" tabIndex={photos.length > 1 ? 0 : undefined} onScroll={follow}>
         {photos.map(({ src, alt, focus }, position) => (
           <li key={src} aria-hidden={position !== index || undefined}>
-            <Image src={src} alt={typographic(alt[locale])} fill sizes="100vw" loading={position <= furthest + 1 ? "eager" : "lazy"} className="island-photo" style={{ objectPosition: focus }} />
+            <Image src={src} alt={typographic(alt[locale])} fill sizes="max(100vw, 150vh)" loading={position <= furthest + 1 ? "eager" : "lazy"} className="island-photo" style={{ objectPosition: focus }} />
           </li>
         ))}
       </ul>
@@ -70,6 +71,10 @@ export function PlacePhotos({ photos, locale, text, children }: PlacePhotosProps
           </div>
         )}
       </div>
+      <button type="button" className="island-back" onClick={onBack}>
+        <Arrow />
+        {typographic(text.back)}
+      </button>
     </div>
   );
 }

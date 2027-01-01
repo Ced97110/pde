@@ -6,7 +6,7 @@ Lire d'abord `_ref/STATUS.md` (journal des problèmes, causes et solutions) et `
 ## Où en est la carte
 - `components/IslandMap.tsx` : carte 3D (three.js, `lib/map3d/scene.ts`), bande de 9 lieux, survol de la route au clic.
 - Au clic (depuis le 01/01/2027) : la plongée, puis les photos du lieu prennent toute la carte, bord à bord (`components/PlacePhotos.tsx`, liste `photos` dans `content/placeCards.ts`) ; le texte reste dans les marges. Ajouter une photo = un fichier dans `public/map/photos/` et une ligne dans `photos`.
-- Téléphone (< 768 px) : photo en haut sur toute la largeur, texte dessous, croix pour revenir. Ordinateur : texte dans un panneau en bas à gauche de la photo. La bande des lieux reste au pied.
+- La photo couvre toute la carte sur tous les écrans ; texte et bande des lieux sont posés dessus. « Revenir à la carte » en haut à droite (ou Échap).
 - La plongée (vue rapprochée) a été supprimée à la demande du propriétaire.
 - Passe « photoréaliste » (30/12) : relief, lumière, ombres portées et fonds marins viennent de l'IGN RGE ALTI ; vue à 45° sur ordinateur. Détail, limites et ce qui n'est pas fait (bâtiments en volume) : dernière section de `_ref/STATUS.md`.
 

@@ -59,7 +59,7 @@ export const fr = {
     atTheDoor: "à votre porte",
     byRoad: "{km} km par la route",
     straight: "{km} km à vol d’oiseau",
-    back: "Revenir à l'île entière",
+    back: "Revenir à la carte",
     page: "Voir la page des Îles de Guadeloupe",
     pageInEnglish: "Voir la page des Îles de Guadeloupe (en anglais)",
     photoBy: "Photo : {by}",

@@ -106,6 +106,12 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
     if (strip && button) strip.scrollTo({ left: button.offsetLeft - (strip.clientWidth - button.offsetWidth) / 2, behavior: isInstant ? "instant" : "smooth" });
   };
 
+  // Back to the map: the keyboard goes on from the place that was open, whose button is still there.
+  const comeBack = () => {
+    list.current?.querySelector<HTMLElement>(`[data-place="${selected}"]`)?.focus({ preventScroll: true });
+    choose(null);
+  };
+
   const places = distances.flatMap(({ minutes, mode, place, text: about, places: ids }) =>
     ids.map((id) => {
       const isGrouped = ids.length > 1;
@@ -126,12 +132,12 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
     : 0;
 
   return (
-    <div className="island" data-ready={isReady || undefined} onKeyDown={(event) => event.key === "Escape" && selected && choose(null)}>
-      {/* The pictures of the chosen place take over the map; the strip of places stays at their foot. */}
+    <div className="island" data-ready={isReady || undefined} onKeyDown={(event) => event.key === "Escape" && selected && comeBack()}>
+      {/* The pictures of the chosen place take over the map, down to the foot of the screen; the strip of places stays written over them. */}
       <div className="island-stage">
         {current && (
           <div className="island-card" data-shown={reached === current.id || undefined} aria-live="polite">
-            <PlacePhotos key={current.id} photos={placeCards[current.id].photos} locale={locale} text={text}>
+            <PlacePhotos key={current.id} photos={placeCards[current.id].photos} locale={locale} text={text} onBack={comeBack}>
               <h3 className="island-name title-type">{typographic(current.name)}</h3>
               {/* The owner's own words first, then what a visitor may want to know. */}
               <p className="island-lead">{typographic(current.about)}</p>
@@ -142,9 +148,6 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
                   {typographic(placeCards[current.id].page![locale] ? text.page : text.pageInEnglish)}
                 </a>
               )}
-              <button type="button" className="island-back" onClick={() => choose(null)}>
-                {typographic(text.back)}
-              </button>
             </PlacePhotos>
           </div>
         )}

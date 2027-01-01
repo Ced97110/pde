@@ -273,3 +273,8 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Decision of the owner. Under 768 px the title is there from the first paint and only the photo opens, without the 1.4 s wait; wide screens keep the letter-by-letter intro.
 - Lighthouse on /fr, simulated phone, three local runs: performance 94 to 99 (83-84 before), LCP 0.9 to 2.9 s (4.3 s before). Accessibility stays at 96 (manifesto words at 12 % before their reveal).
 - e2e/hero.spec.ts checks that the title shows on a phone even when no script loads.
+
+## Full-bleed everywhere, and the way back (2027-01-01)
+- On request: the picture now runs under the words (phones) and under the strip of places (every screen). Contrast over a pure white picture: 5.2 at least on the strip (veil at 80 %), 6.9 on the panels (88 %).
+- On request: the way back is written out, "Revenir à la carte", in the upper corner on every screen (it was a bare cross on phones, a link among the words on wide screens). Escape does the same. The keyboard focus returns to the place in the strip.
+- A tall phone shows about a third of the width of a landscape picture: `focus` in content/placeCards.ts says which third. Check it on a phone size for every new picture.

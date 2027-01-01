@@ -62,7 +62,7 @@ export const placeCards: Record<string, PlaceCard> = {
       en: "The eastern tip of Grande-Terre: rocks pounded by the Atlantic, a cross on top of the hill and, on a clear day, La Désirade across the water. The road goes through the Saint-François marina.",
     },
     photos: [
-      { src: "/map/photos/pointe_chateaux-croix.jpg", alt: { fr: "Les rochers de la Pointe des Châteaux, l’océan et la croix au sommet du morne", en: "The rocks of Pointe des Châteaux, the ocean and the cross on top of the hill" }, focus: "60% 60%" },
+      { src: "/map/photos/pointe_chateaux-croix.jpg", alt: { fr: "Les rochers de la Pointe des Châteaux, l’océan et la croix au sommet du morne", en: "The rocks of Pointe des Châteaux, the ocean and the cross on top of the hill" }, focus: "82% 60%" },
       {
         src: "/map/photos/pointe_chateaux.jpg",
         alt: { fr: "Les rochers de la Pointe des Châteaux et le morne de la croix", en: "The rocks of Pointe des Châteaux and the hill of the cross" },
@@ -116,7 +116,7 @@ export const placeCards: Record<string, PlaceCard> = {
       en: "Guadeloupe’s active volcano and its highest point, at 1,467 m. The climb starts on foot from Les Bains Jaunes, often in the clouds; the summit still steams.",
     },
     photos: [
-      { src: "/map/photos/soufriere-dome.jpg", alt: { fr: "Le sommet fumant de la Soufrière et une cascade dans la forêt", en: "The steaming summit of La Soufrière and a waterfall in the forest" }, focus: "60% 40%" },
+      { src: "/map/photos/soufriere-dome.jpg", alt: { fr: "Le sommet fumant de la Soufrière et une cascade dans la forêt", en: "The steaming summit of La Soufrière and a waterfall in the forest" }, focus: "48% 40%" },
       {
         src: "/map/photos/soufriere.jpg",
         alt: { fr: "Le dôme de la Soufrière vu du ciel", en: "The dome of La Soufrière seen from the air" },

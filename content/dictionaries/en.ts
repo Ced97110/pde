@@ -61,7 +61,7 @@ export const en: Dictionary = {
     atTheDoor: "at your door",
     byRoad: "{km} km by road",
     straight: "{km} km as the crow flies",
-    back: "Back to the whole island",
+    back: "Back to the map",
     page: "See the Guadeloupe Islands page",
     pageInEnglish: "See the Guadeloupe Islands page",
     photoBy: "Photo: {by}",
