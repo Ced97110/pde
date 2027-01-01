@@ -8,7 +8,6 @@ import type { JourneyScene } from "@/lib/journey/scene";
 import { LAST_STEP, sentenceOpacity, smooth, stepAt, walk, type Walk } from "@/lib/journey/steps";
 import { typographic } from "@/lib/typography";
 
-const HEADER = 80;
 // Once the page is still for this long, the scene finishes its way to the nearest step.
 const STILL_AFTER = 160;
 const INTENTS = ["scroll", "pointermove", "touchstart", "keydown"] as const;
@@ -112,10 +111,9 @@ export function Journey({ locale, label, children }: JourneyProps) {
       const seconds = Math.min((now - before) / 1000, 0.1);
       before = now;
       const top = root.getBoundingClientRect().top;
-      // The stage and the header make one large screen (lvh), which does not change when the bars of a phone fold.
-      const screen = stage.offsetHeight + HEADER;
-      const screens = (HEADER - top) / screen;
-      const isSeen = top + root.offsetHeight > HEADER;
+      // The stage is one large screen (lvh), which does not change when the bars of a phone fold.
+      const screens = -top / stage.offsetHeight;
+      const isSeen = top + root.offsetHeight > 0;
 
       const scrolled = stepAt(screens);
       const isStill = now - scrolledAt > STILL_AFTER;

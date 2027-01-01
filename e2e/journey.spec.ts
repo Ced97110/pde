@@ -62,7 +62,7 @@ test("lets the evening fall with the scroll: white page, sea at the map, the sam
   // Back at the top, the day is white again.
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await expect(body).toHaveCSS("background-color", "rgb(255, 255, 255)");
-  await expect(page.locator("header").first()).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(page.locator("header").first().locator(".site-header-bar")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 });
 
 test("gives the evening its own colours without JavaScript", async ({ browser }) => {

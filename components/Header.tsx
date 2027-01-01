@@ -3,6 +3,7 @@ import Link from "next/link";
 import { units } from "@/content/units";
 import { business } from "@/content/business";
 import type { Dictionary, Locale } from "@/content/dictionaries";
+import { HeaderScroll } from "./HeaderScroll";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { SiteMenu, type MenuEntry } from "./SiteMenu";
 
@@ -22,8 +23,9 @@ export function Header({ locale, dict }: HeaderProps) {
   }));
 
   return (
-    <header className="sticky top-0 z-50 h-20 border-b border-line bg-background">
-      <div className="grid h-full grid-cols-[1fr_auto_1fr] items-center gap-4 px-[var(--page-margin)]">
+    <header className="site-header">
+      <HeaderScroll />
+      <div className="site-header-bar grid grid-cols-[1fr_auto_1fr] items-center gap-4 px-[var(--page-margin)]">
         <div className="header-side">
           <LocaleSwitcher locale={locale} label={dict.nav.language} />
         </div>

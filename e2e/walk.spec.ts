@@ -31,7 +31,7 @@ for (const size of SCREENS) {
       await scrollTo(page, Math.min(index + 0.2, 6) * height);
       await expect.poll(() => stepOf(page), { timeout: 20_000 }).toBe(index);
       // The stage has not left the screen.
-      expect(await page.locator(".journey-stage").boundingBox()).toEqual({ x: 0, y: 80, width, height: height - 80 });
+      expect(await page.locator(".journey-stage").boundingBox()).toEqual({ x: 0, y: 0, width, height });
       await expect(page.locator(".journey-rail [aria-current='step']")).toHaveAttribute("href", `#etape-${index}`);
       const marker = (await page.locator(".journey-marker").boundingBox())!;
       const stop = (await page.locator(".journey-rail a").nth(index).boundingBox())!;

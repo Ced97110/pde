@@ -164,12 +164,12 @@ test("names the place above the title", async ({ page }) => {
 });
 
 for (const [width, height] of [[1920, 1080], [1440, 900], [1024, 768], [768, 1024], [390, 844]]) {
-  test(`fills the screen under the header with one photo at ${width}px`, async ({ page }) => {
+  test(`fills the screen with one photo, under the header at ${width}px`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width, height });
     await page.goto("/fr");
     const hero = (await page.locator(".hero").boundingBox())!;
-    expect(hero).toMatchObject({ x: 0, y: 80, width, height: height - 80 });
+    expect(hero).toMatchObject({ x: 0, y: 0, width, height });
     const photo = page.locator(".hero img");
     await expect(photo).toHaveCount(1);
     expect(await photo.boundingBox()).toEqual(hero);
@@ -206,15 +206,26 @@ test("still shows the photo without JavaScript", async ({ browser }) => {
   await context.close();
 });
 
-test("keeps the same white header over the whole page", async ({ page }) => {
+test("shows a clear header over the hero, then a white and lower one once the page scrolls", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/fr");
   const banner = page.getByRole("banner");
-  for (const y of [0, 1500]) {
+  const bar = banner.locator(".site-header-bar");
+  const states = [
+    { y: 0, ground: "rgba(0, 0, 0, 0)", height: 80, logo: 64, disc: 56 },
+    { y: 1500, ground: "rgb(255, 255, 255)", height: 56, logo: 40, disc: 44 },
+    { y: 0, ground: "rgba(0, 0, 0, 0)", height: 80, logo: 64, disc: 56 },
+  ];
+  for (const { y, ground, height, logo, disc } of states) {
     await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
-    await expect(banner).toHaveCSS("background-color", "rgb(255, 255, 255)");
-    expect(await banner.boundingBox()).toMatchObject({ x: 0, y: 0, height: 80 });
+    await expect(bar).toHaveCSS("background-color", ground);
+    expect(await bar.boundingBox()).toMatchObject({ x: 0, y: 0, height });
     await expect(banner.locator("summary[aria-label^='Langue']")).toBeVisible();
-    expect((await banner.locator(".header-logo").boundingBox())!.height).toBe(64);
+    expect((await banner.locator(".header-logo").boundingBox())!.height).toBe(logo);
+    const button = (await banner.locator(".menu-trigger").boundingBox())!;
+    expect(button).toMatchObject({ width: disc, height: disc });
+    expect(button.y).toBe((height - disc) / 2);
   }
+  // The photograph starts at the very top of the screen, behind the clear header.
+  expect((await page.locator(".hero img").boundingBox())!.y).toBe(0);
 });

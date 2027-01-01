@@ -29,11 +29,10 @@ test.describe("layout at 1440px", () => {
     await expect(logo).toHaveAttribute("alt", "Les Eaux Bleues");
     await logo.scrollIntoViewIfNeeded();
     await expect.poll(() => logo.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
-    const header = await page.locator("body > header .header-logo").boundingBox();
+    // 64px is the header logo at the top of a page.
     const box = await logo.boundingBox();
-    expect(header!.width).toBe(64);
-    expect(box!.width).toBe(header!.width * 3);
-    expect(box!.height).toBe(header!.height * 3);
+    expect(box!.width).toBe(64 * 3);
+    expect(box!.height).toBe(64 * 3);
     await expect(footer(page).locator(".wordmark")).toHaveCount(0);
   });
 

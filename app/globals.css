@@ -232,6 +232,51 @@ h3,
   }
 }
 
+/* The header keeps 80px of the page, so nothing moves when its bar changes. At the top of a page the bar is clear;
+   once the page has scrolled (components/HeaderScroll.tsx) it turns white and lower. */
+.site-header {
+  --bar: 5rem;
+  --disc: 56px;
+  position: sticky;
+  z-index: 50;
+  top: 0;
+  height: 5rem;
+  pointer-events: none;
+}
+
+.site-header[data-scrolled] {
+  --bar: 3.5rem;
+  --disc: 44px;
+}
+
+.site-header-bar {
+  height: var(--bar);
+  border-bottom: 1px solid transparent;
+  pointer-events: auto;
+  transition:
+    height 300ms ease-out,
+    background-color 300ms ease-out,
+    border-color 300ms ease-out;
+}
+
+.site-header[data-scrolled] .site-header-bar {
+  border-bottom-color: var(--line);
+  background: var(--ground);
+}
+
+.header-logo {
+  width: auto;
+  height: calc(var(--bar) - 1rem);
+  transition: height 300ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header-bar,
+  .header-logo {
+    transition: none;
+  }
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -257,10 +302,10 @@ h3,
   background: var(--persienne);
 }
 
-/* Fills the screen under the 80px header. The text sits low, in ink on the plain water:
+/* Fills the screen, under the clear header. The text sits low, in ink on the plain water:
    no veil, so the sea keeps its colour. */
 .hero {
-  min-height: calc(100svh - 5rem);
+  min-height: 100svh;
   background: var(--highlight);
 }
 
@@ -303,6 +348,8 @@ html[data-hero-intro="pending"] .hero-book {
    follow one another, each above its sentence. */
 .journey {
   position: relative;
+  /* Starts under the header. */
+  margin-top: -5rem;
   background: var(--ground);
 }
 
@@ -317,8 +364,10 @@ html[data-hero-intro="pending"] .hero-book {
   text-wrap: balance;
 }
 
+/* scroll-padding-top stops a link 5rem short: the margin takes it back. */
 .journey-anchor {
   position: absolute;
+  margin-top: 5rem;
 }
 
 .journey-canvas,
@@ -330,27 +379,27 @@ html:not([data-journey="live"]) .journey-anchor {
 /* Live: one stage stays on screen for seven screens of scroll. It is as tall as the large screen of a phone, so nothing
    moves when its bars fold; the words keep to the small screen, so the bars never cover them. */
 html[data-journey="live"] .journey {
-  height: calc(700lvh - 5rem);
+  height: 700lvh;
 }
 
 html[data-journey="live"] .journey-stage {
   position: sticky;
-  top: 5rem;
-  height: calc(100lvh - 5rem);
+  top: 0;
+  height: 100lvh;
   overflow: hidden;
 }
 
 html[data-journey="live"] .hero {
   position: absolute;
   inset: 0 0 auto;
-  height: calc(100svh - 5rem);
+  height: 100svh;
   overflow: visible;
   background: none;
 }
 
 html[data-journey="live"] .hero-media {
   bottom: auto;
-  height: calc(100lvh - 5rem);
+  height: 100lvh;
 }
 
 html[data-journey="live"] .hero-copy {
@@ -411,7 +460,7 @@ html[data-journey="live"] .journey-rail {
   --stop: 2.25rem;
   position: absolute;
   z-index: 4;
-  top: 1rem;
+  top: 6rem;
   right: 0;
   display: block;
   width: 2.25rem;
@@ -504,7 +553,7 @@ html[data-journey="live"] .journey-rail {
 
 @media (min-width: 768px) {
   html[data-journey="live"] .journey-rail {
-    top: calc((100svh - 5rem) / 2);
+    top: calc(50svh + 2.5rem);
     transform: translateY(-50%);
   }
 
@@ -630,15 +679,25 @@ summary::-webkit-details-marker {
 .menu-disc {
   position: absolute;
   z-index: 1;
-  top: 12px;
+  top: calc((var(--bar, 5rem) - var(--disc, 56px)) / 2);
   right: 12px;
-  width: 56px;
-  height: 56px;
+  width: var(--disc, 56px);
+  height: var(--disc, 56px);
+  transition:
+    top 300ms ease-out,
+    width 300ms ease-out,
+    height 300ms ease-out;
   border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
   border-radius: 50%;
   background: #fff;
   color: var(--menu-navy);
   cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-disc {
+    transition: none;
+  }
 }
 
 @media (hover: hover) {
