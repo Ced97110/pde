@@ -331,7 +331,7 @@ for (const [width, height] of [[320, 568], [667, 375], [844, 390]]) {
   });
 }
 
-test("loads the map only on screen, and its sharp pictures only with the first dive", async ({ page }) => {
+test("loads the map only when it comes near, and its sharp pictures only with the first dive", async ({ page }) => {
   const files: string[] = [];
   page.on("request", (request) => {
     const { pathname } = new URL(request.url());
@@ -339,12 +339,14 @@ test("loads the map only on screen, and its sharp pictures only with the first d
   });
   await page.goto("/fr");
   const view = page.locator(".island-view");
-  // One screen before the map comes into view, nothing of it has been asked for.
-  await view.evaluate((element) => window.scrollTo({ top: element.getBoundingClientRect().top + window.scrollY - 2 * window.innerHeight, behavior: "instant" }));
+  // Four screens above the map, nothing of it has been asked for.
+  await view.evaluate((element) => window.scrollTo({ top: element.getBoundingClientRect().top + window.scrollY - 4 * window.innerHeight, behavior: "instant" }));
   await page.waitForTimeout(1000);
   expect(files).toEqual([]);
-  await scrollToView(page);
+  // One screen above it, still out of sight, it is already being built.
+  await view.evaluate((element) => window.scrollTo({ top: element.getBoundingClientRect().top + window.scrollY - 2 * window.innerHeight, behavior: "instant" }));
   await expect(page.locator(".island")).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
+  await scrollToView(page);
   await page.waitForTimeout(1000);
   expect(files).toHaveLength(5);
   expect(files.filter((file) => /satellite-4096|detail-/.test(file))).toEqual([]);

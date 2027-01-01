@@ -255,7 +255,28 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
 
-  const loader = new THREE.TextureLoader();
+  // Pictures are decoded away from the main thread and handed to the graphics card ready to use, where the
+  // browser can do it and turn them the way WebGL reads them. The check is a real one: two pixels, turned.
+  const canDecodeAside = await (async () => {
+    try {
+      const probe = await createImageBitmap(new ImageData(new Uint8ClampedArray([255, 0, 0, 255, 0, 0, 255, 255]), 1, 2), { imageOrientation: "flipY", premultiplyAlpha: "none" });
+      const context = document.createElement("canvas").getContext("2d")!;
+      context.drawImage(probe, 0, 0);
+      return context.getImageData(0, 0, 1, 1).data[2] === 255;
+    } catch {
+      return false;
+    }
+  })();
+  const bitmaps = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none" });
+  const loader = canDecodeAside
+    ? {
+        loadAsync: async (url: string) => {
+          const picture = new THREE.Texture(await bitmaps.loadAsync(url));
+          picture.needsUpdate = true;
+          return picture;
+        },
+      }
+    : new THREE.TextureLoader();
   const prepare = (loaded: THREE.Texture) => {
     loaded.colorSpace = THREE.SRGBColorSpace;
     loaded.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -268,9 +289,9 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
       return loaded;
     });
   const coarseRelief = () => fetch("/map/relief.bin").then((response) => response.arrayBuffer());
-  // The fine relief is stored compressed. Browsers that cannot unpack it keep the coarse one.
-  const fineRelief = async () => {
-    const response = await fetch("/map/relief-1024.bin.gz");
+  // The relief is stored compressed. Browsers that cannot unpack it keep the coarse one, unpacked.
+  const packedRelief = async (url: string) => {
+    const response = await fetch(url);
     if (!response.ok) throw new Error("relief");
     const packed = await response.arrayBuffer();
     const head = new Uint8Array(packed, 0, 2);
@@ -280,10 +301,10 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   };
   // Light pictures of the whole archipelago: 45 m per pixel is as sharp as the screen shows the whole island.
   const [reliefBuffer, texture, terrain, coast, shade] = await Promise.all([
-    isSmall ? coarseRelief() : fineRelief().catch(coarseRelief),
+    packedRelief(isSmall ? "/map/relief.bin.gz" : "/map/relief-1024.bin.gz").catch(coarseRelief),
     loader.loadAsync("/map/satellite-2048.jpg").then(prepare),
     data("/map/terrain.jpg"),
-    data("/map/coast.png"),
+    data("/map/coast.webp"),
     data("/map/shade-dusk.jpg"),
   ]);
   const relief = new Uint16Array(reliefBuffer);

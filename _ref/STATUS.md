@@ -325,3 +325,12 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Time until the map shows, at 10 Mbit/s with software rendering, one run each: computer 8.9 s to 6.2 s, phone 5.5 s to 4.9 s.
 - satellite-8192-*.jpg and terrain-4096.jpg stay in public/map, unused, not downloaded.
 - Trap: the canvas starts about 300 px above the section, so the map counts as on screen before .island-view does.
+
+## The map within 3 s on computers, 2 s on phones (2027-01-01)
+- Owner's target: the map shows within 3 s on a computer and 2 s on a phone. Then: "leverage devices gpu".
+- Cause of the wait, measured: about 1.7 s of download at 10 Mbit/s, then 2.2 to 2.7 s to build and draw. That second part is almost all "program" time in the profile, the browser drawing without a graphics card on the test machine; the site's own code is about 0.3 s.
+- Fix 1: the map starts two screens before it comes into view (`rootMargin: "200% 0px"` in components/IslandMap.tsx). A visitor who scrolls to it waits 0 ms (measured: four screens in 4 s, 10 Mbit/s). Nothing loads four screens away (tested).
+- Fix 2: lighter files with the same pixels. coast.webp (lossless, 330 KB for 503) and relief.bin.gz on phones (69 KB for 524). To make them again: `gzip -9 -n -k public/map/relief.bin`, and save coast.png as lossless WebP. coast.png stays, unused; relief.bin serves browsers that cannot unpack. Map files before any choice: 1.76 MB on computers, 1.58 MB on phones.
+- Fix 3: pictures are decoded off the main thread and handed to the graphics card as ImageBitmap, after a real two-pixel check that the browser turns them correctly (else the old loader). Pixel-identical map before and after. No gain measurable here without a graphics card.
+- Tried and dropped: `renderer.compileAsync` before the first picture. Same pixels, but 1.2 s slower on computers without a graphics card (it compiles every road and arc up front).
+- Not reached here: jumping straight to the map (menu link, reload) still takes about 4 s on computers and 3.4 s on phones on the test machine (no graphics card, 10 Mbit/s). Only a real phone and computer can say what it is with a graphics card.
