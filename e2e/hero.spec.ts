@@ -206,13 +206,15 @@ test("still shows the photo without JavaScript", async ({ browser }) => {
   await context.close();
 });
 
-test("shows a clear header over the hero, then a white and lower one once the page scrolls", async ({ page }) => {
+test("shows a clear header while the hero is on screen, then a white and lower one", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/fr");
   const banner = page.getByRole("banner");
   const bar = banner.locator(".site-header-bar");
   const states = [
     { y: 0, ground: "rgba(0, 0, 0, 0)", height: 80, logo: 64, disc: 56 },
+    // Still clear while the hero is on screen.
+    { y: 400, ground: "rgba(0, 0, 0, 0)", height: 80, logo: 64, disc: 56 },
     { y: 1500, ground: "rgb(255, 255, 255)", height: 56, logo: 40, disc: 44 },
     { y: 0, ground: "rgba(0, 0, 0, 0)", height: 80, logo: 64, disc: 56 },
   ];
@@ -228,4 +230,19 @@ test("shows a clear header over the hero, then a white and lower one once the pa
   }
   // The photograph starts at the very top of the screen, behind the clear header.
   expect((await page.locator(".hero img").boundingBox())!.y).toBe(0);
+});
+
+test("keeps the header clear until the next photograph of the journey takes over from the hero", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/fr");
+  await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
+  const bar = page.getByRole("banner").locator(".site-header-bar");
+  const journey = page.locator(".journey");
+  await page.evaluate(() => window.scrollTo({ top: 360, behavior: "instant" }));
+  await expect(journey).toHaveAttribute("data-step", "0");
+  await expect(bar).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" }));
+  await expect(journey).toHaveAttribute("data-step", "1", { timeout: 10_000 });
+  await expect(bar).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect.poll(async () => (await bar.boundingBox())!.height).toBe(56);
 });
