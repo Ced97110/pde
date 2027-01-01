@@ -270,7 +270,7 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Nothing of the scene is fetched before the visitor scrolls, points or types: three.js and the photographs do not weigh on the first load.
 - Problem: a black scene, "glTexSubImage2D: offset overflows texture dimensions". Cause: three.js takes the size of an <img> on the page for the size of the picture. Fix: createImageBitmap, flipped, instead of the <img>.
 - Problem: Lighthouse mobile at 82 before this work (LCP 4.6 s). Cause: the intro hid photograph and title until the script was ready. Fix: on phones the photograph shows from the first paint and only the title moves; AVIF, and quality 60 for the hero (171 KB in WebP, now 62 KB).
-- Photographs: baignade, rivage, transats, aube are the owner's own phone pictures. marche.webp (800 x 465) came with a batch of web previews: soft on a large screen, licence unknown, to settle before going live. One picture of that batch ("Sainte-Anne" letters) carries a Dreamstime watermark and was not used.
+- Photographs: baignade, rivage, transats, aube are the owner's own phone pictures. marche.webp is the owner's too (confirmed 2027-01-01), but the file is small (800 x 465) and soft on a large screen: the original is still to be supplied. One picture of that batch ("Sainte-Anne" letters) carries a Dreamstime watermark and was not used.
 - Known repeat: the dawn of step 6 is close to the "sunrise" section further down, and to a gallery picture.
 - Not checked: a real phone, a real graphics card, Safari, Firefox.
 - Flaky, seen again under load and not touched: page-layout "opens the contact page on a short title".
