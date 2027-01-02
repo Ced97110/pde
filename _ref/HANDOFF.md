@@ -1,6 +1,6 @@
 # Passation — site Les Eaux Bleues : évaluation du design, style unifié, parcours de réservation (02/01/2027)
 
-Branche : `claude/admiring-dirac-mtvrow`, dernier état poussé : commit `789c3ac` plus celui de cette passation. Cinq commits au-dessus de `9126bea`. **Rien n'est fusionné dans `main`. Ne pas pousser sur `main` sans l'accord explicite du propriétaire. Pas de PR sans demande.**
+Branche : `claude/admiring-dirac-mtvrow`, dernier état poussé : commit `789c3ac` plus celui de cette passation. Cinq commits au-dessus de `9126bea`. **Prêt à fusionner (avance rapide, `main` n'a rien de plus), mais rien n'est fusionné dans `main`. Ne pas pousser sur `main` sans l'accord explicite du propriétaire. Pas de PR sans demande.**
 Lire d'abord `AGENTS.md`, puis la dernière section de `_ref/STATUS.md` (« Design review, one style, booking path », problèmes, causes et solutions de cette session).
 
 ## Ce que la session a fait
@@ -35,7 +35,7 @@ Chacun était protégé par un test, réécrit dans le même commit. Ne pas les 
 
 ## État des vérifications
 - `pnpm exec tsc --noEmit` : propre. `pnpm test` : 106 tests passent.
-- e2e sur build de production, Chromium : toutes les suites touchées passent à leur dernier lancement (navigation, reservation, hero, header, design-system, page-layout, footer, reviews, units, map). `beach`, `host`, `walk` lancées ensuite le 02/01 : 55 sur 56 passent. `host` « uncovers the photo once it is scrolled to » échoue à côté de `walk` et passe seul : machine chargée, pas le site (cause dans `_ref/STATUS.md`) ; lancer `host.spec.ts` seul ou avec `--workers=1`. La suite entière n'a pas été lancée d'un seul coup.
+- e2e sur build de production, Chromium : toutes les suites touchées passent à leur dernier lancement (navigation, reservation, hero, header, design-system, page-layout, footer, reviews, units, map). `beach`, `host`, `walk` lancées ensuite le 02/01 : 55 sur 56 passent. Suite entière lancée d'un seul coup le 02/01 au soir, un fil : 416 sur 417. Le seul échec, `host` « uncovers the photo… », venait d'un délai de 3 s trop juste sans carte graphique ; il attend maintenant 8 s et passe sous charge (cause dans `_ref/STATUS.md`, dernière section).
 - `pnpm lint` : 3 erreurs dans `_ref/logo/tour-2/planche.js` (`require`), antérieures à la session, non corrigées.
 - Non vérifié : Safari, Firefox, un vrai téléphone, la version anglaise à l'œil (ses textes sont écrits et testés en partie), le site en production.
 

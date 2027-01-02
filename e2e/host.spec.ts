@@ -58,7 +58,8 @@ test("uncovers the photo once it is scrolled to", async ({ page }) => {
   await page.goto("/fr");
   await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
   await page.evaluate(() => document.querySelector(".host")?.scrollIntoView({ behavior: "instant" }));
-  await expect.poll(() => photo(page).evaluate((el) => getComputedStyle(el).clipPath), { timeout: 3_000 }).toBe("none");
+  // The wipe lasts 0.8 s on a real screen; drawn without a graphics card, gsap stretches it to about 3 s (late frames).
+  await expect.poll(() => photo(page).evaluate((el) => getComputedStyle(el).clipPath), { timeout: 8_000 }).toBe("none");
 });
 
 test("stays complete without JavaScript", async ({ browser }) => {

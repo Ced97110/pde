@@ -540,3 +540,10 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Nothing of the story is removed or reordered. The visitor who prefers to read leaves it in one click, before or during.
 - Tests, e2e/hero.spec.ts: "offers two equal ways on the first screen…" and "starts the story from the first screen, and lets the visitor leave it at any picture" at 1440 and 390 px; the two lines of a cell are in the contrast test of the hero. Checked: hero, walk and design-system suites, 108 pass on a production build, one worker. Seen at 1440x900 and 390x844, hero and a picture of the story. Not checked: a real phone, Safari, Firefox; the right arrow is drawn thinner than the down arrow (glyphs of the font).
 - The owner saw the two cells and the way out on screenshots and kept them as they are ("Garder ce choix", 2027-01-02).
+
+## Ready to merge into main (2027-01-02)
+- origin/main has no commit that the branch lacks: the merge is a fast-forward of claude/admiring-dirac-mtvrow. Not pushed to main: the owner's word is needed each time.
+- Checked on the branch as it stands: tsc clean; 108 unit tests pass; lint shows only the 3 old errors of _ref/logo/tour-2/planche.js; the whole e2e suite run at once for the first time, one worker, production build, Chromium: 417 tests, 416 pass.
+- Problem: the one that failed is again e2e/host.spec.ts "uncovers the photo once it is scrolled to", this time with one worker and alone too (1 run out of 3, the photo 0.09 % from uncovered when the 3 s ran out). Cause: the note of this morning was only half right. Load makes it worse, but even alone the 0.8 s wipe takes about 3 s here, because Chromium draws without a graphics card and gsap moves an animation forward by 33 ms a frame at most when frames are late; 3 s was the edge, not a margin. Fix: the test waits 8 s. Checked under the load that broke it: host and walk suites side by side, twice each, 58 pass. The site is untouched; on a real screen the wipe lasts 0.8 s. Running host.spec.ts alone is no longer needed.
+- Not checked before the merge: Safari, Firefox, a real phone, the site in production.
+
