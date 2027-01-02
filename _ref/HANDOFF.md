@@ -19,7 +19,7 @@ Lire d'abord `AGENTS.md` (ce Next.js n'est pas celui que vous connaissez), puis 
 - Ne pas raccourcir ni réordonner le récit sans lui demander ; y ajouter ses photos est prévu.
 
 ## Suite possible (rien n'est décidé)
-1. **Référencement** : corrigé et en ligne le 02/01/2027 (`main` = `02ca34f`) (détail : dernière section de `_ref/STATUS.md`). Reste à demander au propriétaire : l'adresse définitive (une seule ligne à changer, `SITE_URL` dans `content/business.ts`), la position exacte de la maison, le SIRET et l'hébergeur des mentions légales, le sort de l'ancien site. Puis Google Search Console, avec son compte.
+1. **Référencement** : corrigé et en ligne le 02/01/2027 (`main` = `02ca34f`) (détail : dernière section de `_ref/STATUS.md`). Reste à demander au propriétaire : la position exacte de la maison, le SIRET et l'hébergeur des mentions légales, le sort de l'ancien site. Adresse : il garde `pde-rho.vercel.app` (02/01/2027), ne plus demander. En cours : Google Search Console, avec son compte ; on attend de lui le code de la balise HTML (suite dans `_ref/STATUS.md`).
 2. Voile des photos du récit : il éteint le soleil du coucher. Solution proposée, sans réponse : n'assombrir que le bas, sur les huit photos. Cela demande un dégradé, que `e2e/design-system.spec.ts` interdit hors du menu : accord du propriétaire d'abord.
 3. Phrases du marché, du boulevard et du soir : écrites par Claude, proposées au propriétaire, qui a fait mettre en ligne sans les changer.
 4. Droits des trois photos : question posée pour les deux premières ; il a répondu « Pousser sur main » sans la confirmer en toutes lettres. Jamais posée pour le coucher de soleil.

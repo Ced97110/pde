@@ -622,7 +622,7 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - The sunset is on line too, on the owner's word (2027-01-02), main = 00a35b9. Next steps and open questions: head of _ref/HANDOFF.md.
 
 ## Search engines: the corrections (2027-01-02)
-- The address of the site is one line, `SITE_URL` in content/business.ts, today https://pde-rho.vercel.app. Canonical links, hreflang, sitemap, shared links and structured data all read it. The owner has not chosen the final address: when they do, change that line, then redirect the former address to the new one.
+- The address of the site is one line, `SITE_URL` in content/business.ts, today https://pde-rho.vercel.app. Canonical links, hreflang, sitemap, shared links and structured data all read it. The owner keeps the Vercel address ("Garder adresse Vercel", 2027-01-02): do not ask again. If it ever changes: that line, then a redirect from the former address.
 - Problem: same title and description on most pages. Cause: they came from the layout. Fix: one title and one description per page and language, `seo` in content/dictionaries, put together by lib/seo.ts. A new page needs its entry in `pagePaths` (which also feeds the sitemap), its texts, and its `generateMetadata`. The words are Claude's.
 - Trap: Next replaces `openGraph` and `alternates` whole, it does not merge them; and a canonical written in the layout would be inherited by every page that has none. So the layout writes only the name of the site (seen on unknown addresses).
 - canonical and hreflang (fr, en, x-default = fr) on every page; /reservation?unit=… counts as /reservation. The three Vercel projects, if public, now all name pde-rho.vercel.app as the original.
@@ -634,3 +634,4 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - On line since the owner's word (2027-01-02), main = 02ca34f: the 22 addresses, their canonical links, the four pictures, robots.txt and the 308 checked there.
 - Not checked: Google's own test of structured data, a link really shared in WhatsApp or Facebook. Nothing here makes Google visit the site: that takes Search Console, with the owner's account, once the address is chosen.
 - Found on the way, not changed: the legal notice shows visitors "aucun numéro SIRET n'a été trouvé sur le site actuel. À compléter avant publication", and names OVH as the host while the site is served by Vercel.
+- Next: Google Search Console, by the owner, "URL prefix" property (a domain property needs DNS, impossible on vercel.app), HTML tag method. The code the owner sends goes in `verification: { google: "…" }` of the metadata of app/[locale]/layout.tsx; then a release, "Verify", and sitemap.xml to submit.
