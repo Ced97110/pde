@@ -203,6 +203,9 @@ export const fr = {
   },
   gallery: {
     close: "Fermer",
+    previous: "Photo précédente",
+    next: "Photo suivante",
+    seeUnit: "Voir l'appartement",
   },
   legal: {
     title: "Mentions légales",

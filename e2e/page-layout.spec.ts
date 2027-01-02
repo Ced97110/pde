@@ -65,7 +65,7 @@ for (const route of ["/fr/situation", "/fr/mentions-legales"]) {
 
 test("uses the same 12px grid gap in the galleries", async ({ page }) => {
   await open(page, "/fr/galerie", 1440, 900);
-  await expect(page.locator("#gallery > div").first()).toHaveCSS("column-gap", "12px");
+  await expect(page.locator("#gallery .grid").first()).toHaveCSS("column-gap", "12px");
   await open(page, "/fr/gites/sapotille", 1440, 900);
   await expect(page.locator("#gallery .grid").first()).toHaveCSS("column-gap", "12px");
 });

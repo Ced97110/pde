@@ -44,7 +44,7 @@ Dans l'ordre d'effet sur le visiteur, selon moi ; rien n'est décidé par le pro
 1. Accueil long de 12 750 px : six écrans de récit avant de voir un appartement. Les cartes donnent maintenant surface, vue et prix, mais restent après le récit.
 2. Cadrage des photos des cartes de l'accueil : Carambole montre un mur et un climatiseur, Maracudja une rambarde (`UNIT_CARD_PHOTOS` dans `app/[locale]/page.tsx`).
 3. Page « Situation » sans carte, alors que la carte 3D est sur l'accueil.
-4. Galerie : 41 photos sans ordre ni groupes, cuisine en premier, toilettes au même rang que la plage ; visionneuse en `:target` sans suivant ni précédent, noire plus d'une seconde en mode développement (`components/Gallery.tsx`).
+4. Galerie : **fait le 02/01/2027** (groupes plage, résidence, puis chaque appartement ; précédent, suivant, flèches du clavier). Ordre dans `content/gallery.ts`. À confirmer par le propriétaire : les deux photos de salle d'eau rangées sous Carambole. Détail dans `_ref/STATUS.md`, dernière section. Reste : glisser du doigt sur téléphone.
 5. Texte courant à 14 px, graisse 300 : petit et maigre pour un public qui compte des personnes âgées. **Calé sur le site de référence et fixé par `e2e/design-system.spec.ts` : ne pas changer sans le demander.**
 6. Vides : pied de page de 800 px à moitié vide (`min-h-[60svh]`), page Avis avec trois avis sans date ni source.
 7. Liste des lieux sous la carte : dix colonnes serrées sur une ligne.

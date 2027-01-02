@@ -3,16 +3,20 @@ import { business } from "@/content/business";
 
 interface GalleryProps {
   images: string[];
-  closeLabel: string;
+  labels: { close: string; previous: string; next: string };
   altPrefix?: string;
+  // Place of the first image among all the photographs of the page, which the viewer walks through.
+  offset?: number;
+  total?: number;
 }
 
-export function Gallery({ images, closeLabel, altPrefix = business.name }: GalleryProps) {
+export function Gallery({ images, labels, altPrefix = business.name, offset = 0, total = images.length }: GalleryProps) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
       {images.map((src, index) => {
-        const anchorId = `photo-${index}`;
-        const alt = `${altPrefix}, Sainte-Anne — photo ${index + 1}`;
+        const place = offset + index;
+        const anchorId = `photo-${place}`;
+        const alt = `${altPrefix}, Sainte-Anne — photo ${place + 1}`;
 
         return (
           <div key={src}>
@@ -27,12 +31,25 @@ export function Gallery({ images, closeLabel, altPrefix = business.name }: Galle
             </a>
 
             <div id={anchorId} className="lightbox">
-              <a href="#gallery" className="lightbox-close" aria-label={closeLabel}>
+              <a href="#gallery" className="lightbox-close" aria-label={labels.close}>
                 ×
               </a>
-              <div className="absolute inset-6">
+              <div className="absolute inset-x-2 inset-y-10 sm:inset-x-20 sm:inset-y-6">
                 <Image src={src} alt={alt} fill className="object-contain" sizes="95vw" loading="lazy" />
               </div>
+              {place > 0 && (
+                <a href={`#photo-${place - 1}`} className="lightbox-step lightbox-previous" aria-label={labels.previous}>
+                  ‹
+                </a>
+              )}
+              {place < total - 1 && (
+                <a href={`#photo-${place + 1}`} className="lightbox-step lightbox-next" aria-label={labels.next}>
+                  ›
+                </a>
+              )}
+              <p className="lightbox-count">
+                {place + 1} / {total}
+              </p>
             </div>
           </div>
         );

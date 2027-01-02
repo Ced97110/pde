@@ -8,6 +8,7 @@ import type { Locale } from "@/content/dictionaries";
 import { lowestWeeklyRate } from "@/content/pricing";
 import { units, getUnitBySlug } from "@/content/units";
 import { Gallery } from "@/components/Gallery";
+import { GalleryKeys } from "@/components/GalleryKeys";
 import { UnitCard } from "@/components/UnitCard";
 
 // The three gîtes are prerendered; only unknown slugs resolve at request time, then 404.
@@ -119,7 +120,8 @@ export default async function UnitPage({ params }: PageProps<"/[locale]/gites/[s
       <section id="gallery">
         <h2 className="text-persienne">{dict.nav.gallery}</h2>
         <div className="mt-5">
-          <Gallery images={unit.photos} closeLabel={dict.gallery.close} altPrefix={unit.name} />
+          <Gallery images={unit.photos} labels={dict.gallery} altPrefix={unit.name} />
+          <GalleryKeys />
         </div>
       </section>
 

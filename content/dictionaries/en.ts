@@ -205,6 +205,9 @@ export const en: Dictionary = {
   },
   gallery: {
     close: "Close",
+    previous: "Previous photo",
+    next: "Next photo",
+    seeUnit: "See the apartment",
   },
   legal: {
     title: "Legal notice",
