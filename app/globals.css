@@ -1383,9 +1383,18 @@ html:has(.site-menu[open]) {
   translate: 0 1rem;
 }
 
-/* Plain veil: gradients are banned. Value set by e2e/units.spec.ts, which measures 4.5:1 on the real photos. */
-.unit-card-veil {
-  background: rgb(0 0 0 / 0.53);
+/* Between a phone and a desktop, three cards side by side would be too small: each photo has its text beside it. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .unit-choice {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    column-gap: 1.5rem;
+  }
+
+  .unit-choice .unit-card-text {
+    margin-top: 0;
+  }
 }
 
 /* Touch screens have no hover, so they never download the second photo. */

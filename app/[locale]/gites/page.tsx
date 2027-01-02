@@ -6,13 +6,12 @@ import { getDictionary, isLocale } from "@/content/dictionaries";
 import { units, type UnitSlug } from "@/content/units";
 import { metadataOf } from "@/lib/seo";
 
-// Focus keeps the subject inside the crops, down to a phone screen. hoverIndex points into unit.photos,
-// so the second photo always belongs to the same gîte.
+// `hoverIndex` points into unit.photos, so the second photo always belongs to the same gîte.
 // `photo` replaces the first photo of the gîte on its card: Carambole's is the same picture cut below the air conditioner.
-const UNIT_CARD_PHOTOS: Record<UnitSlug, { focus: string; hoverIndex: number; hoverFocus: string; photo?: string }> = {
-  sapotille: { focus: "42% 50%", hoverIndex: 4, hoverFocus: "32% 50%" },
-  maracudja: { focus: "62% 50%", hoverIndex: 2, hoverFocus: "45% 50%" },
-  carambole: { focus: "44% 50%", hoverIndex: 1, hoverFocus: "60% 50%", photo: "/images/cards/carambole.jpg" },
+const UNIT_CARD_PHOTOS: Record<UnitSlug, { hoverIndex: number; photo?: string }> = {
+  sapotille: { hoverIndex: 4 },
+  maracudja: { hoverIndex: 2 },
+  carambole: { hoverIndex: 1, photo: "/images/cards/carambole.jpg" },
 };
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/gites">): Promise<Metadata> {
@@ -28,19 +27,18 @@ export default async function UnitsPage({ params }: PageProps<"/[locale]/gites">
   return (
     <div className="page">
       <h1 className="text-persienne">{dict.nav.units}</h1>
-      <div className="units-grid -mx-[var(--page-margin)] mt-5 grid md:grid-cols-2">
+      {/* Three equal cards, side by side: the visitor comes here to compare, then to choose. */}
+      <div className="units-grid mt-5 grid gap-x-3 gap-y-10 lg:grid-cols-3">
         {units.map((unit, index) => (
           <UnitCard
             key={unit.slug}
             unit={unit}
             locale={locale}
             dict={dict}
-            layout={index < 2 ? "portrait" : "landscape"}
+            variant="choice"
             isFirstSeen={index === 0}
             photo={UNIT_CARD_PHOTOS[unit.slug].photo}
-            photoFocus={UNIT_CARD_PHOTOS[unit.slug].focus}
             hoverPhoto={unit.photos[UNIT_CARD_PHOTOS[unit.slug].hoverIndex]}
-            hoverPhotoFocus={UNIT_CARD_PHOTOS[unit.slug].hoverFocus}
           />
         ))}
       </div>

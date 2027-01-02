@@ -644,3 +644,9 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Pass: beach, host, navigation, units, footer; the parts of hero, walk, header, speed, page-layout and design-system that touch the change; unit tests. Seen at 1440x900 and 390x844. Not checked: a real phone, Safari.
 - Merged with the search engine work of the other session: the page has its entry in lib/seo.ts and its texts in `seo.units` (words by Claude); the sitemap now holds 24 addresses.
 - Title on the photograph: the owner asked for an indicative title instead of "Trois appartements, une plage", and refused slogans ("Ouvrez la porte, la plage est là" and others). Now "Nos appartements" / "Our apartments", the name of the page it leads to (2027-01-02).
+
+## The page of the apartments, made to compare (2027-01-02)
+- Owner: "the layout of the photos clashes with the design and with the intuition of the user". Cause: the page had kept the full-screen cards of the home page. Two photos touched and read as one; Carambole, the smallest and cheapest, had the largest place; a black veil (0.53) dulled bright rooms; portrait crops cut the photos; names and prices stood low, never seen together.
+- Now: three equal cards, whole photos, text below, the three seen at once at 1440x900. components/UnitCard.tsx has two variants, `choice` (this page) and `other` (foot of an apartment's page, unchanged); the portrait and landscape layouts, the veil and the crop points are gone.
+- Trap: with the price at the end of the line, a gap of 12 px made it touch the name of the next apartment. It stands under its own apartment.
+- The photos are the same as before. They do not show the same thing (a living room, a view, a bedroom), so the rooms cannot be compared from them: choosing three of one kind is the owner's call.

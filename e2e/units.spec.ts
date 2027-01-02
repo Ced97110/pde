@@ -1,20 +1,7 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
-import { worstWhiteContrast } from "./contrast";
 
 const cards = (page: Page) => page.locator(".units-grid .unit-card");
 const frame = (card: Locator) => card.locator(".unit-card-frame");
-const media = (card: Locator) => card.locator(".unit-card-media");
-
-const translateY = (locator: Locator) =>
-  locator.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m42);
-
-const scrollToCard = async (page: Page, card: Locator, viewportRatio: number) => {
-  const top = await card.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-  const height = page.viewportSize()!.height;
-  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top - height * viewportRatio);
-  await page.waitForTimeout(300);
-};
-
 test.describe("layout at 1440px", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -28,21 +15,36 @@ test.describe("layout at 1440px", () => {
     await expect(page.locator("main .book-cta").getByRole("link", { name: "Réserver" })).toHaveAttribute("href", "/fr/reservation");
   });
 
-  test("covers the viewport: two half-screen photos, then one full-screen photo", async ({ page }) => {
+  test("sets three equal cards side by side, whole on the first screen", async ({ page }) => {
     await expect(cards(page)).toHaveCount(3);
-    const [sapotille, maracudja, carambole] = await Promise.all(
-      [0, 1, 2].map((index) => frame(cards(page).nth(index)).boundingBox()),
-    );
-    expect(sapotille).toMatchObject({ x: 0, width: 720, height: 900 });
-    expect(maracudja).toMatchObject({ x: 720, width: 720, height: 900 });
-    expect(maracudja!.y).toBe(sapotille!.y);
-    expect(carambole).toMatchObject({ x: 0, width: 1440, height: 900 });
-    expect(carambole!.y).toBe(sapotille!.y + 900);
+    const photos = await Promise.all([0, 1, 2].map(async (index) => (await frame(cards(page).nth(index)).boundingBox())!));
+    for (const photo of photos) {
+      expect(Math.round(photo.width)).toBe(440);
+      // The shape of the photographs themselves: nothing is cut.
+      expect(photo.width / photo.height).toBeCloseTo(1.5, 1);
+      expect(photo.y).toBe(photos[0].y);
+    }
+    expect(Math.round(photos[1].x - photos[0].x - photos[0].width)).toBe(12);
+    for (const index of [0, 1, 2]) {
+      const card = (await cards(page).nth(index).boundingBox())!;
+      expect(card.y + card.height).toBeLessThanOrEqual(900);
+    }
+  });
+
+  test("tells under each photo where it is, its size and its price", async ({ page }) => {
+    const facts = [
+      ["Sapotille", "Rez-de-chaussée, face à la mer", "70 m² · 4 personnes", "Dès 440 € / semaine"],
+      ["Maracudja", "Appartement T2, face à la mer", "35 m² · 4 personnes", "Dès 440 € / semaine"],
+      ["Carambole", "1er étage, terrasse côté jardin", "20 m² · 2 personnes", "Dès 330 € / semaine"],
+    ];
+    for (const [index, lines] of facts.entries()) {
+      await expect(cards(page).nth(index).locator("h2, p")).toHaveText(lines);
+    }
   });
 
   test("serves images sharp enough for the crop", async ({ page }) => {
     for (const index of [0, 1, 2]) {
-      const image = cards(page).nth(index).locator(".unit-card-media > img");
+      const image = cards(page).nth(index).locator(".unit-card-frame > img");
       await image.scrollIntoViewIfNeeded();
       await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalHeight > 0)).toBe(true);
       // naturalWidth is density-corrected with a srcset, so decode the served file to read its real pixels.
@@ -60,91 +62,23 @@ test.describe("layout at 1440px", () => {
   });
 });
 
-test("scrolls the images with the page, without parallax", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/fr/gites");
-  const card = cards(page).first();
-  for (const offset of [-500, 0, 500]) {
-    await card.evaluate((el, by) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + by, behavior: "instant" }), offset);
-    await page.waitForTimeout(200);
-    expect(await translateY(media(card))).toBe(0);
-    const [outer, inner] = await Promise.all([frame(card).boundingBox(), media(card).boundingBox()]);
-    expect(inner).toEqual(outer);
-  }
-});
-
-test("keeps the images still under reduced motion", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/fr/gites");
-  const card = cards(page).nth(1);
-  await scrollToCard(page, card, 0.5);
-  expect(await translateY(media(card))).toBe(0);
-});
-
-test("gives each photo the whole screen on phones", async ({ page }) => {
+test("stacks the cards on phones, each photo whole above its text", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/fr/gites");
-  const boxes = await Promise.all([0, 1, 2].map((index) => frame(cards(page).nth(index)).boundingBox()));
-  boxes.forEach((box) => expect(box).toMatchObject({ x: 0, width: 390, height: 844 }));
-  expect(boxes[1]!.y).toBe(boxes[0]!.y + 844);
-  expect(boxes[2]!.y).toBe(boxes[1]!.y + 844);
+  const boxes = await Promise.all([0, 1, 2].map(async (index) => (await frame(cards(page).nth(index)).boundingBox())!));
+  boxes.forEach((box) => expect(box).toMatchObject({ x: 16, width: 358 }));
+  expect(boxes[1].y).toBeGreaterThan(boxes[0].y + boxes[0].height);
+  const name = (await cards(page).first().locator("h2").boundingBox())!;
+  expect(name.y).toBeGreaterThan(boxes[0].y + boxes[0].height);
 });
 
-for (const [width, height] of [[1440, 900], [768, 1024]]) {
-  test(`keeps the white text readable on each second photo at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height });
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/fr/gites");
-    for (const index of [0, 1, 2]) {
-      const card = cards(page).nth(index);
-      const caption = card.locator(".unit-card-caption");
-      await caption.scrollIntoViewIfNeeded();
-      await card.hover();
-      const image = card.locator(".unit-card-alt img");
-      await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalHeight > 0)).toBe(true);
-
-      const box = (await caption.boundingBox())!;
-      await caption.evaluate((el) => (el.style.visibility = "hidden"));
-      const shot = await page.screenshot({ clip: box });
-      await caption.evaluate((el) => (el.style.visibility = ""));
-      expect(await worstWhiteContrast(page, shot)).toBeGreaterThanOrEqual(4.5);
-    }
-  });
-}
-
-for (const [width, height] of [[1440, 900], [768, 1024], [390, 844]]) {
-  test(`keeps the white text readable on each photo at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height });
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/fr/gites");
-    for (const index of [0, 1, 2]) {
-      const card = cards(page).nth(index);
-      const caption = card.locator(".unit-card-caption");
-      await caption.scrollIntoViewIfNeeded();
-      await expect.poll(() => card.locator(".unit-card-media > img").evaluate((el: HTMLImageElement) => el.complete && el.naturalHeight > 0)).toBe(true);
-      // Downloaded is not yet drawn: without this the shot sometimes reads the bare card.
-      await card.locator(".unit-card-media > img").evaluate((el: HTMLImageElement) => el.decode().then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))));
-      await expect(caption).toHaveCSS("color", "rgb(255, 255, 255)");
-
-      for (const text of [caption, card.locator(".unit-card-cue")]) {
-        const box = (await text.boundingBox())!;
-        await text.evaluate((el) => (el.style.visibility = "hidden"));
-        const shot = await page.screenshot({ clip: box });
-        await text.evaluate((el) => (el.style.visibility = ""));
-        expect(await worstWhiteContrast(page, shot)).toBeGreaterThanOrEqual(4.5);
-      }
-    }
-  });
-}
-
-test("keeps the images still on phones", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 });
+test("sets each text beside its photo on a tablet", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
   await page.goto("/fr/gites");
-  const card = cards(page).nth(1);
-  await scrollToCard(page, card, 0.5);
-  expect(await translateY(media(card))).toBe(0);
+  const photo = (await frame(cards(page).first()).boundingBox())!;
+  const name = (await cards(page).first().locator("h2").boundingBox())!;
+  expect(name.x).toBeGreaterThan(photo.x + photo.width);
+  expect(name.y).toBeLessThan(photo.y + photo.height);
 });
 
 const HOVER_PHOTOS = ["2026-10-14-28", "2026-10-14-49", "2026-10-14-42"];
@@ -199,22 +133,6 @@ test.describe("second photo", () => {
   });
 });
 
-test("shows the gîte name, then an arrow towards its page, on the full-screen photos", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/fr/gites");
-  const names = ["Sapotille", "Maracudja", "Carambole"];
-  for (const [index, name] of names.entries()) {
-    const card = cards(page).nth(index);
-    await expect(card.locator(".unit-card-caption")).toHaveText(name);
-    const cue = card.locator(".unit-card-cue");
-    await expect(cue.locator("svg")).toBeVisible();
-    await expect(cue).toHaveText("");
-    await expect(cue).toHaveCSS("color", "rgb(255, 255, 255)");
-    const caption = (await card.locator(".unit-card-caption").boundingBox())!;
-    expect((await cue.boundingBox())!.y).toBeGreaterThanOrEqual(caption.y + caption.height);
-  }
-});
-
 test("slides the arrow towards the page on hover", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/fr/gites/sapotille");
@@ -256,7 +174,7 @@ test("stays complete without JavaScript", async ({ browser }) => {
   const page = await context.newPage();
   await page.goto("http://localhost:3000/fr/gites");
   await expect(cards(page)).toHaveCount(3);
-  await expect(cards(page).nth(0).locator("h3")).toHaveText("Sapotille");
+  await expect(cards(page).nth(0).locator("h2")).toHaveText("Sapotille");
   await context.close();
 });
 
@@ -273,7 +191,7 @@ for (const [route, selector] of [
       const overflow = await page.locator(selector).evaluateAll((list) =>
         list.flatMap((card) => {
           const limit = card.getBoundingClientRect().right;
-          return [...card.querySelectorAll("h3, p")]
+          return [...card.querySelectorAll("h2, h3, p")]
             .filter((el) => el.getBoundingClientRect().right > limit + 0.5)
             .map((el) => el.textContent);
         }),
