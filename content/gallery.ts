@@ -10,7 +10,7 @@ export interface GalleryGroup {
 
 const photo = (name: string): string => `/images/gallery/${name}.jpg`;
 
-// Two rooms of Carambole that its own page does not show: attributed by the tiles and the orange wall, to confirm with the owner.
+// Two rooms of Carambole that its own page does not show: confirmed by the owner on 2027-01-02.
 const MORE_OF_UNIT: Record<string, string[]> = {
   carambole: [photo("2026-10-14-47"), photo("2026-10-14-46")],
 };
