@@ -1841,10 +1841,18 @@ body:has(.mobile-booking-bar) footer {
   flex: 1 0 auto;
 }
 
-/* Ten places stand side by side on a laptop screen once they close up a little. */
-@media (min-width: 1400px) {
+/* On a wide screen in landscape the ten places stand in two rows of five equal columns, on the 12px grid of the site:
+   in one row they touched each other. Lower or narrower screens keep the one strip that slides. */
+@media (min-width: 1280px) and (min-height: 700px) {
+  .island-stage {
+    --strip: 8.5rem;
+  }
+
   .island-list {
-    gap: 0.25rem;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 0.75rem;
+    overflow: visible;
   }
 }
 

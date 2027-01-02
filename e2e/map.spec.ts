@@ -399,3 +399,17 @@ test("shows the same map on the Situation page, before the text", async ({ page 
   await island.getByRole("button", { name: /Le bourg/, pressed: false }).click();
   await expect(island.locator(".island-card h3")).toHaveText("Le bourg");
 });
+
+for (const [width, height, rows] of [[1440, 900, 2], [1280, 720, 2], [1024, 768, 1], [844, 390, 1]]) {
+  test(`sets the ten places in ${rows} row${rows > 1 ? "s" : ""} at ${width}x${height}, none touching its neighbour`, async ({ page }) => {
+    await open(page, width, height);
+    const boxes = await page.locator(".island-list li").evaluateAll((items) => items.map((item) => item.getBoundingClientRect()).map(({ x, y, width }) => ({ x, y, width })));
+    expect(new Set(boxes.map((box) => Math.round(box.y))).size).toBe(rows);
+    if (rows === 2) {
+      // Five equal columns, 12px apart, and no name wider than its column.
+      expect(new Set(boxes.map((box) => Math.round(box.width))).size).toBe(1);
+      expect(Math.round(boxes[1].x - boxes[0].x - boxes[0].width)).toBe(12);
+      expect(await page.locator(".island-list button").evaluateAll((buttons) => buttons.every((button) => button.scrollWidth <= button.clientWidth))).toBe(true);
+    }
+  });
+}

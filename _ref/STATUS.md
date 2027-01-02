@@ -512,3 +512,9 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Test changed: e2e/page-layout.spec.ts "keeps a readable line length" now leaves out the one-line notes of the map (`main p:not(.island p)`), which span the screen on purpose. New: e2e/map.spec.ts "shows the same map on the Situation page, before the text".
 - Checked: the tests of map, page-layout, design-system and navigation that name the Situation page (17), on a production build; screenshots at 1440 and 390 px. Not checked: a real phone, Safari, Firefox; the weight of the map (three.js, relief) now also loads on this page when it comes near the screen.
 
+## The places under the map in two rows (2027-01-02)
+- Owner chose point 7 of the review. Problem: on a desktop the ten places stood in one row, 4 px apart, of unequal widths; a name touched the next. Cause: ten names that do not wrap need about 1340 px, the whole width of a 1440 screen, so the gap had been closed to 0.25rem to make them fit.
+- Fix (app/globals.css, `.island-list`): from 1280 px wide and 700 px high, a grid of five equal columns, 12 px apart, in two rows; `--strip` goes from 4.25rem to 8.5rem on `.island-stage` there, so the words of a chosen place and the notes still clear the list. Below that size (tablets, phones, a phone on its side) the one strip that slides is kept as it was.
+- Trap met: `--strip` is set on `.island-stage`, not on `.island`; an override on `.island` is silently lost.
+- Test: e2e/map.spec.ts "sets the ten places in N rows…" at 1440x900, 1280x720 (two rows, equal columns, 12 px, no name wider than its column), 1024x768 and 844x390 (one row). Checked with the tests of the list, of the photographs over the screen and of the Situation page: 24 pass. Seen on screenshots at 1440 px, list alone and with a place open. Not checked: a real screen between 1280 and 1440 by eye, Safari, Firefox.
+
