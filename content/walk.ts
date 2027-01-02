@@ -98,4 +98,16 @@ export const walk: WalkStep[] = [
       en: "The boulevard of Sainte-Anne, its coconut palms and the turquoise lagoon at the foot of the rocks",
     },
   },
+  {
+    // The day ends with the story.
+    src: "/images/sainte-anne/coucher-soleil.jpg",
+    focus: [0.5, 0.5],
+    shade: 0.52,
+    place: { fr: "Le soir", en: "The evening" },
+    sentence: { fr: "Finir la journée devant le coucher du soleil", en: "End the day in front of the sunset" },
+    alt: {
+      fr: "Le soleil se couche derrière les voiliers au mouillage, la mer et le sable dorés",
+      en: "The sun setting behind the sailing boats at anchor, the sea and the sand turned to gold",
+    },
+  },
 ];
