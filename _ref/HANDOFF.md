@@ -1,6 +1,6 @@
 # Passation — site Les Eaux Bleues : évaluation du design, style unifié, parcours de réservation (02/01/2027)
 
-Branche : `claude/admiring-dirac-mtvrow`, dernier état poussé : commit `789c3ac` plus celui de cette passation. Cinq commits au-dessus de `9126bea`. **Prêt à fusionner (avance rapide, `main` n'a rien de plus), mais rien n'est fusionné dans `main`. Ne pas pousser sur `main` sans l'accord explicite du propriétaire. Pas de PR sans demande.**
+Branche : `claude/admiring-dirac-mtvrow`, dernier état poussé : commit `789c3ac` plus celui de cette passation. Cinq commits au-dessus de `9126bea`. **Fusionné dans `main` le 02/01/2027 sur le mot du propriétaire (avance rapide jusqu'à `238e1e7`) ; le site en production n'a pas été regardé depuis. Ne pas pousser sur `main` sans l'accord explicite du propriétaire. Pas de PR sans demande.**
 Lire d'abord `AGENTS.md`, puis la dernière section de `_ref/STATUS.md` (« Design review, one style, booking path », problèmes, causes et solutions de cette session).
 
 ## Ce que la session a fait
