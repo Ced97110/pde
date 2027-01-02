@@ -547,3 +547,13 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Problem: the one that failed is again e2e/host.spec.ts "uncovers the photo once it is scrolled to", this time with one worker and alone too (1 run out of 3, the photo 0.09 % from uncovered when the 3 s ran out). Cause: the note of this morning was only half right. Load makes it worse, but even alone the 0.8 s wipe takes about 3 s here, because Chromium draws without a graphics card and gsap moves an animation forward by 33 ms a frame at most when frames are late; 3 s was the edge, not a margin. Fix: the test waits 8 s. Checked under the load that broke it: host and walk suites side by side, twice each, 58 pass. The site is untouched; on a real screen the wipe lasts 0.8 s. Running host.spec.ts alone is no longer needed.
 - Not checked before the merge: Safari, Firefox, a real phone, the site in production.
 
+
+## The pictures lighter, without loss (2027-01-02)
+- Owner's request: reduce the size of every photograph without losing quality. Done on the 117 pictures of public/: 110 are lighter, 52.6 MB to 50.8 MB (-3.5 %), same names, same dimensions, every pixel the same.
+- Method: JPEG rewritten with `mozjpeg_lossless_optimization.optimize(raw, copy=COPY_MARKERS.ALL)`, PNG with oxipng, lossless WebP encoded again with `exact=True`. The 7 others could not be made lighter without loss.
+- Why not more: the photographs were already compressed once. At an equal look (SSIMULACRA2 90 or more) a new JPEG is heavier than the file (gallery/2026-10-31-2: 921 to 1098 KB); a lighter one is visibly worse by that measure (hero/allee -20 %, score 87). AVIF at quality 75 on map/detail-plage: -8 %, score 83. Do not compress these files again with loss; start from the originals.
+- Trap: without `copy=ALL`, that tool drops the colour profile, and the tints may change.
+- Trap: map/terrain*, coast*, shore*, shade* are data (altitude, coast line) read by lib/map3d: never compress them with loss.
+- What visitors load is mostly set elsewhere: next/image makes AVIF/WebP at the size of the screen. Only the textures of the map are sent as they are.
+- Checked: pixels and colour profile of the 117 files (Pillow), the 110 changed ones again in Chromium, 108 unit tests. Not run: the e2e suite, since no pixel, name or line of code changed.
+- Seen, not touched: files of public/ that nothing in app, components, content, lib or e2e names (map/satellite-8192-*, map/terrain-4096.jpg, map/coast.png, map/shade.jpg, hero/allee, hero/cocotier, hero/cocotier-seul, six of sainte-anne, mosaique/, three of aube/, decor/). Removing them is the owner's choice.
