@@ -120,7 +120,7 @@ test.describe("desktop", () => {
     for (const [index, href] of ["/fr#plage", "/fr/galerie", "/fr/tarifs", "/fr/situation", "/fr/avis", "/fr/contact"].entries()) {
       await expect(footLinks(page).nth(index)).toHaveAttribute("href", href);
     }
-    await expect(menu(page).getByRole("link", { name: "Réserver" })).toHaveAttribute("href", "/fr/contact");
+    await expect(menu(page).getByRole("link", { name: "Réserver" })).toHaveAttribute("href", "/fr/reservation");
     await expect(menu(page).getByRole("link", { name: "0690 50 34 58" })).toHaveAttribute("href", "tel:+590690503458");
     await expect(menu(page).locator(".site-menu-address")).toHaveText("Boulevard Georges Mandel, Sainte-Anne");
   });

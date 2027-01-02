@@ -12,12 +12,32 @@ test("navigates from the home page to a unit detail page", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Maracudja");
 });
 
-test("booking from a gîte opens the form with that gîte selected", async ({ page }) => {
+test("booking from a gîte opens the reservation with that gîte chosen", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/fr/gites/carambole");
-  await page.locator('a[href="/fr/contact?gite=carambole"]', { hasText: "Réserver" }).first().click();
-  await expect(page).toHaveURL(/\/fr\/contact\?gite=carambole$/);
-  await expect(page.getByLabel("Appartement souhaité")).toHaveValue("carambole");
+  await page.locator('a[href="/fr/reservation?unit=carambole"]', { hasText: "Réserver" }).first().click();
+  await expect(page).toHaveURL(/\/fr\/reservation\?unit=carambole$/);
+  await expect(page.locator(".stay-notes h2")).toHaveText("Carambole");
+  const days = page.locator(".stay-day:not([disabled])");
+  await days.nth(10).click();
+  await days.nth(17).click();
+  await page.getByRole("button", { name: "Voir les appartements" }).click();
+  await expect(page).toHaveURL(/unit=carambole$/);
+  await expect(page.locator(".stay-offer").first()).toHaveAttribute("data-chosen", "true");
+  await expect(page.locator("#summary")).toContainText("Carambole");
+});
+
+for (const route of ["/fr/tarifs", "/fr/galerie", "/fr/situation", "/fr/avis"]) {
+  test(`offers the booking at the foot of ${route}`, async ({ page }) => {
+    await page.goto(route);
+    await expect(page.locator("main .book-cta").getByRole("link", { name: "Réserver" })).toHaveAttribute("href", "/fr/reservation");
+  });
+}
+
+test("says how a stay shorter than a week is counted, without contradicting itself", async ({ page }) => {
+  await page.goto("/fr/tarifs");
+  await expect(page.locator("main")).not.toContainText("à la semaine uniquement");
+  await expect(page.locator("main")).toContainText("Un séjour plus court se compte à la nuit.");
 });
 
 test("keeps the booking bar on screen on mobile gîte pages", async ({ page }) => {

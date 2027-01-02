@@ -90,7 +90,7 @@ export const fr = {
   },
   pricing: {
     title: "Tarifs et conditions",
-    subtitle: "Location à la semaine uniquement",
+    subtitle: "Prix à la semaine. Un séjour plus court se compte à la nuit.",
     unit: "Hébergement",
     capacity: "Capacité",
     perWeek: "par semaine",
@@ -163,6 +163,7 @@ export const fr = {
     stillToHouse: { one: "Encore {n} personne à loger.", other: "Encore {n} personnes à loger." },
     continue: "Continuer",
     backToUnits: "Changer d'appartement",
+    question: "Une question ? Appelez Marie-Claude au",
     formTitle: "Vos coordonnées",
     formIntro: "Marie-Claude vérifie que vos dates sont libres, puis vous répond pour confirmer. Vous ne payez rien maintenant.",
     name: "Nom complet",
@@ -176,6 +177,7 @@ export const fr = {
   },
   contact: {
     title: "Nous contacter",
+    bookHint: "Pour connaître le prix de vos dates et envoyer votre demande :",
     messageStart: "Une question sur un appartement ou vos dates ? Appelez Marie-Claude au",
     messageMiddle: "ou",
     messageEmail: "écrivez-nous",

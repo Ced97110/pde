@@ -1,3 +1,4 @@
+import { BookCta } from "@/components/BookCta";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getDictionary, isLocale } from "@/content/dictionaries";
@@ -33,6 +34,7 @@ export default async function LocationPage({ params }: PageProps<"/[locale]/situ
         <p>{dict.location.text2}</p>
         <p>{dict.location.text3}</p>
       </div>
+      <BookCta locale={locale} dict={dict} />
     </div>
   );
 }

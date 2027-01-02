@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary, isLocale } from "@/content/dictionaries";
 import { business } from "@/content/business";
@@ -29,6 +30,12 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
           .
         </p>
         <p>{dict.contact.subtitle}</p>
+        <p>
+          {dict.contact.bookHint}{" "}
+          <Link href={`/${locale}/reservation`} className="underline underline-offset-4">
+            {dict.nav.book}
+          </Link>
+        </p>
       </div>
 
       <div className="mt-16 grid gap-x-3 gap-y-16 lg:grid-cols-2">

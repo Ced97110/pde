@@ -1,3 +1,4 @@
+import { BookCta } from "@/components/BookCta";
 import { notFound } from "next/navigation";
 import { getDictionary, isLocale } from "@/content/dictionaries";
 import { getGalleryImages } from "@/lib/gallery";
@@ -15,6 +16,7 @@ export default async function GalleryPage({ params }: PageProps<"/[locale]/galer
       <div id="gallery" className="mt-5">
         <Gallery images={images} closeLabel={dict.gallery.close} />
       </div>
+      <BookCta locale={locale} dict={dict} />
     </div>
   );
 }

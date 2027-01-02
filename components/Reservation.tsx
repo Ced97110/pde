@@ -18,24 +18,27 @@ interface ReservationProps {
   locale: Locale;
   today: IsoDay;
   stay: Stay | null;
+  // The apartment the guest came from, if any.
+  preferred?: UnitSlug;
   text: BookingText;
   unitText: Dictionary["units"];
+  rules: string[];
 }
 
 const initialState: ReservationState = { status: "idle" };
 const inputClass = "border border-line bg-surface px-3 py-2.5 text-foreground outline-none focus:border-accent";
 
-export function Reservation({ locale, today, stay, text, unitText }: ReservationProps) {
+export function Reservation({ locale, today, stay, preferred, text, unitText, rules }: ReservationProps) {
   const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
-  const [chosen, setChosen] = useState<UnitSlug[]>([]);
+  const [chosen, setChosen] = useState<UnitSlug[]>(preferred ? [preferred] : []);
   const [step, setStep] = useState<"units" | "details">("units");
   const stepRef = useRef<HTMLDivElement>(null);
 
   const search = (next: Stay) => {
     setIsEditing(false);
     setStep("units");
-    router.push(`/${locale}/reservation?${stayQuery(next)}`, { scroll: false });
+    router.push(`/${locale}/reservation?${stayQuery(next)}${preferred ? `&unit=${preferred}` : ""}`, { scroll: false });
   };
 
   const picker = (
@@ -43,7 +46,29 @@ export function Reservation({ locale, today, stay, text, unitText }: Reservation
       <StayPicker key={stay ? stayQuery(stay) : "none"} locale={locale} text={text} today={today} stay={stay} onSubmit={search} />
     </div>
   );
-  if (!stay) return picker;
+  if (!stay) {
+    const phone = business.contact.phoneDisplay;
+    return (
+      <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,46.5rem)_1fr]">
+        {picker}
+        <aside className="stay-notes border-t border-line pt-5">
+          {preferred && <h2 className="title-type mb-4 text-persienne">{getUnitBySlug(preferred)?.name}</h2>}
+          <p>{text.formIntro}</p>
+          <ul className="mt-4 space-y-1">
+            {rules.map((rule) => (
+              <li key={rule}>{rule}</li>
+            ))}
+          </ul>
+          <p className="mt-4">
+            {text.question}{" "}
+            <a href={`tel:${business.contact.phone.replace(/\s/g, "")}`} className="whitespace-nowrap underline underline-offset-4">
+              {phone}
+            </a>
+          </p>
+        </aside>
+      </div>
+    );
+  }
 
   const goTo = (next: "units" | "details") => {
     // Drawn first, and reached at once: a smooth scroll would aim at the place the step had before the page changed height.
@@ -58,10 +83,15 @@ export function Reservation({ locale, today, stay, text, unitText }: Reservation
   const canContinue = chosen.length > 0 && missing === 0;
   const toggle = (slug: UnitSlug) =>
     setChosen((current) => (current.includes(slug) ? current.filter((entry) => entry !== slug) : [...current, slug]));
-  // Those that take the whole party come first, then the lowest price.
+  // The apartment the guest came from comes first, then those that take the whole party, then the lowest price.
   const offers = units
     .map((unit) => ({ unit, price: quoteUnit(unit.slug, stay.arrival, stay.departure).price }))
-    .sort((a, b) => Number(b.unit.capacity >= guests) - Number(a.unit.capacity >= guests) || a.price - b.price)
+    .sort(
+      (a, b) =>
+        Number(b.unit.slug === preferred) - Number(a.unit.slug === preferred) ||
+        Number(b.unit.capacity >= guests) - Number(a.unit.capacity >= guests) ||
+        a.price - b.price,
+    )
     .map(({ unit }) => unit);
   const needsSeveral = units.every((unit) => unit.capacity < guests);
 

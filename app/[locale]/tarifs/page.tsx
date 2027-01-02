@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getDictionary, isLocale } from "@/content/dictionaries";
 import { seasons, weeklyRates, policies } from "@/content/pricing";
 import { getUnitBySlug } from "@/content/units";
+import { BookCta } from "@/components/BookCta";
 
 export default async function PricingPage({ params }: PageProps<"/[locale]/tarifs">) {
   const { locale } = await params;
@@ -90,6 +91,8 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/tarif
           </ul>
         </div>
       </section>
+
+      <BookCta locale={locale} dict={dict} />
     </div>
   );
 }

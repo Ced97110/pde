@@ -141,7 +141,7 @@ test("keeps Réserver out of the header bar, and offers it inside the menu", asy
     await page.goto(route);
     const banner = page.getByRole("banner");
     await expect(banner.getByRole("link", { name: "Réserver" })).toHaveCount(0);
-    await expect(banner.locator(".site-menu").getByRole("link", { name: "Réserver", includeHidden: true })).toHaveAttribute("href", "/fr/contact");
+    await expect(banner.locator(".site-menu").getByRole("link", { name: "Réserver", includeHidden: true })).toHaveAttribute("href", "/fr/reservation");
   }
 });
 

@@ -92,7 +92,7 @@ export const en: Dictionary = {
   },
   pricing: {
     title: "Pricing & conditions",
-    subtitle: "Weekly rentals only",
+    subtitle: "Prices per week. A shorter stay is counted by the night.",
     unit: "Accommodation",
     capacity: "Capacity",
     perWeek: "per week",
@@ -166,6 +166,7 @@ export const en: Dictionary = {
     continue: "Continue",
     backToUnits: "Change apartment",
     formTitle: "Your details",
+    question: "A question? Call Marie-Claude on",
     formIntro: "Marie-Claude checks that your dates are free, then replies to confirm. You pay nothing now.",
     name: "Full name",
     email: "Email",
@@ -178,6 +179,7 @@ export const en: Dictionary = {
   },
   contact: {
     title: "Get in touch",
+    bookHint: "To see the price for your dates and send your request:",
     messageStart: "A question about an apartment or your dates? Call Marie-Claude on",
     messageMiddle: "or",
     messageEmail: "write to us",

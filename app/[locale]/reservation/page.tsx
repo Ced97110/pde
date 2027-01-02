@@ -6,6 +6,7 @@ import { Reservation } from "@/components/Reservation";
 import { business } from "@/content/business";
 import { getDictionary, isLocale } from "@/content/dictionaries";
 import type { Locale } from "@/content/dictionaries";
+import { getUnitBySlug } from "@/content/units";
 import { parseStay, todayInGuadeloupe } from "@/lib/stay";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/reservation">): Promise<Metadata> {
@@ -41,5 +42,17 @@ async function RequestedStay({ locale, searchParams }: RequestedStayProps) {
   await connection();
   const today = todayInGuadeloupe();
   const dict = getDictionary(locale);
-  return <Reservation locale={locale} today={today} stay={parseStay(query, today)} text={dict.booking} unitText={dict.units} />;
+  // Coming from the page of an apartment, that apartment is already chosen.
+  const preferred = typeof query.unit === "string" ? getUnitBySlug(query.unit)?.slug : undefined;
+  return (
+    <Reservation
+      locale={locale}
+      today={today}
+      stay={parseStay(query, today)}
+      preferred={preferred}
+      text={dict.booking}
+      unitText={dict.units}
+      rules={[dict.pricing.minStay, dict.pricing.deposit]}
+    />
+  );
 }

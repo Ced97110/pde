@@ -1,3 +1,4 @@
+import { BookCta } from "@/components/BookCta";
 import { notFound } from "next/navigation";
 import { getDictionary, isLocale } from "@/content/dictionaries";
 import { reviews } from "@/content/reviews";
@@ -16,6 +17,7 @@ export default async function ReviewsPage({ params }: PageProps<"/[locale]/avis"
           <ReviewCard key={review.author} review={review} locale={locale} dict={dict} />
         ))}
       </div>
+      <BookCta locale={locale} dict={dict} />
     </div>
   );
 }

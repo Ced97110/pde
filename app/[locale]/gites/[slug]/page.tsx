@@ -37,7 +37,7 @@ export default async function UnitPage({ params }: PageProps<"/[locale]/gites/[s
   if (!unit) notFound();
 
   const dict = getDictionary(locale);
-  const availabilityHref = `/${locale}/contact?gite=${unit.slug}`;
+  const availabilityHref = `/${locale}/reservation?unit=${unit.slug}`;
   const priceLabel = `${dict.units.from} ${lowestWeeklyRate(unit.slug)} € ${dict.pricing.perWeekShort}`;
   const yes = dict.units.yes;
 
