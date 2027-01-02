@@ -28,7 +28,7 @@ test("asks for nothing but the hero and the first picture of the story until the
   expect([...new Set(photos)].sort()).toEqual(["cocotier-seul-ciel.jpg", "vue-balcon.jpg"]);
   release();
   // Then the rest of the story comes by itself, before any scroll.
-  for (const photo of ["allee-plage.jpg", "baignade.jpg", "nautique.jpg", "restaurants.jpg"]) {
+  for (const photo of ["allee-plage.jpg", "baignade.jpg", "nautique.jpg", "restaurants.jpg", "marche-plage.jpg", "bourg-boulevard.jpg"]) {
     await expect.poll(() => photos).toContain(photo);
   }
 });

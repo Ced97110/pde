@@ -259,25 +259,27 @@ test("turns the pictures of a place with the arrows, the keyboard or a swipe", a
   const island = page.locator(".island");
   await island.locator(".island-list").getByRole("button", { name: /La plage/ }).click();
   const [previous, next, count, photos] = [island.getByRole("button", { name: "Photo précédente" }), island.getByRole("button", { name: "Photo suivante" }), island.locator(".island-turn"), island.locator(".island-photos")];
-  await expect(count).toContainText("1 / 3");
+  await expect(count).toContainText("1 / 4");
   await expect(previous).toHaveAttribute("aria-disabled", "true");
   await next.click();
-  await expect(count).toContainText("2 / 3");
+  await expect(count).toContainText("2 / 4");
   const shown = island.getByRole("img", { name: "Un restaurant sous les cocotiers, sur le sable de la plage" });
   await expect(shown).toBeInViewport({ ratio: 0.9 });
   await expect.poll(() => shown.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
   await page.keyboard.press("ArrowRight");
-  await expect(count).toContainText("3 / 3");
+  await expect(count).toContainText("3 / 4");
+  await page.keyboard.press("ArrowRight");
+  await expect(count).toContainText("4 / 4");
   await expect(next).toHaveAttribute("aria-disabled", "true");
   await photos.evaluate((element) => element.scrollTo({ left: 0, behavior: "instant" }));
-  await expect(count).toContainText("1 / 3");
+  await expect(count).toContainText("1 / 4");
   // Another place starts again at its first picture; one picture alone has nothing to turn.
   await island.locator(".island-list").getByRole("button", { name: /La Soufrière/ }).click();
   await expect(count).toContainText("1 / 3");
   await expect(island.getByRole("img", { name: "Le sommet fumant de la Soufrière et une cascade dans la forêt" })).toBeInViewport({ ratio: 0.9 });
   await expect(island.getByRole("link", { name: "Voir la page des Îles de Guadeloupe" })).toHaveAttribute("href", /lesilesdeguadeloupe\.com\/decouvrir\/espaces-naturels\/le-volcan-la-soufriere\/$/);
-  await island.locator(".island-list").getByRole("button", { name: /Le bourg/ }).click();
-  await expect(island.getByRole("img", { name: "La place de Sainte-Anne, ses palmiers et le clocher de l’église" })).toBeVisible();
+  await island.locator(".island-list").getByRole("button", { name: /La cascade aux Écrevisses/ }).click();
+  await expect(island.getByRole("img", { name: "La cascade aux Écrevisses tombe dans son bassin vert, au milieu des fougères" })).toBeVisible();
   await expect(count).toHaveCount(0);
 });
 

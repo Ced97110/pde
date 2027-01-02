@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { worstWhiteContrast } from "./contrast";
 
-const STEPS = 4;
+const STEPS = 6;
 const step = (page: Page, index: number) => page.locator(".walk-step").nth(index);
 
 const open = async (page: Page, width: number, height: number) => {
@@ -201,6 +201,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
       [2, /baignade/, [".walk-sentence"]],
       [3, /nautique/, [".walk-sentence"]],
       [4, /restaurants/, [".walk-sentence"]],
+      [5, /marche-plage/, [".walk-sentence"]],
+      [6, /bourg-boulevard/, [".walk-sentence"]],
     ] as const) {
       const screen = step(page, index);
       await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), (index + 1) * height);

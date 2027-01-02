@@ -609,3 +609,11 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Not checked: a real phone, Safari, Firefox; the automatic new start when the network comes back; a silent server in the browser (unit test only). The loading itself is no faster: a map in two steps (light, then sharp) was offered, not decided then; see the last line.
 - Merged into main on the owner's word and seen on line, https://pde-rho.vercel.app (2027-01-02): on a simulated slow 4G phone the figure climbs one by one and the map shows at 11.9 s; 4.7 s on a fast line, drawn without a graphics card. A cut network was not tried on line.
 - The map in two steps (light, then sharp; about 5 to 6 s by calculation, not measured): the owner answered "Pas maintenant" (2027-01-02). Do not start it without their word. Moving to Cloudflare was discussed: no gain, the wait is the visitor's own line.
+
+## Two pictures of the owner: the beach market and the boulevard (2027-01-02)
+- Owner sent the boulevard of Sainte-Anne ("we must use it full-bleed", "strong added value"), then the market ("the market of the beach"). Where to put them was left open.
+- Both are now steps of the story on the home page (content/walk.ts), after the restaurants: "Le marché de la plage / Choisir vos épices au marché de la plage", "Le boulevard / Flâner sur le boulevard, face au lagon". Those words are Claude's, not the owner's. The story goes from four to six steps after the opening: two screens longer; "Passer le récit" stays on each.
+- Also on the map: the market is the 4th photograph of "La plage", the boulevard the 2nd of "Le bourg" (content/placeCards.ts). Files: public/images/sainte-anne/marche-plage.jpg, public/map/photos/bourg-boulevard.jpg, as sent.
+- Veil: 0.52 and 0.50, close to the least that keeps 4.5:1 (measured step by step at 1440 and 390 px: 0.51 and 0.49).
+- Tests changed with it: STEPS = 6 in e2e/walk.spec.ts; the market and the boulevard in e2e/speed.spec.ts; in e2e/map.spec.ts the place with one photograph is now the waterfall, the town has two. Pass: walk, hero (story and apartments), beach, speed, the map tests on places and photographs.
+- To ask the owner: the rights on these two photographs.

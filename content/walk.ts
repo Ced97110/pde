@@ -75,4 +75,27 @@ export const walk: WalkStep[] = [
       en: "Wooden restaurants standing on the sand, in the shade of tall trees, with the sea just behind",
     },
   },
+  {
+    src: "/images/sainte-anne/marche-plage.jpg",
+    focus: [0.68, 0.5],
+    shade: 0.52,
+    place: { fr: "Le marché de la plage", en: "The beach market" },
+    sentence: { fr: "Choisir vos épices au marché de la plage", en: "Choose your spices at the beach market" },
+    alt: {
+      fr: "Les étals du marché de la plage : épices, punchs et tissus madras sous les parasols",
+      en: "The stalls of the beach market: spices, punches and madras cloth under the parasols",
+    },
+  },
+  {
+    // Also the second photograph of the town on the map (content/placeCards.ts).
+    src: "/map/photos/bourg-boulevard.jpg",
+    focus: [0.08, 0.5],
+    shade: 0.5,
+    place: { fr: "Le boulevard", en: "The boulevard" },
+    sentence: { fr: "Flâner sur le boulevard, face au lagon", en: "Stroll along the boulevard, facing the lagoon" },
+    alt: {
+      fr: "Le boulevard de Sainte-Anne, ses cocotiers et le lagon turquoise au pied des rochers",
+      en: "The boulevard of Sainte-Anne, its coconut palms and the turquoise lagoon at the foot of the rocks",
+    },
+  },
 ];
