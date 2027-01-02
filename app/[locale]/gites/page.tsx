@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BookCta } from "@/components/BookCta";
 import { UnitCard } from "@/components/UnitCard";
-import { business } from "@/content/business";
 import { getDictionary, isLocale } from "@/content/dictionaries";
 import { units, type UnitSlug } from "@/content/units";
+import { metadataOf } from "@/lib/seo";
 
 // Focus keeps the subject inside the crops, down to a phone screen. hoverIndex points into unit.photos,
 // so the second photo always belongs to the same gîte.
@@ -17,13 +17,7 @@ const UNIT_CARD_PHOTOS: Record<UnitSlug, { focus: string; hoverIndex: number; ho
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/gites">): Promise<Metadata> {
   const { locale } = await params;
-  if (!isLocale(locale)) return {};
-  const dict = getDictionary(locale);
-
-  return {
-    title: `${dict.nav.units} — ${business.name}`,
-    description: dict.home.introText,
-  };
+  return isLocale(locale) ? metadataOf("units", locale) : {};
 }
 
 export default async function UnitsPage({ params }: PageProps<"/[locale]/gites">) {

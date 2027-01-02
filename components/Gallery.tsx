@@ -1,22 +1,26 @@
 import Image from "next/image";
-import { business } from "@/content/business";
+import type { Locale } from "@/content/dictionaries";
+import { photoAlt } from "@/content/photoAlts";
 
 interface GalleryProps {
   images: string[];
+  locale: Locale;
   labels: { close: string; previous: string; next: string };
+  // The apartment shown, when the group shows one.
   altPrefix?: string;
   // Place of the first image among all the photographs of the page, which the viewer walks through.
   offset?: number;
   total?: number;
 }
 
-export function Gallery({ images, labels, altPrefix = business.name, offset = 0, total = images.length }: GalleryProps) {
+export function Gallery({ images, locale, labels, altPrefix, offset = 0, total = images.length }: GalleryProps) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
       {images.map((src, index) => {
         const place = offset + index;
         const anchorId = `photo-${place}`;
-        const alt = `${altPrefix}, Sainte-Anne — photo ${place + 1}`;
+        const described = photoAlt(src)[locale];
+        const alt = altPrefix ? `${altPrefix} — ${described}` : described;
 
         return (
           <div key={src}>

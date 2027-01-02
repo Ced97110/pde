@@ -3,16 +3,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Reservation } from "@/components/Reservation";
-import { business } from "@/content/business";
 import { getDictionary, isLocale } from "@/content/dictionaries";
 import type { Locale } from "@/content/dictionaries";
 import { getUnitBySlug } from "@/content/units";
+import { metadataOf } from "@/lib/seo";
 import { parseStay, todayInGuadeloupe } from "@/lib/stay";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/reservation">): Promise<Metadata> {
   const { locale } = await params;
-  if (!isLocale(locale)) return {};
-  return { title: `${getDictionary(locale).booking.title} — ${business.name}` };
+  return isLocale(locale) ? metadataOf("reservation", locale) : {};
 }
 
 export default async function ReservationPage({ params, searchParams }: PageProps<"/[locale]/reservation">) {

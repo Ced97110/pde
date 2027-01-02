@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -16,9 +17,16 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { Walk } from "@/components/Walk";
 import { HERO_INTRO_BOOTSTRAP, HERO_PHOTO_FADE } from "@/lib/hero-intro";
 import { typographic } from "@/lib/typography";
+import { metadataOf } from "@/lib/seo";
 
 const BALCONY_PHOTO = "/images/chambre-balcon.webp";
 const HOST_PHOTO = "/images/gallery/2026-10-31-24.jpg";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  return isLocale(locale) ? metadataOf("home", locale) : {};
+}
+
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();

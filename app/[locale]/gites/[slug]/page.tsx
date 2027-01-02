@@ -6,10 +6,12 @@ import { business } from "@/content/business";
 import { getDictionary, isLocale, locales } from "@/content/dictionaries";
 import type { Locale } from "@/content/dictionaries";
 import { lowestWeeklyRate } from "@/content/pricing";
+import { photoAlt } from "@/content/photoAlts";
 import { units, getUnitBySlug } from "@/content/units";
 import { Gallery } from "@/components/Gallery";
 import { GalleryKeys } from "@/components/GalleryKeys";
 import { UnitCard } from "@/components/UnitCard";
+import { pageMetadata } from "@/lib/seo";
 
 // The three gîtes are prerendered; only unknown slugs resolve at request time, then 404.
 export const instant = false;
@@ -25,10 +27,14 @@ export async function generateMetadata({
   const unit = getUnitBySlug(slug);
   if (!isLocale(locale) || !unit) return {};
 
-  return {
-    title: `${unit.name} — ${business.name}`,
+  const place = locale === "fr" ? "appartement à Sainte-Anne, Guadeloupe" : "apartment in Sainte-Anne, Guadeloupe";
+  return pageMetadata({
+    locale,
+    path: `/gites/${unit.slug}`,
+    title: `${unit.name}, ${place} — ${business.name}`,
     description: unit.description[locale],
-  };
+    image: { name: unit.slug, alt: `${unit.name} — ${photoAlt(unit.photos[0])[locale]}` },
+  });
 }
 
 export default async function UnitPage({ params }: PageProps<"/[locale]/gites/[slug]">) {
@@ -61,7 +67,7 @@ export default async function UnitPage({ params }: PageProps<"/[locale]/gites/[s
       <div className="relative h-[60svh] min-h-80">
         <Image
           src={unit.photos[0]}
-          alt={`${unit.name} — ${unit.floor[locale]}`}
+          alt={`${unit.name} — ${photoAlt(unit.photos[0])[locale]}`}
           fill
           priority
           sizes="100vw"
@@ -120,7 +126,7 @@ export default async function UnitPage({ params }: PageProps<"/[locale]/gites/[s
       <section id="gallery">
         <h2 className="text-persienne">{dict.nav.gallery}</h2>
         <div className="mt-5">
-          <Gallery images={unit.photos} labels={dict.gallery} altPrefix={unit.name} />
+          <Gallery images={unit.photos} locale={locale} labels={dict.gallery} altPrefix={unit.name} />
           <GalleryKeys />
         </div>
       </section>

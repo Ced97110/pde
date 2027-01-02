@@ -1,69 +1,48 @@
-# Passation — site Les Eaux Bleues : rendre le chargement très rapide (rédigée le 02/01/2027)
+# Passation — site Les Eaux Bleues (rédigée le 02/01/2027, après la vitesse, l'attente de la carte et trois photos)
 
-**Mission de la prochaine session**, mot du propriétaire : « nous devons nous assurer que le site se charge ultra rapidement ». Rien n'a encore été fait pour cela : cette passation donne l'état mesuré, les causes visibles et la méthode.
+Lire d'abord `AGENTS.md` (ce Next.js n'est pas celui que vous connaissez), puis les sections de `_ref/STATUS.md` à partir de « Loading speed: the first corrections » : problèmes, causes, solutions, mesures.
 
-**Mise à jour du 02/01/2027 : points 1 à 5 ci-dessous traités sur la branche, et en ligne sur `main` (https://pde-rho.vercel.app). Résultats, causes et ce qui reste : dernière section de `_ref/STATUS.md`. Le tableau et la liste ci-dessous décrivent l'état d'AVANT. Règle du propriétaire : gagner en rapidité sans perdre en qualité. Carte en deux temps : « pas maintenant » (propriétaire). Pour changer une image, lui donner un nouveau nom : elles sont gardées un mois chez le visiteur.**
+## État
+- En ligne : https://pde-rho.vercel.app, `main` = `00a35b9`. La branche `claude/admiring-dirac-mtvrow` a les mêmes fichiers du site, plus cette passation.
+- Le propriétaire n'a pas encore dit ce qu'il pense, sur son téléphone, de la carte, du nouvel indicateur de chargement et des trois photos.
+- **Une autre session travaille parfois sur `main`** : toujours `git fetch origin main` et fusionner avant d'envoyer, jamais d'envoi forcé.
+- Ne pousser sur `main` que sur le mot du propriétaire, à chaque fois, en un seul envoi. Pas de PR sans demande. Lui répondre en français, court, avec des images du résultat.
 
-Lire d'abord `AGENTS.md` (ce Next.js n'est pas celui que vous connaissez : lire `node_modules/next/dist/docs/` avant de toucher aux images, aux polices ou au chargement), puis la dernière section de `_ref/STATUS.md`.
+## Fait dans cette session, tout est en ligne
+1. **Vitesse.** Accueil chargé en 3,3 s au lieu de 7,7 s (serveur local, 4G lente simulée). Photos du menu et du récit après la page, gsap retiré des pages intérieures, carte en AVIF, images gardées un mois chez le visiteur.
+2. **Attente de la carte.** Pourcentage réellement reçu, message si la connexion est lente, trois essais par fichier, puis « Réessayer » (`lib/map3d/download.ts`, `components/MapLoader.tsx`).
+3. **Trois photos du propriétaire** ajoutées au récit de l'accueil (`content/walk.ts`) : marché de la plage, boulevard, coucher de soleil. Le récit compte huit photos. Marché et boulevard sont aussi sur la carte (`content/placeCards.ts`).
 
-## État du dépôt
-- `main` = `238e1e7` : tout le site, en ligne ; le propriétaire l'a vu sur son téléphone le 02/01/2027, « tout s'affiche bien ».
-- `claude/admiring-dirac-mtvrow` : `main` plus des commits de notes seulement (dont cette passation). **Si votre session part de `main`, récupérez cette branche pour lire les notes à jour.**
-- Ne pousser sur `main` que sur le mot du propriétaire, à chaque fois, en un seul envoi (chaque envoi lance trois constructions Vercel). Pas de PR sans demande.
+## Décisions du propriétaire à respecter
+- « Gagner en rapidité sans perdre en qualité ».
+- Carte en deux temps (légère puis nette) : « Pas maintenant ». Ne pas la commencer sans son accord.
+- Ne pas raccourcir ni réordonner le récit sans lui demander ; y ajouter ses photos est prévu.
 
-## Mesure de départ (02/01/2027, build de production, Chromium, premier chargement sans défiler)
-Outil : `_ref/perf/measure.mjs` (mode d'emploi en tête du fichier). Poids transférés, en ko.
+## Suite possible (rien n'est décidé)
+1. **Référencement** : corrigé sur la branche le 02/01/2027, **pas encore sur `main`** (détail : dernière section de `_ref/STATUS.md`). Reste à demander au propriétaire : l'adresse définitive (une seule ligne à changer, `SITE_URL` dans `content/business.ts`), la position exacte de la maison, le SIRET et l'hébergeur des mentions légales, le sort de l'ancien site. Puis Google Search Console, avec son compte.
+2. Voile des photos du récit : il éteint le soleil du coucher. Solution proposée, sans réponse : n'assombrir que le bas, sur les huit photos. Cela demande un dégradé, que `e2e/design-system.spec.ts` interdit hors du menu : accord du propriétaire d'abord.
+3. Phrases du marché, du boulevard et du soir : écrites par Claude, proposées au propriétaire, qui a fait mettre en ligne sans les changer.
+4. Droits des trois photos : question posée pour les deux premières ; il a répondu « Pousser sur main » sans la confirmer en toutes lettres. Jamais posée pour le coucher de soleil.
 
-| Page | Téléphone (Pixel 7) | Ordinateur (1440) | Dont |
-|---|---|---|---|
-| `/fr` accueil | 1 437 | 1 406 | images 1 117 ; JS 220 |
-| `/fr/situation` | 2 294 | 2 482 | carte 3D 1 548 à 1 724 ; JS 399 |
-| `/fr/galerie` | 1 363 | 832 | images 1 039 sur téléphone, 506 sur ordinateur |
-| `/fr/gites/sapotille` | 603 | 679 | images 279 à 351 |
-| `/fr/reservation` | 523 | 490 | JS 228 ; images 191 |
-| `/fr/tarifs` | 509 | 478 | JS 220 ; images 191 |
+## Jamais vérifié
+- Un vrai téléphone, Safari, Firefox (carte, indicateur, récit). Lighthouse.
+- Le retour automatique de la carte quand le réseau revient, et un serveur muet dans le navigateur (test unitaire seulement).
+- La plongée de la carte arrêtée à mi-chemin avec les fichiers AVIF, qui sont compressés avec perte (l'île entière, elle, a été comparée).
+- La photo du héros : 2,1 s avant comme après en local ; sa priorité haute n'a pas pu être jugée.
 
-Partout : JS 220 ko, polices 69 ko, CSS 14 ko.
-D'un lancement à l'autre, la galerie et les fiches varient (galerie téléphone : 1 363 puis 1 125 ko ; fiche : 603 puis 517) : les images chargées à la demande n'arrivent pas toutes avant la fin de la mesure. Les autres pages sont stables à 1 ko près. Comparer plusieurs lancements avant de conclure sur ces deux pages.
-**Les temps ne sont pas mesurés** : sur localhost, sans réseau bridé, ils ne valent rien (LCP lu entre 44 et 300 ms). Aucune mesure sur le site en ligne, aucun Lighthouse, aucune donnée de vrais visiteurs.
+## Pour travailler
+- **Remplacer une image = lui donner un nouveau nom de fichier** (cache d'un mois, `next.config.ts`).
+- Ajouter une photo au récit : le fichier dans `public/images/`, une entrée dans `content/walk.ts`, puis `STEPS` et la liste des photos dans `e2e/walk.spec.ts`, et la liste de `e2e/speed.spec.ts`. Régler `shade` au minimum qui garde 4,5:1 : mesurer plusieurs valeurs avec `worstWhiteContrast` (`e2e/contrast.ts`), à 1440 et 390 px. Les trois dernières demandaient 0,50 à 0,52.
+- Changer `terrain.jpg`, `shade-dusk.jpg` ou `satellite-2048.jpg` : relancer `_ref/carte/scripts/alleger.py`.
+- Tests : `pnpm build`, `npx next start -p 3000`, puis `pnpm exec playwright test -c pw.local.config.ts --trace off e2e/<suite>.spec.ts`. Sans `-c pw.local.config.ts`, le navigateur n'est pas trouvé. Arrêter l'ancien `next-server` avant de reconstruire, sinon on teste l'ancien site. Ne lancer que ce qui a changé ; au plus trois suites en parallèle.
+- Mesurer : `node _ref/perf/measure.mjs` (mode d'emploi en tête ; `NET=4g`, `ROUTES=`, `BASE=https://pde-rho.vercel.app`). L'adresse est autorisée dans l'environnement « stem » ; ailleurs, la demander.
+- Juste après une mise en ligne, `/_next/image` a répondu 400 une fois, puis 200 : redemander avant de chercher un défaut.
+- La mémoire de Claude contient les notes générales du propriétaire, pas celles de ce dépôt : tout s'écrit ici et dans `_ref/STATUS.md`.
+- Sous-agents : Sonnet par règle, quatre au plus à la fois.
 
-## Ce que la mesure montre (faits), du plus lourd au plus léger
-1. **Situation : la carte charge 1,5 à 1,7 Mo dès l'arrivée**, sans défiler : `/map/terrain.jpg` 652 ko, `coast.webp` 323, `satellite-2048.jpg` 264, `shade-dusk.jpg` 234, `relief-1024.bin.gz` 242, plus three.js (JS 399 ko au lieu de 220). Cause : la carte se charge « deux écrans avant d'entrer dans l'écran » (`components/IslandMap.tsx`), et sur cette page elle est à moins d'un écran du haut depuis le 02/01. Sur l'accueil elle est au pied de la page, donc ce poids n'y est pas au premier chargement.
-2. **Accueil : 1,1 Mo d'images au premier écran.** Les photos du récit partent toutes tout de suite et en 1920 px de large même sur téléphone : `allee-plage.jpg` 278 ko, `restaurants.jpg` 203, `vue-balcon.jpg` 196, `nautique.jpg` 92. Le test « has the first photograph ready before the first notch » (`e2e/walk.spec.ts`) veut la première prête ; rien ne dit que les quatre doivent l'être.
-3. **Toutes les pages intérieures chargent 191 ko de photos qu'on ne voit pas** : `2026-10-14-52.jpg` (89 ko) et `2026-10-14-43.jpg` (58 ko) reviennent sur Tarifs, Réservation et les fiches. Ce sont des photos d'appartement ; hypothèse non vérifiée : celles du menu plein écran, chargées alors qu'il est fermé.
-4. **Galerie sur téléphone : 1 039 ko et 65 requêtes** au premier chargement, le double de l'ordinateur. Non expliqué : vérifier si les vignettes hors écran ou les grandes images de la visionneuse (`components/Gallery.tsx`, `loading="lazy"` dans un bloc `display: none`) partent quand même.
-5. **220 ko de JS sur chaque page**, même Tarifs qui n'a rien d'interactif. Non décomposé : gsap, lenis, le logo 3D du pied de page (three.js, chargé près du pied), le sélecteur de dates. Lire la sortie de `next build` et un analyseur de paquets avant de conclure.
-6. Polices : 69 ko, deux familles (Inter, Neo Saphion). Non examiné.
-
-## Méthode proposée (de moi, pas décidée par le propriétaire)
-- **D'abord mesurer en conditions réelles**, avant de changer quoi que ce soit : téléphone moyen, 4G bridée. Deux voies : Lighthouse avec le Chromium installé (`/opt/pw-browsers/chromium`, `--headless --no-sandbox`) sur le build local ; ou l'API PageSpeed (`www.googleapis.com/pagespeedonline/v5/runPagespeed?url=…&strategy=mobile`, hôte autorisé par le réseau de la session) sur l'adresse en ligne. **Ni l'une ni l'autre n'a été essayée.** L'adresse du site en ligne n'est pas dans le dépôt : la demander au propriétaire.
-- **Fixer des seuils avec le propriétaire**, puis les écrire dans un test pour qu'ils ne reculent pas. Proposition de départ : plus grand élément affiché (LCP) sous 2,5 s sur téléphone en 4G ; premier chargement sous 600 ko hors carte ; rien de la carte avant qu'on s'en approche. « Ultra rapidement » est son seul mot : lui demander ce qu'il ressent comme lent, et sur quel appareil.
-- **Ordre conseillé**, par gain pour le visiteur : (3) les photos invisibles de toutes les pages, correction petite ; (2) les photos du récit, tailles et moment du chargement ; (1) la carte de Situation ; (4) la galerie ; (5) le JS commun.
-- Une correction à la fois, mesurée avant et après avec le même outil, notée dans `_ref/STATUS.md` (problème, cause, solution, test qui le refuse).
-
-## Ce qu'il ne faut pas casser
-- Les choix du propriétaire, chacun tenu par un test : le récit à la molette et ses images nettes (`e2e/walk.spec.ts`), le héros et son palmier (`e2e/hero.spec.ts`), les cartes plein écran nettes (`e2e/units.spec.ts` « serves images sharp enough »), la carte 3D et ses photos (`e2e/map.spec.ts`), le style (`e2e/design-system.spec.ts`). Alléger une image ne doit pas la rendre floue : ces tests mesurent la netteté.
-- Ne lancer que les tests de ce qui a changé ; un seul contrôle par travail, après relecture.
-- Sous-agents : Sonnet par règle ; environ quatre à la fois sur cette machine.
-
-## Pièges utiles pour ce chantier
-- `pkill -f next-server` avant chaque `next start`, sinon on mesure l'ancien build.
-- Sans carte graphique, Chromium dessine lentement : un temps d'animation ou un LCP lu ici n'est pas celui d'un vrai appareil (voir le test `host` dans `_ref/STATUS.md`, « Ready to merge into main »).
-- Une capture pleine page montre des trous là où les images sont chargées à la demande : ce n'est pas une image manquante.
-- La mémoire de Claude attachée à ces sessions contient les notes générales du propriétaire, pas celles de ce dépôt : tout s'écrit ici.
-
-## Référencement (SEO) : constat du 02/01/2027, rien de corrigé
-Question du propriétaire : « qu'est-ce qui pourrait impacter négativement le SEO du site ? ». Lu sur le build de production et dans le code. Les corrections n'ont pas encore été demandées.
-1. Titre et description identiques à ceux de l'accueil sur les pages sans `generateMetadata` propre : seules les fiches et la réservation ont un titre à elles, et la réservation garde la description de l'accueil (`app/[locale]/layout.tsx`).
-2. `/robots.txt` et `/sitemap.xml` répondent 404.
-3. Ni `canonical` ni `hreflang` : le français et l'anglais ne sont pas reliés ; `/reservation?unit=…` peut compter comme une page distincte.
-4. `/` redirige vers `/fr` en 307, temporaire (`proxy.ts`).
-5. Aucune balise Open Graph : pas d'image ni de résumé quand on partage un lien.
-6. Données structurées (`lodgingStructuredData`, `content/business.ts`) sans adresse web, photo, coordonnées ni prix.
-7. Poids des pages : le chantier de vitesse ci-dessus.
-8. Textes alternatifs de la galerie génériques (« … photo 12 », `components/Gallery.tsx`).
-
-À demander au propriétaire, les points 2, 3, 5 et 6 en dépendent : **l'adresse définitive du site**. Et aussi : l'ancien site (ancien nom, ancien domaine) était-il référencé, et redirige-t-il ? Les trois projets Vercel sont-ils tous accessibles en public (contenu en triple) ?
+## Référencement (SEO)
+Les huit points du constat sont traités : voir « Search engines: the corrections » dans `_ref/STATUS.md`. Seules les coordonnées GPS manquent, exprès : la position de la maison n'est qu'une estimation.
+À demander au propriétaire : l'ancien site (gites-sainte-anne.com) était-il référencé, et redirigera-t-il ? Les trois projets Vercel sont-ils tous publics ?
 Garder les trois avis sans date ni source (décision du propriétaire) : ne pas les déclarer comme avis notés.
 
 ## Reste de l'évaluation du design, non traité

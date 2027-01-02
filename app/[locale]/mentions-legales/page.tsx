@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDictionary, isLocale } from "@/content/dictionaries";
 import { business } from "@/content/business";
+import { metadataOf } from "@/lib/seo";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]/mentions-legales">): Promise<Metadata> {
+  const { locale } = await params;
+  return isLocale(locale) ? metadataOf("legal", locale) : {};
+}
 
 export default async function LegalNoticePage({
   params,

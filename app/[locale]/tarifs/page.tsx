@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDictionary, isLocale } from "@/content/dictionaries";
 import { seasons, weeklyRates, policies } from "@/content/pricing";
 import { getUnitBySlug } from "@/content/units";
 import { BookCta } from "@/components/BookCta";
+import { metadataOf } from "@/lib/seo";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]/tarifs">): Promise<Metadata> {
+  const { locale } = await params;
+  return isLocale(locale) ? metadataOf("pricing", locale) : {};
+}
 
 export default async function PricingPage({ params }: PageProps<"/[locale]/tarifs">) {
   const { locale } = await params;

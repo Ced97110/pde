@@ -23,7 +23,7 @@ test.describe("layout at 1440px", () => {
   });
 
   test("opens on the name of the page, and ends on the booking", async ({ page }) => {
-    await expect(page).toHaveTitle(/^Nos appartements — /);
+    await expect(page).toHaveTitle(/^Nos trois appartements/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nos appartements");
     await expect(page.locator("main .book-cta").getByRole("link", { name: "Réserver" })).toHaveAttribute("href", "/fr/reservation");
   });

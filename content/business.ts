@@ -1,4 +1,10 @@
+import { weeklyRates } from "./pricing";
+
 export type Locale = "fr" | "en";
+
+// The address of the site on line, without a slash at the end. Canonical links, sitemap, shared links and structured data
+// all read it: to move to a domain name, change this line only, then redirect the former address to the new one.
+export const SITE_URL = "https://pde-rho.vercel.app";
 
 export const business = {
   name: "Les Eaux Bleues",
@@ -35,10 +41,21 @@ export const business = {
   },
 } as const;
 
+function priceRange(locale: Locale): string {
+  const prices = weeklyRates.flatMap(({ high, mid, low }) => [high, mid, low]);
+  return `${Math.min(...prices)}–${Math.max(...prices)} € ${locale === "fr" ? "par semaine" : "per week"}`;
+}
+
+// No coordinates: the position of the house is an estimate (_ref/carte/lieux.json) until the owner confirms it.
+// No rating either: the three reviews have neither date nor source.
 export function lodgingStructuredData(locale: Locale): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "LodgingBusiness",
+    "@id": `${SITE_URL}/#residence`,
+    url: `${SITE_URL}/${locale}`,
+    image: ["residence", "maracudja", "sapotille", "carambole"].map((name) => `${SITE_URL}/images/share/${name}.jpg`),
+    priceRange: priceRange(locale),
     name: business.name,
     alternateName: business.alternateName,
     description: business.tagline[locale],
