@@ -48,6 +48,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             alt=""
             fill
             preload
+            fetchPriority="high"
             quality={60}
             sizes="max(100vw, 150vh)"
             className="object-cover"

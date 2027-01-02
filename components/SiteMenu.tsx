@@ -62,6 +62,15 @@ export function SiteMenu({ entries, links, book, phone, address, labels }: SiteM
   const [state, setState] = useState<MenuState>("closed");
   // The handlers need the current state before React has rendered it.
   const stateRef = useRef<MenuState>("closed");
+  // The photos are not seen until the menu opens: they come once the page has loaded, never at its expense, but ahead
+  // of the click, or the columns would arrive empty. Opening the menu sooner shows them, which loads them too.
+  const [isPageLoaded, setIsPageLoaded] = useState(false);
+  useEffect(() => {
+    const onLoad = () => setIsPageLoaded(true);
+    if (document.readyState === "complete") onLoad();
+    else window.addEventListener("load", onLoad, { once: true });
+    return () => window.removeEventListener("load", onLoad);
+  }, []);
   const expanded = state === "opening" || state === "open";
 
   const go = useCallback((next: MenuState) => {
@@ -195,13 +204,13 @@ export function SiteMenu({ entries, links, book, phone, address, labels }: SiteM
                 data-last={last ? "closing" : undefined}
               >
                 <span className="site-menu-photo">
-                  {/* Loaded ahead, or the columns would arrive empty. The height drives the crop of these landscape photos. */}
+                  {/* The height drives the crop of these landscape photos. */}
                   <Image
                     src={entry.photo}
                     alt=""
                     fill
                     sizes="(max-width: 767.98px) 100vw, max(52vw, 120vh)"
-                    loading="eager"
+                    loading={isPageLoaded ? "eager" : "lazy"}
                     fetchPriority="low"
                   />
                 </span>

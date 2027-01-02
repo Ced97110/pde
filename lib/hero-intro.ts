@@ -1,6 +1,14 @@
 // Runs inline before first paint: the title never flashes before the intro hides it, and the page knows
-// that motion is allowed (html[data-motion] in app/globals.css).
-export const HERO_INTRO_BOOTSTRAP = `try {
+// that motion is allowed (html[data-motion] in app/globals.css). html[data-loading] holds back the pictures of the
+// story until the page has loaded, or until the visitor starts to scroll.
+export const HERO_INTRO_BOOTSTRAP = `(() => {
+  const root = document.documentElement;
+  const done = () => { delete root.dataset.loading; };
+  root.dataset.loading = "";
+  addEventListener("load", done, { once: true });
+  addEventListener("scroll", done, { once: true, passive: true });
+})();
+try {
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     document.documentElement.dataset.motion = "live";
     if (!sessionStorage.getItem("hero-intro-seen")) {

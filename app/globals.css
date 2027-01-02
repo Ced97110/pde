@@ -584,6 +584,12 @@ html[data-motion="live"] .walk-stage[data-live] .walk-pin {
   height: 100svh;
 }
 
+/* The pictures of the stage lie one over the other, so the browser takes them all for visible and asks for them at once.
+   All but the first wait until the page has loaded (lib/hero-intro.ts): the hero comes before them. */
+html[data-loading] .walk-step + .walk-step > img {
+  display: none;
+}
+
 /* Each picture rises over the one before like a curtain pulled up (--in, from 0 to 1, components/Walk.tsx): two sharp
    photographs, never a blur of both. */
 html[data-motion="live"] .walk-stage[data-live] .walk-step {
@@ -1276,6 +1282,17 @@ html:has(.site-menu[open]) {
   position: absolute;
   top: 100%;
   left: 0;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .roll-letter {
+    transition: transform 0.6s cubic-bezier(0.52, 0, 0, 1) calc(var(--i) * 8ms);
+  }
+
+  :is(a, button, summary):is(:hover, :focus, :focus-within) .roll-letter {
+    transform: translateY(-100%);
+    transition-delay: calc(var(--i) * 10ms);
+  }
 }
 
 /* The stage ends one screen below the photo, so the photo only sticks while the next section covers it.

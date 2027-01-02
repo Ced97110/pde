@@ -351,6 +351,8 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
       loaded.anisotropy = renderer.capabilities.getMaxAnisotropy();
       return loaded;
     });
+  // AVIF weighs about half of the JPEG it was made from. Browsers that cannot read it take the JPEG.
+  const light = (name: string, load: (url: string) => Promise<THREE.Texture>): Promise<THREE.Texture> => load(`/map/${name}.avif`).catch(() => load(`/map/${name}.jpg`));
   const coarseRelief = () => fetch("/map/relief.bin").then((response) => response.arrayBuffer());
   // The relief is stored compressed. Browsers that cannot unpack it keep the coarse one, unpacked.
   const packedRelief = async (url: string) => {
@@ -365,10 +367,10 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   // Light pictures of the whole archipelago: 45 m per pixel is as sharp as the screen shows the whole island.
   const [reliefBuffer, texture, firstTerrain, coast, shade] = await Promise.all([
     packedRelief(isSmall ? "/map/relief.bin.gz" : "/map/relief-1024.bin.gz").catch(coarseRelief),
-    loader.loadAsync("/map/satellite-2048.jpg").then(prepare),
-    data("/map/terrain.jpg"),
+    light("satellite-2048", (url) => loader.loadAsync(url)).then(prepare),
+    light("terrain", data),
     data("/map/coast.webp"),
-    data("/map/shade-dusk.jpg"),
+    light("shade-dusk", data),
   ]);
   let terrain = firstTerrain;
   const relief = new Uint16Array(reliefBuffer);

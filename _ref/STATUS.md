@@ -556,3 +556,26 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 
 ## Search engines: what may harm the site, nothing changed yet (2027-01-02)
 - Read on the production build: same title and description on most pages, no robots.txt, no sitemap, no canonical nor hreflang, temporary redirect of `/`, no Open Graph, thin structured data, generic alt texts in the gallery. List, files and questions for the owner: _ref/HANDOFF.md, "Référencement (SEO)". The owner continues in a new session.
+
+## Loading speed: the first corrections (2027-01-02)
+- Owner's rule: "gain speed without losing quality". No photograph was made smaller or more compressed; the map was compared before and after.
+- Measured on a production build, Chromium as a Pixel 7, 1.6 Mbit/s, 150 ms, processor four times slower (`NET=4g node _ref/perf/measure.mjs`; 3 runs of the home page, 2 of the map, within 1 %):
+  | | Before | After |
+  |---|---|---|
+  | Home page loaded | 7.7 s | 3.3 s |
+  | Situation loaded (one run, map not counted) | 5.3 s | 2.0 s |
+  | Situation, last file of the map | 12.9 s | 10.3 s |
+  | Gallery loaded (one run) | 5.9 s | 4.8 s |
+  | Prices loaded (one run) | 2.7 s | 1.7 s |
+  | First text, every page | 0.8 s | 0.8 s |
+  | Photograph of the hero | 2.1 s | 2.1 s |
+- Problem: every page loaded 191 kB of photographs nobody sees. Cause: the photos of the closed menu were `loading="eager"`. Fix (components/SiteMenu.tsx): they come after the `load` event, ahead of the click; opening the menu sooner loads them too. The total weight is the same, its moment is not.
+- Problem: the whole story (0.9 MB) loaded with the hero. Cause: its pictures lie one over the other on the stage, so `loading="lazy"` takes them all for visible. Fix: `html[data-loading]`, set by the inline script of lib/hero-intro.ts, hides all but the first until `load` or the first scroll (app/globals.css). Without JavaScript nothing is held back.
+- Problem: gsap (about 50 kB) on pages with nothing to animate. Cause: components/RollingLabel.tsx, in the footer. Fix: the same movement in CSS; the gsap curve was exactly cubic-bezier(0.52, 0, 0, 1). gsap still shows in the network list of those pages: it is Next fetching the home page ahead of a click on the logo. Kept on purpose.
+- Problem: the map weighs 1.5 to 1.7 MB. Fix: AVIF copies of terrain, shade-dusk and satellite-2048 (1,149 kB to 596), JPEG kept for browsers without AVIF (`light` in lib/map3d/scene.ts). Made by _ref/carte/scripts/alleger.py: run it again after changing one of those JPEG files. Map rendered before and after: mean difference 0.5 to 0.7 level out of 255, 31 at most, nothing seen by eye. WebP was tried and dropped: it halves the colours, which are measures in terrain.jpg.
+- Cache: pages were already static and cached a year by the server, scripts a year by the browser. Map and logo were asked for again at each visit (max-age=0), photographs every 4 hours; now a month (next.config.ts). **Consequence: to change a picture, give the new file a new name**, or returning visitors keep the old one for up to a month.
+- The phone gallery was no fault: thumbnails within reach of the screen; the viewer loads nothing while closed.
+- Hero: `fetchPriority="high"` added, no gain measurable here. Cause: the local server (HTTP/1.1) shares the line equally between files and ignores priorities. Only the site on line can tell.
+- Problem: e2e/units.spec.ts "keeps the white text readable on each photo at 1440px" failed one time in four (4.42 for 4.5). Cause: the shot was taken when the photo was downloaded, not always drawn. Fix: the test waits for it to be drawn; 12 out of 12 since. Threshold untouched.
+- Tests: e2e/speed.spec.ts (order of the photographs, menu, weight of the scripts, cache). Suites of everything touched pass: walk, hero, header, footer, gallery, design-system, units, host, beach, navigation, map, reservation, page-layout.
+- Not done: three.js (about 180 kB) still loads at once on Situation, as the map is near the top; 70 kB of React and 46 kB of Next on every page are the price of the framework. Not checked: the site on line, Lighthouse, a real phone, Safari, Firefox.

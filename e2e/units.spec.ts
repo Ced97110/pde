@@ -128,6 +128,8 @@ for (const [width, height] of [[1440, 900], [768, 1024], [390, 844]]) {
       const caption = card.locator(".unit-card-caption");
       await caption.scrollIntoViewIfNeeded();
       await expect.poll(() => card.locator(".unit-card-media > img").evaluate((el: HTMLImageElement) => el.complete && el.naturalHeight > 0)).toBe(true);
+      // Downloaded is not yet drawn: without this the shot sometimes reads the bare card.
+      await card.locator(".unit-card-media > img").evaluate((el: HTMLImageElement) => el.decode().then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))));
       await expect(caption).toHaveCSS("color", "rgb(255, 255, 255)");
 
       for (const text of [caption, card.locator(".unit-card-cue")]) {
