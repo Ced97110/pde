@@ -1,9 +1,71 @@
-# Passation — site Les Eaux Bleues : carte, nom, logo (30/12/2026, soir)
+# Passation — site Les Eaux Bleues : évaluation du design, style unifié, parcours de réservation (02/01/2027)
 
-Branche : `claude/busy-fermat-w2yfpj` (dernier état poussé). **Ne pas pousser sur `main` sans l'accord explicite du propriétaire. Pas de PR sans demande.**
-Lire d'abord `_ref/STATUS.md` (journal des problèmes, causes et solutions) et `AGENTS.md`.
+Branche : `claude/admiring-dirac-mtvrow`, dernier état poussé : commit `789c3ac` plus celui de cette passation. Cinq commits au-dessus de `9126bea`. **Rien n'est fusionné dans `main`. Ne pas pousser sur `main` sans l'accord explicite du propriétaire. Pas de PR sans demande.**
+Lire d'abord `AGENTS.md`, puis la dernière section de `_ref/STATUS.md` (« Design review, one style, booking path », problèmes, causes et solutions de cette session).
 
-## Où en est la carte
+## Ce que la session a fait
+Le propriétaire a demandé une évaluation de l'interface par un « senior designer », puis a validé les corrections chantier par chantier. Deux causes trouvées : chaque pièce avait été dessinée seule, et le même bouton « Réserver » menait à deux endroits.
+
+1. **Style unifié** (`fac434c`, `6138bd6`)
+   - Menu plein écran : polices du site (Neo Saphion pour les noms, Inter pour le reste), bleu nuit et encre dorée du pied de page, bouton « Réserver » carré blanc. Plus de Figtree, plus de bouton arrondi.
+   - Un appartement se résume partout pareil : `lib/unitFacts.ts` (`unitFacts` : surface · personnes · vue ; `unitFromPrice` : « Dès … / semaine »). Utilisé par le menu, les cartes de l'accueil et les cartes « autres appartements ».
+   - Avis de l'accueil en texte courant comme sur la page Avis (`components/ReviewCard.tsx`, plus de variante `large`) ; section resserrée (plus de `min-h-[70svh]`).
+   - Menu et pied de page listent les mêmes six pages : `lib/siteLinks.ts`.
+2. **Parcours de réservation** (`a467bdf`)
+   - Tous les « Réserver » mènent à `/[locale]/reservation` (avant : le menu et les fiches menaient à `/contact`).
+   - Depuis une fiche : `/reservation?unit=<slug>` ; l'appartement est déjà choisi, en tête de liste, et le paramètre survit au choix des dates (`preferred` dans `components/Reservation.tsx`).
+   - À côté du calendrier, tant qu'aucune date n'est choisie : `.stay-notes` (rien à payer maintenant, règle de durée, acompte, téléphone).
+   - `components/BookCta.tsx` : bouton « Réserver » et téléphone au pied de Tarifs, Photos, Situation, Avis. Une ligne de la page Contact renvoie vers la réservation.
+3. **Location à la semaine seulement** (`0cc274f`) — décision du propriétaire le 02/01/2027.
+   - Un séjour fait 1 à 12 semaines entières (`WEEK`, `MAX_NIGHTS = 84`, `isWholeWeeks` dans `lib/stay.ts`) ; `parseStay` refuse toute autre durée.
+   - Calendrier (`components/StayPicker.tsx`) : l'arrivée choisie, seuls les jours à +7, +14… restent nets (`data-off` sur les autres) ; cliquer un jour effacé recommence le choix de l'arrivée.
+   - La majoration de 15 € et le minimum de 3 nuits sont supprimés de `content/pricing.ts`, du calcul et des textes. Tarifs redit « Location à la semaine uniquement ».
+   - **Arrivée libre n'importe quel jour** : confirmé par le propriétaire (« Jour libre »). Ne pas restreindre au samedi.
+4. **En-tête et contact** (`789c3ac`)
+   - `components/HeaderBook.tsx` : « Réserver » dans l'en-tête des pages intérieures, à partir de 768 px ; absent de l'accueil (bouton flottant du héros) et de la réservation ; garde l'appartement depuis une fiche.
+   - Formulaire de contact : deux champs `type="date"` (arrivée, départ) à la place du champ libre ; l'action serveur les écrit en une ligne dans `dates`.
+
+## Choix antérieurs renversés, avec l'accord du propriétaire
+Chacun était protégé par un test, réécrit dans le même commit. Ne pas les « réparer » en revenant en arrière.
+- La police propre au menu (Figtree) et son bouton arrondi → `e2e/design-system.spec.ts` « sets the menu in the two families of the site ».
+- Les avis en grandes capitales sur l'accueil → `e2e/reviews.spec.ts`.
+- « Réserver » du menu et des fiches vers `/contact` → `e2e/header.spec.ts`, `e2e/hero.spec.ts`, `e2e/navigation.spec.ts`.
+- « Réserver » interdit dans la barre d'en-tête → interdit seulement sur l'accueil (`e2e/hero.spec.ts`).
+- Séjours à la nuit avec majoration → semaines entières (`lib/__tests__/stay.test.ts`, `e2e/navigation.spec.ts`).
+
+## État des vérifications
+- `pnpm exec tsc --noEmit` : propre. `pnpm test` : 106 tests passent.
+- e2e sur build de production, Chromium : toutes les suites touchées passent à leur dernier lancement (navigation, reservation, hero, header, design-system, page-layout, footer, reviews, units, map). **Jamais lancées depuis les changements : `beach`, `host`, `walk`** (rien n'y a été touché en principe). La suite entière n'a pas été lancée d'un seul coup.
+- `pnpm lint` : 3 erreurs dans `_ref/logo/tour-2/planche.js` (`require`), antérieures à la session, non corrigées.
+- Non vérifié : Safari, Firefox, un vrai téléphone, la version anglaise à l'œil (ses textes sont écrits et testés en partie), le site en production.
+
+## Ce qui reste de l'évaluation, non traité
+Dans l'ordre d'effet sur le visiteur, selon moi ; rien n'est décidé par le propriétaire.
+1. Accueil long de 12 750 px : six écrans de récit avant de voir un appartement. Les cartes donnent maintenant surface, vue et prix, mais restent après le récit.
+2. Cadrage des photos des cartes de l'accueil : Carambole montre un mur et un climatiseur, Maracudja une rambarde (`UNIT_CARD_PHOTOS` dans `app/[locale]/page.tsx`).
+3. Page « Situation » sans carte, alors que la carte 3D est sur l'accueil.
+4. Galerie : 41 photos sans ordre ni groupes, cuisine en premier, toilettes au même rang que la plage ; visionneuse en `:target` sans suivant ni précédent, noire plus d'une seconde en mode développement (`components/Gallery.tsx`).
+5. Texte courant à 14 px, graisse 300 : petit et maigre pour un public qui compte des personnes âgées. **Calé sur le site de référence et fixé par `e2e/design-system.spec.ts` : ne pas changer sans le demander.**
+6. Vides : pied de page de 800 px à moitié vide (`min-h-[60svh]`), page Avis avec trois avis sans date ni source.
+7. Liste des lieux sous la carte : dix colonnes serrées sur une ligne.
+8. Les avis de l'accueil, désormais en 14 px, restent discrets ; le propriétaire a accepté le resserrement, pas demandé plus.
+9. Dans la réservation, chaque appartement répète « Wifi gratuit / Premier petit-déjeuner offert » (voulu par le code, bruit selon moi).
+10. Formulaire de contact : « Nombre de personnes » reste un champ numérique simple ; le lien `/contact?gite=` fonctionne encore mais plus rien n'y mène.
+
+## Erreurs de mon évaluation, à ne pas reprendre
+- « Sur téléphone le récapitulatif est tout en bas » : faux en partie, une barre fixe apparaît en bas dès qu'un appartement est choisi.
+- « Les jours indisponibles ne se distinguent pas » : il n'existe aucune donnée de disponibilité ; la page envoie une demande que Marie-Claude confirme. Les jours passés sont déjà grisés.
+
+## Pièges de cette session
+- Arrêter `npx next start` laisse vivant son enfant `next-server`, qui sert l'ancien build : page sans styles, erreurs `undefined` côté serveur. `pkill -f next-server` avant de relancer. (Déjà noté le 01/01, retrouvé à mes dépens.)
+- Une classe posée sur un `.btn` pour le cacher (`display: none`) perd contre `.btn { display: inline-flex }` défini plus bas dans `globals.css` : écrire `.btn.ma-classe`.
+- `e2e/design-system.spec.ts` interdit hors du menu : dégradés, boutons arrondis, autres polices qu'Inter et Neo Saphion, graisses autres que 300 et 500, tailles hors de l'échelle 43 / 36,67 / 30,33 / 23,17 / 14 / 12 px, boutons d'une autre couleur que l'encre ou le blanc. Tout nouveau composant doit s'y tenir.
+- Une capture pleine page (`fullPage`) montre des trous là où les images sont chargées à la demande : faire défiler avant de conclure qu'une image manque.
+- La mémoire de Claude attachée à ces sessions contient les notes générales du propriétaire, pas celles de ce dépôt : tout ce qui concerne le projet s'écrit ici et dans `_ref/STATUS.md`.
+
+## Passation précédente (30/12/2026 – 01/01/2027), toujours valable
+
+### Où en est la carte
 - `components/IslandMap.tsx` : carte 3D (three.js, `lib/map3d/scene.ts`), bande de 9 lieux, survol de la route au clic.
 - Au clic (depuis le 01/01/2027) : la plongée, puis les photos du lieu prennent toute la carte, bord à bord (`components/PlacePhotos.tsx`, liste `photos` dans `content/placeCards.ts`) ; le texte reste dans les marges. Ajouter une photo = un fichier dans `public/map/photos/` et une ligne dans `photos`.
 - La photo couvre toute la carte sur tous les écrans ; texte et bande des lieux sont posés dessus. « Revenir à la carte » en haut à droite (ou Échap).
@@ -14,13 +76,13 @@ Lire d'abord `_ref/STATUS.md` (journal des problèmes, causes et solutions) et `
 - Essai « crépuscule » en place (routes dorées, lumières qui roulent, arcs de distance au survol, épingles blanches). La version de jour à routes bleues est le commit 4200547. Le propriétaire a choisi le crépuscule (30/12/2026).
 
 
-## Nom, textes et logo (30/12, soir)
+### Nom, textes et logo (30/12, soir)
 - La résidence s'appelle **Les Eaux Bleues** (`content/business.ts`). Le texte du propriétaire a été relu ligne par ligne et remis là où il manquait (phrase du propriétaire en tête de chaque fiche de la carte, `.island-lead`).
 - « Gîtes » remplacé par « appartements » dans tout le texte lu par le visiteur (FR et EN). Gardés exprès : les mots des clients dans deux avis, les adresses `/gites/...`, l'ancre `#gites`, le champ `gite` du formulaire.
 - Logo : le propriétaire a refusé un premier tour (`_ref/logo/`), puis choisi **A** du second (`_ref/logo/tour-2/`, `gen.py` le reconstruit). Il est en place : `public/brand/logo-eaux-bleues.svg` et `-light.svg`, en-tête, pied de page, logo 3D (`lib/logo3d/paths.ts`, `palette.ts`, `shoreShader.ts`). Ce qui fait le niveau attendu par le propriétaire est écrit dans `_ref/STATUS.md` (sceau, lettres fines, histoire avec quelqu'un, astuce de la ligne d'eau, courbes douces, un accent).
 - Aperçu Vercel : chaque envoi sur la branche lance trois constructions (projets `pde`, `pde-dyz9`, `pieddsleau`) ; grouper les envois.
 
-## Ce qui reste à faire
+### Ce qui restait à faire avant cette session (rien n'y a été touché)
 1. Photos : la cascade et le bourg n’ont qu’une photo. Droits des 7 photos envoyées le 01/01/2027 : confirmés par le propriétaire le jour même.
 2. Liens Îles de Guadeloupe : 7 adresses jamais ouvertes (trouvées par moteur de recherche), 6 en anglais ; aucune pour gosier et malendure. Le propriétaire doit dire si elles s'ouvrent ; lui demander les adresses françaises.
 3. Question posée, sans réponse : sur ordinateur, sortir aussi la fiche de la carte pour que la route ne passe jamais dessous ?
@@ -30,7 +92,7 @@ Lire d'abord `_ref/STATUS.md` (journal des problèmes, causes et solutions) et `
 7. Logo : demander au vendeur de la police Neo Saphion si la licence couvre l'usage en logo ; aucune recherche de logos ressemblants n'a été faite. L'icône d'onglet `app/icon.svg` est un autre dessin, non touché : question posée au propriétaire, sans réponse.
 8. Questions posées, sans réponse : garder ou non mes résumés sous la phrase du propriétaire dans les fiches ; « 50 min » pour la Basse-Terre ; distance à vol d'oiseau au toucher sur téléphone ; limiter les lumières des villes aux zones bâties d'OpenStreetMap ; deux des trois projets Vercel sont-ils des doublons ; renommer ou non les adresses `/gites/`.
 
-## Pièges connus
+### Pièges connus (anciens)
 - Wikimedia : téléchargements automatiques refusés (429) ; ne pas insister. lesilesdeguadeloupe.com : robots.txt interdit les agents Claude, ne rien y charger.
 - La session ne peut pas envoyer l'e-mail du propriétaire à un site ; il lance lui-même la commande avec `!`.
 - Artifact d'essai (privé) : https://claude.ai/artifact/1pL4vdimXZmm1raGL9krca — slug `069bb543-423f-4cfd-8823-eaf6e6f14d4b`. Ses sources étaient dans le scratchpad (perdu à la fin de session) : le reconstruire depuis `globals.css` (bloc `.island`), `scene.ts`, `content/` si besoin. Dans un artifact : pas de `target="_blank"`, pas d'iframe d'un autre site.
