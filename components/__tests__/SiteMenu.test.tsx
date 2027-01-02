@@ -5,7 +5,6 @@ import { SiteMenu } from "../SiteMenu";
 let pathname = "/fr";
 let reducedMotion = false;
 
-vi.mock("next/font/google", () => ({ Figtree: () => ({ variable: "" }) }));
 vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
 
 beforeAll(() => {
@@ -33,7 +32,7 @@ afterEach(() => {
 
 const menu = () => (
   <SiteMenu
-    entries={[{ title: "Sapotille", subtitle: "70 m² · 4 personnes", href: "/fr/gites/sapotille", photo: "/a.jpg" }]}
+    entries={[{ title: "Sapotille", subtitle: "70 m² · 4 personnes · Vue mer", href: "/fr/gites/sapotille", photo: "/a.jpg" }]}
     links={[{ label: "Tarifs", href: "/fr/tarifs" }]}
     book={{ label: "Réserver", href: "/fr/contact" }}
     phone={{ label: "0690 50 34 58", href: "tel:+590690503458" }}

@@ -45,10 +45,12 @@ test.describe("layout at 1440px", () => {
 
   test("lists the pages and the contact details", async ({ page }) => {
     for (const [name, href] of [
+      ["La plage", "/fr#plage"],
       ["Photos", "/fr/galerie"],
       ["Tarifs", "/fr/tarifs"],
       ["Situation", "/fr/situation"],
       ["Avis", "/fr/avis"],
+      ["Contact", "/fr/contact"],
     ]) {
       await expect(footer(page).getByRole("link", { name })).toHaveAttribute("href", href);
     }

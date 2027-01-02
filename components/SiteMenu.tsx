@@ -1,6 +1,5 @@
 "use client";
 
-import { Figtree } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -15,9 +14,6 @@ import {
   type SyntheticEvent,
   type TransitionEvent,
 } from "react";
-
-// This face belongs to the menu alone: the rest of the site keeps its two families.
-const textFont = Figtree({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--font-menu-text" });
 
 // Longer than the longest sequence: only matters if a transitionend never comes.
 const FALLBACK_DELAY = 1600;
@@ -155,7 +151,7 @@ export function SiteMenu({ entries, links, book, phone, address, labels }: SiteM
       <button
         ref={triggerRef}
         type="button"
-        className={`menu-disc menu-trigger ${textFont.variable}`}
+        className="menu-disc menu-trigger"
         aria-label={expanded ? labels.close : labels.menu}
         aria-expanded={expanded}
         aria-controls="site-menu"
@@ -167,7 +163,7 @@ export function SiteMenu({ entries, links, book, phone, address, labels }: SiteM
       <dialog
         ref={dialogRef}
         id="site-menu"
-        className={`site-menu ${textFont.variable}`}
+        className="site-menu"
         aria-label={labels.menu}
         data-state={state}
         onCancel={onCancel}
@@ -223,13 +219,8 @@ export function SiteMenu({ entries, links, book, phone, address, labels }: SiteM
 
         <div className="site-menu-foot">
           <div className="site-menu-booking">
-            <Link href={book.href} className="site-menu-book">
+            <Link href={book.href} className="site-menu-book btn">
               {book.label}
-              <span aria-hidden="true">
-                <svg width="12" height="10" viewBox="0 0 12 10" fill="none">
-                  <path d="M0 5h11M7 1l4 4-4 4" stroke="currentColor" strokeWidth="1.5" />
-                </svg>
-              </span>
             </Link>
             <a href={phone.href} className="site-menu-phone">
               {phone.label}

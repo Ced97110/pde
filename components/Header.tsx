@@ -3,6 +3,8 @@ import Link from "next/link";
 import { units } from "@/content/units";
 import { business } from "@/content/business";
 import type { Dictionary, Locale } from "@/content/dictionaries";
+import { siteLinks } from "@/lib/siteLinks";
+import { unitFacts } from "@/lib/unitFacts";
 import { HeaderScroll } from "./HeaderScroll";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { SiteMenu, type MenuEntry } from "./SiteMenu";
@@ -17,7 +19,7 @@ export function Header({ locale, dict }: HeaderProps) {
   // One column per apartment.
   const entries: MenuEntry[] = units.map((unit) => ({
     title: unit.name,
-    subtitle: `${unit.surfaceAreaM2} ${dict.units.surface} · ${unit.capacity} ${dict.units.capacity}`,
+    subtitle: unitFacts(unit, dict),
     href: `${base}/gites/${unit.slug}`,
     photo: unit.photos[0],
   }));
@@ -37,14 +39,7 @@ export function Header({ locale, dict }: HeaderProps) {
         <div>
           <SiteMenu
             entries={entries}
-            links={[
-              { label: dict.nav.beach, href: `${base}#plage` },
-              { label: dict.nav.gallery, href: `${base}/galerie` },
-              { label: dict.nav.pricing, href: `${base}/tarifs` },
-              { label: dict.nav.location, href: `${base}/situation` },
-              { label: dict.nav.reviews, href: `${base}/avis` },
-              { label: dict.nav.contact, href: `${base}/contact` },
-            ]}
+            links={siteLinks(locale, dict)}
             book={{ label: dict.nav.book, href: `${base}/contact` }}
             phone={{ label: business.contact.phoneDisplay, href: `tel:${business.contact.phone.replace(/\s/g, "")}` }}
             address={`${business.address.street}, ${business.address.city}`}

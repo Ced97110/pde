@@ -88,7 +88,7 @@ test.describe("desktop", () => {
     await expect(menu(page)).toBeHidden();
     await openMenu(page);
     await expect(columns(page).locator(".site-menu-title")).toHaveText(APARTMENTS);
-    await expect(columns(page).locator(".site-menu-subtitle")).toHaveText(["70 m² · 4 personnes", "35 m² · 4 personnes", "20 m² · 2 personnes"]);
+    await expect(columns(page).locator(".site-menu-subtitle")).toHaveText(["70 m² · 4 personnes · Vue mer", "35 m² · 4 personnes · Vue mer", "20 m² · 2 personnes · Vue jardin"]);
     expect(await boxes(page)).toEqual([0, 480, 960].map((x) => ({ x, y: 0, width: 480, height: 576 })));
     for (const [index, column] of (await columns(page).all()).entries()) {
       await expect(column).toHaveAttribute("href", `/fr/gites/${APARTMENTS[index].toLowerCase()}`);
@@ -330,7 +330,7 @@ test.describe("phone", () => {
     await openMenu(page);
     await expect(closeButton(page)).toHaveAccessibleName("Close");
     await expect(footLinks(page)).toHaveText(["The beach", "Photos", "Pricing", "Location", "Reviews", "Contact"]);
-    await expect(columns(page).first().locator(".site-menu-subtitle")).toHaveText("70 m² · 4 guests");
+    await expect(columns(page).first().locator(".site-menu-subtitle")).toHaveText("70 m² · 4 guests · Sea view");
   });
 });
 

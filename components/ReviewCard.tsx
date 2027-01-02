@@ -6,15 +6,14 @@ interface ReviewCardProps {
   review: Review;
   locale: Locale;
   dict: Dictionary;
-  large?: boolean;
 }
 
-export function ReviewCard({ review, locale, dict, large = false }: ReviewCardProps) {
-  const text = large ? typographic(review.text[locale]) : review.text[locale];
+export function ReviewCard({ review, locale, dict }: ReviewCardProps) {
+  const text = typographic(review.text[locale]);
 
   return (
     <figure className="flex flex-col gap-4 border-t border-line pt-5">
-      <blockquote lang={locale === "en" ? "en" : "fr"} className={large ? "title-type !leading-[1.3]" : undefined}>
+      <blockquote lang={locale === "en" ? "en" : "fr"}>
         « {text} »
       </blockquote>
       <figcaption className="text-sm text-muted">

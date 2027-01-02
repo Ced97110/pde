@@ -18,11 +18,11 @@ test.describe("layout at 1440px", () => {
     await expect(title).toHaveCSS("text-align", "right");
   });
 
-  test("sets two quotes large in the title face, offset from each other", async ({ page }) => {
+  test("sets two quotes in body text, like the reviews page, offset from each other", async ({ page }) => {
     await expect(cards(page)).toHaveCount(2);
     const quote = cards(page).first().locator("blockquote");
-    await expect(quote).toHaveCSS("font-family", /neoSaphion/);
-    await expect(quote).toHaveCSS("font-size", /^23\.1/);
+    await expect(quote).toHaveCSS("font-family", /Inter/);
+    await expect(quote).toHaveCSS("font-size", "14px");
     await expect(quote).toContainText("Les propriétaires sont particulièrement accueillants.");
     const [first, second] = await Promise.all([cards(page).nth(0).boundingBox(), cards(page).nth(1).boundingBox()]);
     expect(Math.round(first!.x)).toBe(48);

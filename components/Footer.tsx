@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { business } from "@/content/business";
 import type { Dictionary, Locale } from "@/content/dictionaries";
+import { siteLinks } from "@/lib/siteLinks";
 import { FooterLogo } from "./FooterLogo";
 import { RollingLabel } from "./RollingLabel";
 
@@ -17,13 +18,7 @@ interface FooterProps {
 const year = new Date().getFullYear();
 
 export function Footer({ locale, dict }: FooterProps) {
-  const base = `/${locale}`;
-  const pages = [
-    { href: `${base}/galerie`, label: dict.nav.gallery },
-    { href: `${base}/tarifs`, label: dict.nav.pricing },
-    { href: `${base}/situation`, label: dict.nav.location },
-    { href: `${base}/avis`, label: dict.nav.reviews },
-  ];
+  const pages = siteLinks(locale, dict);
 
   return (
     <footer className="site-footer">

@@ -10,8 +10,7 @@ const BUTTON_FILLS = ["rgb(6, 42, 44)", "rgb(255, 255, 255)"];
 
 async function audit(page: Page) {
   return page.evaluate(() => {
-    // The full-screen menu, its button included, is the one place with its own rules: a gradient veil,
-    // pill and round controls, its own face, weights and sizes. Everything else keeps the site's.
+    // The full-screen menu, its button included, keeps two things of its own: a gradient veil and a round button.
     const outsideMenu = (element: Element) => !element.closest(".site-menu, .menu-disc");
     const visible = [...document.querySelectorAll<HTMLElement>("body *")].filter(outsideMenu).filter((element) => {
       const box = element.getBoundingClientRect();
@@ -108,7 +107,7 @@ test("scales titles fluidly to the reference mobile size", async ({ page }) => {
   await expect(page.locator(".section-title").first()).toHaveCSS("font-size", "36.4375px");
 });
 
-test("sets the menu in its own face, without touching the page's", async ({ page }) => {
+test("sets the menu in the two families of the site", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 720 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/fr/tarifs");
@@ -120,19 +119,16 @@ test("sets the menu in its own face, without touching the page's", async ({ page
   }).toPass();
 
   const title = menu.locator(".site-menu-title").first();
-  await expect(title).toHaveCSS("font-family", /^Figtree/);
-  await expect(title).toHaveCSS("font-weight", "800");
-  await expect(title).toHaveCSS("font-size", "27.36px");
+  await expect(title).toHaveCSS("font-family", /neoSaphion/);
+  await expect(title).toHaveCSS("font-weight", "300");
+  await expect(title).toHaveCSS("text-transform", "uppercase");
   const subtitle = menu.locator(".site-menu-subtitle").first();
-  await expect(subtitle).toHaveCSS("font-weight", "500");
-  await expect(subtitle).toHaveCSS("font-size", "15px");
-  await expect(menu.locator(".site-menu-links")).toHaveCSS("font-weight", "700");
-  await expect(page.locator("body")).toHaveCSS("font-family", /^Inter/);
-  const loaded = await page.evaluate(async () => {
-    await document.fonts.ready;
-    return [...document.fonts].filter((face) => /Figtree/.test(face.family) && !/Fallback/.test(face.family)).map((face) => face.status);
-  });
-  expect(loaded).toContain("loaded");
+  await expect(subtitle).toHaveCSS("font-family", /^Inter/);
+  await expect(subtitle).toHaveCSS("font-size", "14px");
+  await expect(menu.locator(".site-menu-links")).toHaveCSS("font-weight", "500");
+  await expect(menu).toHaveCSS("color", "rgb(247, 227, 181)");
+  await expect(menu.locator(".site-menu-foot")).toHaveCSS("background-color", "rgb(4, 28, 51)");
+  await expect(menu.locator(".site-menu-book")).toHaveCSS("border-top-left-radius", "0px");
 });
 
 test("loads the licensed title font, not a fallback", async ({ page }) => {

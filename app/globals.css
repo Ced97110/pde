@@ -708,12 +708,12 @@ summary::-webkit-details-marker {
 }
 
 /* Full-screen menu (components/SiteMenu.tsx): one column per apartment.
-   Its colours, face and shapes stay inside these selectors. */
+   It is set like the footer: the night ground, its gold ink, the two families of the site. */
 .menu-disc,
 .site-menu {
-  --menu-navy: #17203f;
-  --menu-cream: #f4f3ef;
-  --menu-yellow: #ece5b4;
+  --menu-navy: var(--night);
+  --menu-cream: var(--gold);
+  --menu-yellow: var(--surface-alt);
 }
 
 .menu-disc {
@@ -730,7 +730,7 @@ summary::-webkit-details-marker {
   border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
   border-radius: 50%;
   background: #fff;
-  color: var(--menu-navy);
+  color: var(--ink);
   cursor: pointer;
 }
 
@@ -800,9 +800,7 @@ summary::-webkit-details-marker {
   border: 0;
   background: transparent;
   color: var(--menu-cream);
-  font-family: var(--font-menu-text), Arial, sans-serif;
   line-height: 1.35;
-  letter-spacing: normal;
 }
 
 .site-menu[open] {
@@ -877,15 +875,17 @@ html:has(.site-menu[open]) {
 .site-menu-title {
   top: 87.5%;
   translate: 0 -50%;
-  font-size: clamp(18px, 1.9vw, 34px);
-  font-weight: 800;
+  color: #fff;
+  font-family: var(--font-title), "Times New Roman", serif;
+  font-size: var(--type-h3);
   line-height: 1.2;
+  letter-spacing: normal;
+  text-transform: uppercase;
 }
 
 .site-menu-subtitle {
   top: calc(93.75% - 0.675em);
-  font-size: 15px;
-  font-weight: 500;
+  color: #fff;
 }
 
 .site-menu-foot {
@@ -895,8 +895,6 @@ html:has(.site-menu[open]) {
   gap: 2.5vw;
   padding: clamp(6px, calc(11vh - 38px), 72px) clamp(16px, 2.22vw, 40px) 0 clamp(16px, 1.67vw, 32px);
   background: var(--menu-navy);
-  font-size: clamp(13px, 0.95vw, 14px);
-  font-weight: 700;
   opacity: 0;
 }
 
@@ -914,24 +912,8 @@ html:has(.site-menu[open]) {
   align-items: center;
   width: 100%;
   height: clamp(44px, 7.36vh, 64px);
-  padding: 0 54px 0 22px;
-  border-radius: 999px;
-  background: var(--menu-yellow);
-  color: color-mix(in srgb, var(--menu-navy) 72%, transparent);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.site-menu-book > span {
-  position: absolute;
-  right: 12px;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--menu-navy);
-  color: #fff;
+  background: #fff;
+  color: var(--accent);
 }
 
 .site-menu-phone {
@@ -939,8 +921,6 @@ html:has(.site-menu[open]) {
   align-items: center;
   min-height: 44px;
   padding-inline: 1em;
-  font-size: 13px;
-  font-weight: 600;
 }
 
 /* Side by side, the number sits on the left margin like the pill above it. */
@@ -966,10 +946,15 @@ html:has(.site-menu[open]) {
   margin-left: 0.3vw;
 }
 
+/* The pages are written like in the footer. */
 .site-menu-links {
   flex: none;
   gap: clamp(20px, 2.9vw, 48px);
   margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 /* 44px to tap, without spreading the words further apart. */
@@ -1118,11 +1103,7 @@ html:has(.site-menu[open]) {
   }
 
   .site-menu-title {
-    font-size: 22px;
-  }
-
-  .site-menu-subtitle {
-    font-size: 14px;
+    font-size: var(--type-h4);
   }
 
   .site-menu-foot {

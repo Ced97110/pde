@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Unit } from "@/content/units";
-import { lowestWeeklyRate } from "@/content/pricing";
+import { unitFacts, unitFromPrice } from "@/lib/unitFacts";
 import { CueArrow } from "./CueArrow";
 import type { Dictionary, Locale } from "@/content/dictionaries";
 
@@ -72,6 +72,8 @@ export function UnitCard({ unit, locale, dict, layout = "default", photoFocus, h
       {isOverlay ? (
         <div className="absolute bottom-8 left-[var(--page-margin)] text-white">
           <h3 className="unit-card-caption">{unit.name}</h3>
+          <p className="unit-card-facts mt-1">{unitFacts(unit, dict)}</p>
+          <p className="unit-card-facts tabular-nums">{unitFromPrice(unit, dict)}</p>
           {cue}
         </div>
       ) : (
@@ -79,12 +81,11 @@ export function UnitCard({ unit, locale, dict, layout = "default", photoFocus, h
           <div className="flex flex-wrap items-baseline justify-between gap-x-4">
             <h3 className="text-persienne">{unit.name}</h3>
             <p className="text-sm tabular-nums text-accent">
-              {dict.units.from} {lowestWeeklyRate(unit.slug)} € {dict.pricing.perWeekShort}
+              {unitFromPrice(unit, dict)}
             </p>
           </div>
           <p className="mt-1 text-muted">
-            {unit.surfaceAreaM2} {dict.units.surface} · {unit.capacity} {dict.units.capacity} ·{" "}
-            {unit.seaView ? dict.units.seaView : dict.units.noSeaView}
+            {unitFacts(unit, dict)}
           </p>
           <div className="text-persienne">{cue}</div>
         </div>

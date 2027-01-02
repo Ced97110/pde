@@ -126,7 +126,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-x-3">
           {reviews.slice(0, 2).map((review, index) => (
             <div data-reveal key={review.author} className={index === 1 ? "lg:mt-24" : undefined}>
-              <ReviewCard review={review} locale={locale} dict={dict} large />
+              <ReviewCard review={review} locale={locale} dict={dict} />
             </div>
           ))}
         </div>
