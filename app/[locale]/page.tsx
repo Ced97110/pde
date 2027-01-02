@@ -59,6 +59,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <div className="hero-words">
             <p className="label leading-normal!">{dict.hero.name}</p>
             <h1 className="hero-title mt-3">{typographic(dict.hero.title)}</h1>
+            {/* Seven screens of story stand before the apartments: this line goes straight to them. */}
+            <a href="#gites" className="hero-skip mt-4 inline-block py-1 underline underline-offset-4">
+              {dict.hero.seeUnits}
+            </a>
           </div>
           <HeroBooking locale={locale} label={dict.nav.book} text={dict.booking} />
         </div>

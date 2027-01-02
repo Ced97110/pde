@@ -41,7 +41,7 @@ Chacun était protégé par un test, réécrit dans le même commit. Ne pas les 
 
 ## Ce qui reste de l'évaluation, non traité
 Dans l'ordre d'effet sur le visiteur, selon moi ; rien n'est décidé par le propriétaire.
-1. Accueil long de 12 750 px : six écrans de récit avant de voir un appartement. Les cartes donnent maintenant surface, vue et prix, mais restent après le récit.
+1. Accueil long : **traité le 02/01/2027** par un lien « Voir les appartements » sous le titre du héros, choix du propriétaire parmi quatre. Le récit n'est ni raccourci ni déplacé : ne pas y toucher sans redemander. Détail dans `_ref/STATUS.md`, dernière section.
 2. Photos des cartes de l'accueil : **fait le 02/01/2027** pour Carambole (photo recoupée sous le climatiseur, `public/images/cards/carambole.jpg`). Maracudja laissée exprès : la rambarde est celle de la vue mer. Détail dans `_ref/STATUS.md`, dernière section.
 3. Carte sur la page « Situation » : **fait le 02/01/2027** (la même carte 3D, entre l'adresse et la photo). Détail dans `_ref/STATUS.md`, dernière section.
 4. Galerie : **fait le 02/01/2027** (groupes plage, résidence, puis chaque appartement ; précédent, suivant, flèches du clavier). Ordre dans `content/gallery.ts`. Les deux photos de salle d'eau rangées sous Carambole : confirmé par le propriétaire. Détail dans `_ref/STATUS.md`, dernière section. Reste : glisser du doigt sur téléphone.

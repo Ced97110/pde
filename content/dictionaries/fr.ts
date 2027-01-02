@@ -14,6 +14,8 @@ export const fr = {
     close: "Fermer",
   },
   hero: {
+    // The way past the story, straight to the three cards.
+    seeUnits: "Voir les appartements",
     title: "Baignez-vous à toute heure sur la plus belle plage de la Guadeloupe",
     // Unbreakable spaces: on a phone the line breaks after the name, never inside it.
     name: "Résidence\u00a0Les\u00a0Eaux\u00a0Bleues, Sainte-Anne",

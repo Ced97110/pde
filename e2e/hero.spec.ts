@@ -185,7 +185,7 @@ for (const [width, height] of [[1920, 1080], [1440, 900], [1024, 768], [768, 102
     await page.goto("/fr");
     await page.locator(".hero img").evaluate((image: HTMLImageElement) => image.decode());
     // The label is small text, the title is large text.
-    for (const [selector, minimum] of [[".hero-copy .label", 4.5], [".hero-title", 3]] as const) {
+    for (const [selector, minimum] of [[".hero-copy .label", 4.5], [".hero-title", 3], [".hero-skip", 4.5]] as const) {
       const text = page.locator(selector);
       await expect(text).toHaveCSS("color", "rgb(255, 255, 255)");
       const box = await text.evaluate((element) => {
@@ -333,5 +333,22 @@ for (const [width, height] of [[2560, 1440], [1920, 1080], [1536, 864], [1440, 9
     expect(pressed).toBeGreaterThanOrEqual(0.875);
     // A phone held sideways is too low for both: it keeps the palm.
     if (width / height < 2) expect(sand).toBeLessThanOrEqual(height);
+  });
+}
+
+for (const [width, height] of [[1440, 900], [390, 844]]) {
+  test(`goes from the hero straight to the apartments, past the story, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/fr");
+    await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
+    const skip = page.locator(".hero").getByRole("link", { name: "Voir les appartements" });
+    await expect(skip).toHaveAttribute("href", "#gites");
+    await skip.click();
+    // The title of the apartments comes to the top of the screen, and stays there.
+    const top = () => page.locator("#gites").evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    await expect.poll(top, { timeout: 8_000 }).toBeLessThanOrEqual(height / 4);
+    await page.waitForTimeout(800);
+    expect(await top()).toBeLessThanOrEqual(height / 4);
+    expect(await top()).toBeGreaterThan(-height);
   });
 }

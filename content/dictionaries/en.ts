@@ -16,6 +16,8 @@ export const en: Dictionary = {
     close: "Close",
   },
   hero: {
+    // The way past the story, straight to the three cards.
+    seeUnits: "See the apartments",
     title: "Swim at any hour on the most beautiful beach in Guadeloupe",
     // Unbreakable spaces: on a phone the line breaks after the name, never inside it.
     name: "Résidence\u00a0Les\u00a0Eaux\u00a0Bleues, Sainte-Anne",

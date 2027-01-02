@@ -362,6 +362,13 @@ h3,
   transform: translate(-50%, -50%);
 }
 
+/* A phone held sideways has no room for one more line: the words would rise over the top of the palm, under the header. */
+@media (max-height: 500px) {
+  .hero-skip {
+    display: none;
+  }
+}
+
 /* Flat shade under the white title: value set by e2e/hero.spec.ts, which measures the contrast. */
 .hero-media img {
   filter: brightness(0.7);
