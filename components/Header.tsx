@@ -5,6 +5,7 @@ import { business } from "@/content/business";
 import type { Dictionary, Locale } from "@/content/dictionaries";
 import { siteLinks } from "@/lib/siteLinks";
 import { unitFacts } from "@/lib/unitFacts";
+import { HeaderBook } from "./HeaderBook";
 import { HeaderScroll } from "./HeaderScroll";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { SiteMenu, type MenuEntry } from "./SiteMenu";
@@ -36,7 +37,8 @@ export function Header({ locale, dict }: HeaderProps) {
           <Image src="/brand/logo-eaux-bleues.svg" alt="" width={96} height={96} className="header-logo" priority />
         </Link>
 
-        <div>
+        <div className="flex justify-end">
+          <HeaderBook locale={locale} label={dict.nav.book} />
           <SiteMenu
             entries={entries}
             links={siteLinks(locale, dict)}

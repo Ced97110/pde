@@ -16,7 +16,8 @@ export async function submitContact(
     name: formData.get("name"),
     email: formData.get("email"),
     phone: formData.get("phone"),
-    dates: formData.get("dates"),
+    // Two days chosen in a calendar, written to the host as one line.
+    dates: [formData.get("arrival"), formData.get("departure")].filter(Boolean).join(" → "),
     guests: formData.get("guests") || undefined,
     message: formData.get("message"),
     company: formData.get("company"),

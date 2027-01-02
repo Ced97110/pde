@@ -286,6 +286,19 @@ h3,
   text-shadow: 0 0 0.125rem rgb(4 28 51 / 0.9), 0 0 0.5rem rgb(4 28 51 / 0.9);
 }
 
+/* Wide screens only: a phone has no room for it between the logo and the round button. It stops short of that button. */
+.btn.header-book {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .btn.header-book {
+    display: inline-flex;
+    margin-right: calc(var(--disc) + 28px - var(--page-margin));
+    transition: margin-right 300ms ease-out;
+  }
+}
+
 .header-logo {
   width: auto;
   height: calc(var(--bar) - 1rem);

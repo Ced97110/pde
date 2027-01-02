@@ -135,12 +135,12 @@ test("translates the hero button", async ({ page }) => {
   await expect(page.locator(".hero").getByRole("button", { name: "Book" })).toHaveAttribute("href", "/en/reservation");
 });
 
-test("keeps Réserver out of the header bar, and offers it inside the menu", async ({ page }) => {
+test("keeps Réserver out of the header bar of the home page, and offers it inside the menu", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const route of ["/fr", "/fr/tarifs"]) {
+  for (const [route, inBar] of [["/fr", 0], ["/fr/tarifs", 1]] as const) {
     await page.goto(route);
     const banner = page.getByRole("banner");
-    await expect(banner.getByRole("link", { name: "Réserver" })).toHaveCount(0);
+    await expect(banner.getByRole("link", { name: "Réserver" })).toHaveCount(inBar);
     await expect(banner.locator(".site-menu").getByRole("link", { name: "Réserver", includeHidden: true })).toHaveAttribute("href", "/fr/reservation");
   }
 });

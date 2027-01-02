@@ -60,3 +60,27 @@ test("refuses an address that asks for a stay of three nights", async ({ page })
   await expect(page.locator(".stay-bar")).toHaveCount(0);
   await expect(page.locator(".stay-picker")).toBeVisible();
 });
+
+test("offers the booking in the header of the inner pages, not on the home page nor in the reservation", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const book = page.getByRole("banner").locator(".header-book");
+  await page.goto("/fr/tarifs");
+  await expect(book).toHaveAttribute("href", "/fr/reservation");
+  const [button, disc] = await Promise.all([book.boundingBox(), page.getByRole("banner").locator(".menu-trigger").boundingBox()]);
+  expect(disc!.x - (button!.x + button!.width)).toBeGreaterThanOrEqual(12);
+  await page.goto("/fr/gites/maracudja");
+  await expect(book).toHaveAttribute("href", "/fr/reservation?unit=maracudja");
+  for (const route of ["/fr", "/fr/reservation"]) {
+    await page.goto(route);
+    await expect(book).toHaveCount(0);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/fr/tarifs");
+  await expect(book).toBeHidden();
+});
+
+test("asks for the dates of a question with two calendars", async ({ page }) => {
+  await page.goto("/fr/contact");
+  await expect(page.getByLabel("Arrivée (facultatif)")).toHaveAttribute("type", "date");
+  await expect(page.getByLabel("Départ (facultatif)")).toHaveAttribute("type", "date");
+});

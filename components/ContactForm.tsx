@@ -61,9 +61,8 @@ export function ContactForm({ dict, defaultGite = "" }: ContactFormProps) {
       <Field label={dict.emailLabel} name="email" type="email" autoComplete="email" required />
       <Field label={dict.phoneLabel} name="phone" type="tel" autoComplete="tel" />
       <Field label={dict.guestsLabel} name="guests" type="number" min={1} max={20} />
-      <div className="sm:col-span-2">
-        <Field label={dict.datesLabel} name="dates" type="text" />
-      </div>
+      <Field label={dict.arrivalLabel} name="arrival" type="date" />
+      <Field label={dict.departureLabel} name="departure" type="date" />
 
       <label className="flex flex-col gap-1 sm:col-span-2">
         {dict.messageLabel}
