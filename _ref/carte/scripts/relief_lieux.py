@@ -53,7 +53,7 @@ for id, _, _ in places:
     else:
         groups.append([id])
 
-coast = np.asarray(Image.open(ROOT + 'public/map/coast.png'), dtype=np.float32)
+coast = np.asarray(Image.open(ROOT + 'public/map/coast.webp'), dtype=np.float32)
 guess = (coast[..., 1] / 255) ** 2 * 40          # the depth the whole map shows, in metres
 size = coast.shape[0]
 
