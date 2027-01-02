@@ -90,7 +90,7 @@ export const fr = {
     // Under the title, on the photo of the balcony.
     introText:
       "Trois hébergements tout confort posés sur la plage de Sainte-Anne, à deux pas des commerces, restaurants, du marché et du centre-ville.",
-    unitsTitle: "Trois appartements, une plage",
+    unitsTitle: "Nos appartements",
     creoleFlourish: "Tout moun byenvini — tout le monde est bienvenu.",
     reviewsTitle: "Ce qu'en disent nos hôtes",
   },

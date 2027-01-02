@@ -65,7 +65,7 @@ test.describe("layout at 1440px", () => {
     // The booking button of the story stands at the same place: it must be gone by then, under reduced motion too.
     await liftCurtain(page, 0);
     await expect(page.locator(".hero-booking")).toBeHidden();
-    await expect(words(page).getByRole("heading", { level: 2 })).toHaveText("Trois appartements, une plage");
+    await expect(words(page).getByRole("heading", { level: 2 })).toHaveText("Nos appartements");
     await words(page).getByRole("link", { name: "Voir les appartements" }).click();
     await expect(page).toHaveURL(/\/fr\/gites$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nos appartements");

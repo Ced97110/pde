@@ -89,7 +89,7 @@ export const en: Dictionary = {
     // Under the title, on the photo of the balcony.
     introText:
       "Three fully-equipped apartments right on the beach in Sainte-Anne, steps from shops, restaurants, the market and the town centre.",
-    unitsTitle: "Three apartments, one beach",
+    unitsTitle: "Our apartments",
     creoleFlourish: "Tout moun byenvini — everyone is welcome.",
     reviewsTitle: "What our guests say",
   },
