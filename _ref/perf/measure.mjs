@@ -2,10 +2,13 @@
 //   pkill -f next-server; pnpm build && npx next start -p 3111
 //   node _ref/perf/measure.mjs            (or BASE=https://… node _ref/perf/measure.mjs)
 // Times read on localhost say nothing of a real network: compare the weights, not the milliseconds.
-import { chromium, devices } from 'playwright';
+import { existsSync } from 'node:fs';
+import { chromium, devices } from '@playwright/test';
+// In a cloud session the browser is not the one this version of Playwright would download.
+const CLOUD_BROWSER = '/opt/pw-browsers/chromium';
 const BASE = process.env.BASE || 'http://localhost:3111';
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch(existsSync(CLOUD_BROWSER) ? { executablePath: CLOUD_BROWSER } : {});
   for (const [name, opts] of [['phone', { ...devices['Pixel 7'] }], ['desktop', { viewport: { width: 1440, height: 900 } }]]) {
     for (const route of ['/fr', '/fr/situation', '/fr/galerie', '/fr/gites/sapotille', '/fr/reservation', '/fr/tarifs']) {
       const ctx = await b.newContext(opts); const p = await ctx.newPage();

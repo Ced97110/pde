@@ -22,6 +22,7 @@ Outil : `_ref/perf/measure.mjs` (mode d'emploi en tête du fichier). Poids trans
 | `/fr/tarifs` | 509 | 478 | JS 220 ; images 191 |
 
 Partout : JS 220 ko, polices 69 ko, CSS 14 ko.
+D'un lancement à l'autre, la galerie et les fiches varient (galerie téléphone : 1 363 puis 1 125 ko ; fiche : 603 puis 517) : les images chargées à la demande n'arrivent pas toutes avant la fin de la mesure. Les autres pages sont stables à 1 ko près. Comparer plusieurs lancements avant de conclure sur ces deux pages.
 **Les temps ne sont pas mesurés** : sur localhost, sans réseau bridé, ils ne valent rien (LCP lu entre 44 et 300 ms). Aucune mesure sur le site en ligne, aucun Lighthouse, aucune donnée de vrais visiteurs.
 
 ## Ce que la mesure montre (faits), du plus lourd au plus léger
