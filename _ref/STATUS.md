@@ -506,3 +506,9 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Maracudja left as it is, on purpose: what the review called "a railing" is the view of the sea from the terrace, the argument of that apartment; a tighter cut (about 700 px wide out of 2000) would be blurred on a full-screen card. Sapotille untouched.
 - Checked: e2e/units.spec.ts, 42 pass on the new build (sharpness and contrast of the white text on each card included); screenshots at 1440 and 390 px looked at. Not checked: a real phone.
 
+## The map on the Situation page (2027-01-02)
+- Owner chose point 3 of the review. Problem: the page that says where the residence is had no map, while the 3D map stood at the foot of the home page. Cause: the map was built for the story of the home page and never given to the page whose question it answers.
+- Fix: app/[locale]/situation/page.tsx shows the same `IslandMap` in the same `.distances evening` section (sea ground, gold ink, title "Depuis votre porte"), edge to edge, between the address and the photograph. The page is now two `.page` blocks around that section. Nothing of the map itself changed; it draws and opens a place there as on the home page.
+- Test changed: e2e/page-layout.spec.ts "keeps a readable line length" now leaves out the one-line notes of the map (`main p:not(.island p)`), which span the screen on purpose. New: e2e/map.spec.ts "shows the same map on the Situation page, before the text".
+- Checked: the tests of map, page-layout, design-system and navigation that name the Situation page (17), on a production build; screenshots at 1440 and 390 px. Not checked: a real phone, Safari, Firefox; the weight of the map (three.js, relief) now also loads on this page when it comes near the screen.
+

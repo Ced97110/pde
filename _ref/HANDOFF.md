@@ -43,7 +43,7 @@ Chacun était protégé par un test, réécrit dans le même commit. Ne pas les 
 Dans l'ordre d'effet sur le visiteur, selon moi ; rien n'est décidé par le propriétaire.
 1. Accueil long de 12 750 px : six écrans de récit avant de voir un appartement. Les cartes donnent maintenant surface, vue et prix, mais restent après le récit.
 2. Photos des cartes de l'accueil : **fait le 02/01/2027** pour Carambole (photo recoupée sous le climatiseur, `public/images/cards/carambole.jpg`). Maracudja laissée exprès : la rambarde est celle de la vue mer. Détail dans `_ref/STATUS.md`, dernière section.
-3. Page « Situation » sans carte, alors que la carte 3D est sur l'accueil.
+3. Carte sur la page « Situation » : **fait le 02/01/2027** (la même carte 3D, entre l'adresse et la photo). Détail dans `_ref/STATUS.md`, dernière section.
 4. Galerie : **fait le 02/01/2027** (groupes plage, résidence, puis chaque appartement ; précédent, suivant, flèches du clavier). Ordre dans `content/gallery.ts`. Les deux photos de salle d'eau rangées sous Carambole : confirmé par le propriétaire. Détail dans `_ref/STATUS.md`, dernière section. Reste : glisser du doigt sur téléphone.
 5. Texte courant à 14 px, graisse 300 : petit et maigre pour un public qui compte des personnes âgées. **Calé sur le site de référence et fixé par `e2e/design-system.spec.ts` : ne pas changer sans le demander.**
 6. Vides : pied de page de 800 px à moitié vide (`min-h-[60svh]`), page Avis avec trois avis sans date ni source.

@@ -58,7 +58,9 @@ for (const route of PLAIN) {
 for (const route of ["/fr/situation", "/fr/mentions-legales"]) {
   test(`keeps a readable line length on ${route}`, async ({ page }) => {
     await open(page, route, 1920, 1080);
-    const widths = await page.locator("main p").evaluateAll((list) => list.map((el) => el.getBoundingClientRect().width));
+    // Running text only: the one-line notes of the map are not paragraphs to read.
+    const widths = await page.locator("main p:not(.island p)").evaluateAll((list) => list.map((el) => el.getBoundingClientRect().width));
+    expect(widths.length).toBeGreaterThan(0);
     widths.forEach((width) => expect(width).toBeLessThanOrEqual(672));
   });
 }

@@ -389,3 +389,13 @@ test("opens the pictures of the place at the end of the dive", async ({ page }) 
   await page.keyboard.press("Escape");
   await expect(card).toHaveCount(0);
 });
+
+test("shows the same map on the Situation page, before the text", async ({ page }) => {
+  await open(page, 1440, 900, "/fr/situation");
+  const island = page.locator(".island");
+  await expect(island.locator(".island-list button")).toHaveCount(10);
+  const text = page.locator("main .reading p").nth(1);
+  expect((await island.boundingBox())!.y).toBeLessThan((await text.boundingBox())!.y);
+  await island.getByRole("button", { name: /Le bourg/, pressed: false }).click();
+  await expect(island.locator(".island-card h3")).toHaveText("Le bourg");
+});
