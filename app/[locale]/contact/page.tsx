@@ -36,6 +36,12 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
           </a>
           .
         </p>
+        {/* On a phone the details in full stand under the form: the address is given here too. */}
+        <p className="lg:hidden">
+          <a href={mapHref} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+            {business.address.street}, {business.address.postalCode} {business.address.city}
+          </a>
+        </p>
         <p>{dict.contact.subtitle}</p>
         <p>
           {dict.contact.bookHint}{" "}

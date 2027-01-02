@@ -113,7 +113,7 @@ test.describe("desktop", () => {
     });
   }
 
-  test("offers booking, the phone, the address and the other pages in the foot", async ({ page }) => {
+  test("offers the booking and the other pages in the foot, and leaves the phone and the address to the contact page", async ({ page }) => {
     await page.goto("/fr/tarifs");
     await openMenu(page);
     await expect(footLinks(page)).toHaveText(["La plage", "Appartements", "Photos", "Tarifs", "Situation", "Avis", "Contact"]);
@@ -121,8 +121,8 @@ test.describe("desktop", () => {
       await expect(footLinks(page).nth(index)).toHaveAttribute("href", href);
     }
     await expect(menu(page).getByRole("link", { name: "Réserver" })).toHaveAttribute("href", "/fr/reservation");
-    await expect(menu(page).getByRole("link", { name: "0690 50 34 58" })).toHaveAttribute("href", "tel:+590690503458");
-    await expect(menu(page).locator(".site-menu-address")).toHaveText("Boulevard Georges Mandel, Sainte-Anne");
+    await expect(menu(page).locator("[href^='tel:']")).toHaveCount(0);
+    await expect(menu(page)).not.toContainText("Georges Mandel");
   });
 
   test("leads to our own beach section, from the home page and from another one", async ({ page }) => {

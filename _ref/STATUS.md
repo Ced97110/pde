@@ -650,3 +650,7 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Now: three equal cards, whole photos, text below, the three seen at once at 1440x900. components/UnitCard.tsx has two variants, `choice` (this page) and `other` (foot of an apartment's page, unchanged); the portrait and landscape layouts, the veil and the crop points are gone.
 - Trap: with the price at the end of the line, a gap of 12 px made it touch the name of the next apartment. It stands under its own apartment.
 - The photos are the same as before. They do not show the same thing (a living room, a view, a bedroom), so the rooms cannot be compared from them: choosing three of one kind is the owner's call.
+
+## The phone and the address leave the menu (2027-01-02)
+- On request: taken out of the menu, left to the contact page, which already held both ("Coordonnées directes"). On a phone that block stands under the form, so the address is also given at the top, under the number, with the link to the map; the form stays within reach (below 600 px, e2e/page-layout.spec.ts).
+- The foot of the page still gives both on every page: not asked, not changed.

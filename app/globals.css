@@ -1008,52 +1008,21 @@ html:has(.site-menu[open]) {
   opacity: 0;
 }
 
-.site-menu-booking {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  width: max(200px, 20.55vw);
-}
-
 .site-menu-book {
   position: relative;
   display: flex;
+  flex: none;
   align-items: center;
-  width: 100%;
+  width: max(200px, 20.55vw);
   height: clamp(44px, 7.36vh, 64px);
   background: #fff;
   color: var(--accent);
 }
 
-.site-menu-phone {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: 1em;
-}
-
-/* Side by side, the number sits on the left margin like the pill above it. */
-@media (min-width: 768px) {
-  .site-menu-booking {
-    align-items: flex-start;
-  }
-
-  .site-menu-phone {
-    padding-inline: 0;
-  }
-}
-
-.site-menu-address,
 .site-menu-links {
   display: flex;
   align-items: center;
   min-height: clamp(44px, 7.36vh, 64px);
-}
-
-.site-menu-address {
-  min-width: 0;
-  margin-left: 0.3vw;
 }
 
 /* The pages are written like in the footer. */
@@ -1077,8 +1046,6 @@ html:has(.site-menu[open]) {
 }
 
 .site-menu-book,
-.site-menu-phone,
-.site-menu-address,
 .site-menu-links li {
   opacity: 0;
 }
@@ -1089,7 +1056,7 @@ html:has(.site-menu[open]) {
 }
 
 .site-menu:is([data-state="opening"], [data-state="open"])
-  :is(.site-menu-title, .site-menu-subtitle, .site-menu-foot, .site-menu-book, .site-menu-phone, .site-menu-address, .site-menu-links li) {
+  :is(.site-menu-title, .site-menu-subtitle, .site-menu-foot, .site-menu-book, .site-menu-links li) {
   opacity: 1;
 }
 
@@ -1107,7 +1074,7 @@ html:has(.site-menu[open]) {
   transition: opacity 200ms ease-out;
 }
 
-.site-menu[data-state="opening"] :where(.site-menu-book, .site-menu-phone, .site-menu-address, .site-menu-links li) {
+.site-menu[data-state="opening"] :where(.site-menu-book, .site-menu-links li) {
   transition: opacity 200ms ease-out;
 }
 
@@ -1115,16 +1082,8 @@ html:has(.site-menu[open]) {
   transition-delay: 500ms;
 }
 
-.site-menu[data-state="opening"] .site-menu-address {
-  transition-delay: 570ms;
-}
-
 .site-menu[data-state="opening"] .site-menu-links li {
   transition-delay: calc(650ms + var(--i) * 40ms);
-}
-
-.site-menu[data-state="opening"] .site-menu-phone {
-  transition-delay: 800ms;
 }
 
 /* Exit: words fade, then the columns leave the way they came. */
@@ -1224,11 +1183,8 @@ html:has(.site-menu[open]) {
     padding: 12px 16px;
   }
 
-  .site-menu-booking {
-    width: 100%;
-  }
-
   .site-menu-book {
+    width: 100%;
     height: 48px;
   }
 
@@ -1246,13 +1202,6 @@ html:has(.site-menu[open]) {
     min-width: 44px;
     margin: 0;
     padding-inline: 8px;
-  }
-
-  .site-menu-address {
-    justify-content: center;
-    min-height: 0;
-    margin: 0;
-    text-align: center;
   }
 }
 

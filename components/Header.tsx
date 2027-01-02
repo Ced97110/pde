@@ -43,8 +43,6 @@ export function Header({ locale, dict }: HeaderProps) {
             entries={entries}
             links={siteLinks(locale, dict)}
             book={{ label: dict.nav.book, href: `${base}/reservation` }}
-            phone={{ label: business.contact.phoneDisplay, href: `tel:${business.contact.phone.replace(/\s/g, "")}` }}
-            address={`${business.address.street}, ${business.address.city}`}
             labels={{ menu: dict.nav.menu, close: dict.nav.close }}
           />
         </div>

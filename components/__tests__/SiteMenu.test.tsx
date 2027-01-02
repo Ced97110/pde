@@ -35,8 +35,6 @@ const menu = () => (
     entries={[{ title: "Sapotille", subtitle: "70 m² · 4 personnes · Vue mer", href: "/fr/gites/sapotille", photo: "/a.jpg" }]}
     links={[{ label: "Tarifs", href: "/fr/tarifs" }]}
     book={{ label: "Réserver", href: "/fr/contact" }}
-    phone={{ label: "0690 50 34 58", href: "tel:+590690503458" }}
-    address="Boulevard Georges Mandel, Sainte-Anne"
     labels={{ menu: "Menu", close: "Fermer" }}
   />
 );

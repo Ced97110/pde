@@ -35,8 +35,6 @@ interface SiteMenuProps {
   entries: MenuEntry[];
   links: MenuLink[];
   book: MenuLink;
-  phone: MenuLink;
-  address: string;
   labels: { menu: string; close: string };
 }
 
@@ -55,7 +53,7 @@ function ButtonLines() {
   );
 }
 
-export function SiteMenu({ entries, links, book, phone, address, labels }: SiteMenuProps) {
+export function SiteMenu({ entries, links, book, labels }: SiteMenuProps) {
   const pathname = usePathname();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -227,15 +225,9 @@ export function SiteMenu({ entries, links, book, phone, address, labels }: SiteM
         </nav>
 
         <div className="site-menu-foot">
-          <div className="site-menu-booking">
-            <Link href={book.href} className="site-menu-book btn">
-              {book.label}
-            </Link>
-            <a href={phone.href} className="site-menu-phone">
-              {phone.label}
-            </a>
-          </div>
-          <p className="site-menu-address">{address}</p>
+          <Link href={book.href} className="site-menu-book btn">
+            {book.label}
+          </Link>
           <ul className="site-menu-links">
             {links.map((link, index) => (
               <li key={link.href} style={order(index)}>

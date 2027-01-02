@@ -155,6 +155,8 @@ test("opens the contact page on a short title, the form within reach", async ({ 
   await open(page, "/fr/contact", 390, 844);
   await expect(page.locator("main h1")).toHaveText("Nous contacter");
   await expect(page.locator("main h1 + div").getByRole("link", { name: "0690 50 34 58" })).toHaveAttribute("href", /^tel:/);
+  // The menu no longer gives the address: a phone shows it here, without going down to the foot of the form.
+  await expect(page.locator("main h1 + div").getByRole("link", { name: "Boulevard Georges Mandel, 97180 Sainte-Anne" })).toBeVisible();
   await expect(page.locator("main form")).toBeVisible();
   // React may still be putting the form of the address in place of the first one: read again until it stands.
   await expect.poll(async () => (await page.locator("main form").boundingBox())?.y).toBeLessThan(600);
