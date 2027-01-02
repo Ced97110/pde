@@ -21,10 +21,11 @@ import { typographic } from "@/lib/typography";
 
 // Focus keeps the subject inside the crops, down to a phone screen. hoverIndex points into unit.photos,
 // so the second photo always belongs to the same gîte.
-const UNIT_CARD_PHOTOS: Record<UnitSlug, { focus: string; hoverIndex: number; hoverFocus: string }> = {
+// `photo` replaces the first photo of the gîte on its card: Carambole's is the same picture cut below the air conditioner.
+const UNIT_CARD_PHOTOS: Record<UnitSlug, { focus: string; hoverIndex: number; hoverFocus: string; photo?: string }> = {
   sapotille: { focus: "42% 50%", hoverIndex: 4, hoverFocus: "32% 50%" },
   maracudja: { focus: "62% 50%", hoverIndex: 2, hoverFocus: "45% 50%" },
-  carambole: { focus: "72% 50%", hoverIndex: 1, hoverFocus: "60% 50%" },
+  carambole: { focus: "44% 50%", hoverIndex: 1, hoverFocus: "60% 50%", photo: "/images/cards/carambole.jpg" },
 };
 const BALCONY_PHOTO = "/images/chambre-balcon.webp";
 const HOST_PHOTO = "/images/gallery/2026-10-31-24.jpg";
@@ -84,6 +85,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
               locale={locale}
               dict={dict}
               layout={index < 2 ? "portrait" : "landscape"}
+              photo={UNIT_CARD_PHOTOS[unit.slug].photo}
               photoFocus={UNIT_CARD_PHOTOS[unit.slug].focus}
               hoverPhoto={unit.photos[UNIT_CARD_PHOTOS[unit.slug].hoverIndex]}
               hoverPhotoFocus={UNIT_CARD_PHOTOS[unit.slug].hoverFocus}

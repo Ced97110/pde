@@ -500,3 +500,9 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Viewer (components/Gallery.tsx): still `:target`, no JavaScript needed; each photograph links to `#photo-(n-1)` and `#photo-(n+1)` and shows "8 / 41"; numbers run across the groups (`offset`, `total`). components/GalleryKeys.tsx adds the arrow keys and Escape, with location.replace so that "back" leaves the viewer in one step (the links themselves still add one history entry each). Same viewer on the apartment pages.
 - Tests: e2e/gallery.spec.ts (4), and e2e/page-layout.spec.ts now reads the gap on `#gallery .grid`. Run with page-layout and design-system: 113 pass. Not done: swipe on a phone, the black second in development mode, the viewer on a real phone.
 
+## The card of Carambole without its air conditioner (2027-01-02)
+- Owner chose point 2 of the review (photographs of the home cards). Problem: the card of Carambole showed a wall and the air conditioner above the bed. Cause: the card fills the screen and shows almost the whole height of the photograph (2026-10-14-43), so no `object-position` could put the top out of the frame.
+- Fix: public/images/cards/carambole.jpg is the same photograph cut at 255 px from the top (2000 x 1078; `im.crop((0, 255, 2000, 1333))`, quality 90). `UNIT_CARD_PHOTOS.carambole.photo` gives it to the card through the new `photo` prop of components/UnitCard.tsx; focus moved from 72 % to 44 % so that a phone shows the bed, the window and the lamp. The apartment page and the gallery keep the whole photograph.
+- Maracudja left as it is, on purpose: what the review called "a railing" is the view of the sea from the terrace, the argument of that apartment; a tighter cut (about 700 px wide out of 2000) would be blurred on a full-screen card. Sapotille untouched.
+- Checked: e2e/units.spec.ts, 42 pass on the new build (sharpness and contrast of the white text on each card included); screenshots at 1440 and 390 px looked at. Not checked: a real phone.
+

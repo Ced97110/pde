@@ -33,12 +33,14 @@ interface UnitCardProps {
   locale: Locale;
   dict: Dictionary;
   layout?: UnitCardLayout;
+  // Another cut of the first photo, when the card needs one.
+  photo?: string;
   photoFocus?: string;
   hoverPhoto?: string;
   hoverPhotoFocus?: string;
 }
 
-export function UnitCard({ unit, locale, dict, layout = "default", photoFocus, hoverPhoto, hoverPhotoFocus }: UnitCardProps) {
+export function UnitCard({ unit, locale, dict, layout = "default", photo, photoFocus, hoverPhoto, hoverPhotoFocus }: UnitCardProps) {
   const isOverlay = layout !== "default";
   const cue = <CueArrow className="unit-card-cue mt-3" />;
 
@@ -47,7 +49,7 @@ export function UnitCard({ unit, locale, dict, layout = "default", photoFocus, h
       <div className={`unit-card-frame overflow-hidden ${FRAME_CLASSES[layout]}`}>
         <div className="unit-card-media absolute inset-0">
           <Image
-            src={unit.photos[0]}
+            src={photo ?? unit.photos[0]}
             alt={`${unit.name} — ${unit.floor[locale]}`}
             fill
             sizes={IMAGE_SIZES[layout]}
