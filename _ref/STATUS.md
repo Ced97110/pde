@@ -554,3 +554,5 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Heaviest facts: Situation downloads 1.5 to 1.7 MB of map at once (the map stands near the top there since today); the home page 1.1 MB of pictures, those of the story at 1920 px even on a phone; every inner page 191 kB of two apartment photographs nobody sees (cause not found, the closed menu is a guess); 220 kB of JavaScript on every page.
 - Not measured: times on a real network, the site on line, Lighthouse. Times read on localhost mean nothing.
 
+## Search engines: what may harm the site, nothing changed yet (2027-01-02)
+- Read on the production build: same title and description on most pages, no robots.txt, no sitemap, no canonical nor hreflang, temporary redirect of `/`, no Open Graph, thin structured data, generic alt texts in the gallery. List, files and questions for the owner: _ref/HANDOFF.md, "Référencement (SEO)". The owner continues in a new session.

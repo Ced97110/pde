@@ -50,6 +50,20 @@ D'un lancement à l'autre, la galerie et les fiches varient (galerie téléphone
 - Une capture pleine page montre des trous là où les images sont chargées à la demande : ce n'est pas une image manquante.
 - La mémoire de Claude attachée à ces sessions contient les notes générales du propriétaire, pas celles de ce dépôt : tout s'écrit ici.
 
+## Référencement (SEO) : constat du 02/01/2027, rien de corrigé
+Question du propriétaire : « qu'est-ce qui pourrait impacter négativement le SEO du site ? ». Lu sur le build de production et dans le code. Les corrections n'ont pas encore été demandées.
+1. Titre et description identiques à ceux de l'accueil sur les pages sans `generateMetadata` propre : seules les fiches et la réservation ont un titre à elles, et la réservation garde la description de l'accueil (`app/[locale]/layout.tsx`).
+2. `/robots.txt` et `/sitemap.xml` répondent 404.
+3. Ni `canonical` ni `hreflang` : le français et l'anglais ne sont pas reliés ; `/reservation?unit=…` peut compter comme une page distincte.
+4. `/` redirige vers `/fr` en 307, temporaire (`proxy.ts`).
+5. Aucune balise Open Graph : pas d'image ni de résumé quand on partage un lien.
+6. Données structurées (`lodgingStructuredData`, `content/business.ts`) sans adresse web, photo, coordonnées ni prix.
+7. Poids des pages : le chantier de vitesse ci-dessus.
+8. Textes alternatifs de la galerie génériques (« … photo 12 », `components/Gallery.tsx`).
+
+À demander au propriétaire, les points 2, 3, 5 et 6 en dépendent : **l'adresse définitive du site**. Et aussi : l'ancien site (ancien nom, ancien domaine) était-il référencé, et redirige-t-il ? Les trois projets Vercel sont-ils tous accessibles en public (contenu en triple) ?
+Garder les trois avis sans date ni source (décision du propriétaire) : ne pas les déclarer comme avis notés.
+
 ## Reste de l'évaluation du design, non traité
 - Réservation : chaque appartement répète « Wifi gratuit / Premier petit-déjeuner offert ».
 - Formulaire de contact : « Nombre de personnes » en champ simple ; le lien `/contact?gite=` fonctionne mais plus rien n'y mène.
