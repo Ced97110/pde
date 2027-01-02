@@ -1,4 +1,44 @@
 export const fr = {
+  // What search engines and shared links show. One title and one description per page, none alike (refused by the tests).
+  seo: {
+    home: {
+      title: "Appartements sur la plage à Sainte-Anne, Guadeloupe — Les Eaux Bleues",
+      description:
+        "Trois appartements tout confort sur la plage du bourg de Sainte-Anne, en Guadeloupe : commerces, restaurants et marché à pied. Location à la semaine.",
+    },
+    pricing: {
+      title: "Tarifs des locations à Sainte-Anne, Guadeloupe — Les Eaux Bleues",
+      description:
+        "Prix à la semaine des trois appartements selon la saison, remises dès deux semaines, acompte, ménage, taxe de séjour et services inclus.",
+    },
+    gallery: {
+      title: "Photos de la plage et des appartements — Les Eaux Bleues, Sainte-Anne",
+      description:
+        "La plage de Sainte-Anne, la résidence, son jardin et chacun des trois appartements en photos, pièce par pièce.",
+    },
+    location: {
+      title: "Où se trouve la résidence : plage de Sainte-Anne — Les Eaux Bleues",
+      description:
+        "La résidence est sur la plage du bourg de Sainte-Anne, en Grande-Terre. Carte en relief et distances vers les plages, le volcan et les cascades de Guadeloupe.",
+    },
+    reviews: {
+      title: "Avis des voyageurs — Les Eaux Bleues, Sainte-Anne",
+      description: "Ce que disent de leur séjour les voyageurs reçus par Marie-Claude à la résidence Les Eaux Bleues, à Sainte-Anne en Guadeloupe.",
+    },
+    reservation: {
+      title: "Réserver un appartement à Sainte-Anne, Guadeloupe — Les Eaux Bleues",
+      description:
+        "Choisissez vos semaines et votre appartement, voyez le prix estimé et envoyez votre demande. Marie-Claude confirme, vous ne payez rien maintenant.",
+    },
+    contact: {
+      title: "Contacter Marie-Claude — Les Eaux Bleues, Sainte-Anne",
+      description: "Téléphone, e-mail et formulaire pour poser vos questions sur les appartements de la résidence Les Eaux Bleues, à Sainte-Anne en Guadeloupe.",
+    },
+    legal: {
+      title: "Mentions légales — Les Eaux Bleues",
+      description: "Éditeur, contact et hébergeur du site de la résidence Les Eaux Bleues, à Sainte-Anne en Guadeloupe.",
+    },
+  },
   nav: {
     home: "Accueil",
     units: "Nos appartements",
@@ -40,8 +80,6 @@ export const fr = {
       "3 appartements, un T1 sur jardin et deux T2 vue mer, avec la possibilité de prendre vos repas sur votre terrasse privative. Climatisation, wifi, TV. Parking privé. Idéal en couple, en famille, entre amis ou en privatisation (jusqu'à 10 personnes).",
     nightTitle: "Laissez-vous bercer par le chant des grenouilles une fois la nuit tombée",
     reviewsCta: "Lire tous les avis",
-    introText:
-      "Trois hébergements tout confort posés sur la plage de Sainte-Anne, à deux pas des commerces, restaurants, du marché et du centre-ville.",
     unitsTitle: "Trois appartements, une plage",
     creoleFlourish: "Tout moun byenvini — tout le monde est bienvenu.",
     reviewsTitle: "Ce qu'en disent nos hôtes",

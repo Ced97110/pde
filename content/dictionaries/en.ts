@@ -1,6 +1,44 @@
 import type { Dictionary } from "./types";
 
 export const en: Dictionary = {
+  seo: {
+    home: {
+      title: "Beachfront apartments in Sainte-Anne, Guadeloupe — Les Eaux Bleues",
+      description:
+        "Three fully-equipped apartments on the town beach of Sainte-Anne, Guadeloupe, with shops, restaurants and the market within walking distance. Weekly rentals.",
+    },
+    pricing: {
+      title: "Rental prices in Sainte-Anne, Guadeloupe — Les Eaux Bleues",
+      description:
+        "Weekly prices of the three apartments by season, discounts from two weeks, deposit, cleaning, tourist tax and what is included.",
+    },
+    gallery: {
+      title: "Photos of the beach and the apartments — Les Eaux Bleues, Sainte-Anne",
+      description: "Sainte-Anne beach, the residence, its garden and each of the three apartments in photos, room by room.",
+    },
+    location: {
+      title: "Where to find us: Sainte-Anne beach, Guadeloupe — Les Eaux Bleues",
+      description:
+        "The residence stands on the town beach of Sainte-Anne, on Grande-Terre. Relief map and distances to the beaches, the volcano and the waterfalls of Guadeloupe.",
+    },
+    reviews: {
+      title: "Guest reviews — Les Eaux Bleues, Sainte-Anne",
+      description: "What guests welcomed by Marie-Claude say about their stay at Les Eaux Bleues, in Sainte-Anne, Guadeloupe.",
+    },
+    reservation: {
+      title: "Book an apartment in Sainte-Anne, Guadeloupe — Les Eaux Bleues",
+      description:
+        "Choose your weeks and your apartment, see the estimated price and send your request. Marie-Claude confirms, and you pay nothing now.",
+    },
+    contact: {
+      title: "Contact Marie-Claude — Les Eaux Bleues, Sainte-Anne",
+      description: "Phone, email and form for your questions about the apartments of Les Eaux Bleues, in Sainte-Anne, Guadeloupe.",
+    },
+    legal: {
+      title: "Legal notice — Les Eaux Bleues",
+      description: "Publisher, contact and hosting provider of the website of Les Eaux Bleues, in Sainte-Anne, Guadeloupe.",
+    },
+  },
   nav: {
     home: "Home",
     units: "Our apartments",
@@ -42,8 +80,6 @@ export const en: Dictionary = {
       "3 apartments, a garden studio and two one-bedroom flats with a sea view, where you can have your meals on your private terrace. Air conditioning, wifi, TV. Private parking. Ideal for couples, families and friends, or book the whole place (up to 10 guests).",
     nightTitle: "Let the tree frogs sing you to sleep once night has fallen",
     reviewsCta: "Read all the reviews",
-    introText:
-      "Three fully-equipped apartments right on the beach in Sainte-Anne, steps from shops, restaurants, the market and the town centre.",
     unitsTitle: "Three apartments, one beach",
     creoleFlourish: "Tout moun byenvini — everyone is welcome.",
     reviewsTitle: "What our guests say",

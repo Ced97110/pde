@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookCta } from "@/components/BookCta";
@@ -5,6 +6,12 @@ import { Gallery } from "@/components/Gallery";
 import { GalleryKeys } from "@/components/GalleryKeys";
 import { getDictionary, isLocale } from "@/content/dictionaries";
 import { galleryGroups } from "@/content/gallery";
+import { metadataOf } from "@/lib/seo";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]/galerie">): Promise<Metadata> {
+  const { locale } = await params;
+  return isLocale(locale) ? metadataOf("gallery", locale) : {};
+}
 
 export default async function GalleryPage({ params }: PageProps<"/[locale]/galerie">) {
   const { locale } = await params;
@@ -31,7 +38,7 @@ export default async function GalleryPage({ params }: PageProps<"/[locale]/galer
                 )}
               </div>
               <div className="mt-5">
-                <Gallery images={group.photos} labels={dict.gallery} altPrefix={group.unitSlug ? group.title[locale] : undefined} offset={start} total={total} />
+                <Gallery images={group.photos} locale={locale} labels={dict.gallery} altPrefix={group.unitSlug ? group.title[locale] : undefined} offset={start} total={total} />
               </div>
             </section>
           );

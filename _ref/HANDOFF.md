@@ -19,7 +19,7 @@ Lire d'abord `AGENTS.md` (ce Next.js n'est pas celui que vous connaissez), puis 
 - Ne pas raccourcir ni réordonner le récit sans lui demander ; y ajouter ses photos est prévu.
 
 ## Suite possible (rien n'est décidé)
-1. **Référencement** : le prochain sujet noté, constat plus bas, rien de corrigé. Bloqué en partie par une question posée deux fois, sans réponse : **l'adresse définitive du site** (`pde-rho.vercel.app` ou un nom de domaine ?). Les points 1, 4 et 8 du constat n'en dépendent pas.
+1. **Référencement** : corrigé sur la branche le 02/01/2027, **pas encore sur `main`** (détail : dernière section de `_ref/STATUS.md`). Reste à demander au propriétaire : l'adresse définitive (une seule ligne à changer, `SITE_URL` dans `content/business.ts`), la position exacte de la maison, le SIRET et l'hébergeur des mentions légales, le sort de l'ancien site. Puis Google Search Console, avec son compte.
 2. Voile des photos du récit : il éteint le soleil du coucher. Solution proposée, sans réponse : n'assombrir que le bas, sur les huit photos. Cela demande un dégradé, que `e2e/design-system.spec.ts` interdit hors du menu : accord du propriétaire d'abord.
 3. Phrases du marché, du boulevard et du soir : écrites par Claude, proposées au propriétaire, qui a fait mettre en ligne sans les changer.
 4. Droits des trois photos : question posée pour les deux premières ; il a répondu « Pousser sur main » sans la confirmer en toutes lettres. Jamais posée pour le coucher de soleil.
@@ -40,18 +40,9 @@ Lire d'abord `AGENTS.md` (ce Next.js n'est pas celui que vous connaissez), puis 
 - La mémoire de Claude contient les notes générales du propriétaire, pas celles de ce dépôt : tout s'écrit ici et dans `_ref/STATUS.md`.
 - Sous-agents : Sonnet par règle, quatre au plus à la fois.
 
-## Référencement (SEO) : constat du 02/01/2027, rien de corrigé
-Question du propriétaire : « qu'est-ce qui pourrait impacter négativement le SEO du site ? ». Lu sur le build de production et dans le code. Les corrections n'ont pas encore été demandées.
-1. Titre et description identiques à ceux de l'accueil sur les pages sans `generateMetadata` propre : seules les fiches et la réservation ont un titre à elles, et la réservation garde la description de l'accueil (`app/[locale]/layout.tsx`).
-2. `/robots.txt` et `/sitemap.xml` répondent 404.
-3. Ni `canonical` ni `hreflang` : le français et l'anglais ne sont pas reliés ; `/reservation?unit=…` peut compter comme une page distincte.
-4. `/` redirige vers `/fr` en 307, temporaire (`proxy.ts`).
-5. Aucune balise Open Graph : pas d'image ni de résumé quand on partage un lien.
-6. Données structurées (`lodgingStructuredData`, `content/business.ts`) sans adresse web, photo, coordonnées ni prix.
-7. Poids des pages : traité le 02/01/2027.
-8. Textes alternatifs de la galerie génériques (« … photo 12 », `components/Gallery.tsx`).
-
-À demander au propriétaire, les points 2, 3, 5 et 6 en dépendent : **l'adresse définitive du site**. Et aussi : l'ancien site (ancien nom, ancien domaine) était-il référencé, et redirige-t-il ? Les trois projets Vercel sont-ils tous accessibles en public (contenu en triple) ?
+## Référencement (SEO)
+Les huit points du constat sont traités : voir « Search engines: the corrections » dans `_ref/STATUS.md`. Seules les coordonnées GPS manquent, exprès : la position de la maison n'est qu'une estimation.
+À demander au propriétaire : l'ancien site (gites-sainte-anne.com) était-il référencé, et redirigera-t-il ? Les trois projets Vercel sont-ils tous publics ?
 Garder les trois avis sans date ni source (décision du propriétaire) : ne pas les déclarer comme avis notés.
 
 ## Reste de l'évaluation du design, non traité

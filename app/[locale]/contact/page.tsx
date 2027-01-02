@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary, isLocale } from "@/content/dictionaries";
 import { business } from "@/content/business";
 import { ContactForm, ContactFormFromUrl } from "@/components/ContactForm";
+import { metadataOf } from "@/lib/seo";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]/contact">): Promise<Metadata> {
+  const { locale } = await params;
+  return isLocale(locale) ? metadataOf("contact", locale) : {};
+}
 
 export default async function ContactPage({ params }: PageProps<"/[locale]/contact">) {
   const { locale } = await params;

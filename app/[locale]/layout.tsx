@@ -32,12 +32,9 @@ export async function generateMetadata({
 }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const dict = getDictionary(locale);
 
-  return {
-    title: `${business.name} — ${dict.hero.subtitle}`,
-    description: dict.home.introText,
-  };
+  // Only what a page not found needs: each page writes its own title, description and address (lib/seo.ts).
+  return { title: business.name };
 }
 
 export default async function LocaleLayout({

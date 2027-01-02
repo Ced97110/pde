@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { BookCta } from "@/components/BookCta";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -5,6 +6,12 @@ import { getDictionary, isLocale } from "@/content/dictionaries";
 import { business } from "@/content/business";
 import { IslandMap } from "@/components/IslandMap";
 import { typographic } from "@/lib/typography";
+import { metadataOf } from "@/lib/seo";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]/situation">): Promise<Metadata> {
+  const { locale } = await params;
+  return isLocale(locale) ? metadataOf("location", locale) : {};
+}
 
 export default async function LocationPage({
   params,

@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import { BookCta } from "@/components/BookCta";
 import { notFound } from "next/navigation";
 import { getDictionary, isLocale } from "@/content/dictionaries";
 import { reviews } from "@/content/reviews";
 import { ReviewCard } from "@/components/ReviewCard";
+import { metadataOf } from "@/lib/seo";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]/avis">): Promise<Metadata> {
+  const { locale } = await params;
+  return isLocale(locale) ? metadataOf("reviews", locale) : {};
+}
 
 export default async function ReviewsPage({ params }: PageProps<"/[locale]/avis">) {
   const { locale } = await params;
