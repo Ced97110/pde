@@ -1552,6 +1552,49 @@ body:has(.mobile-booking-bar) footer {
 .island-loader-arc {
   stroke: var(--lamp);
   stroke-width: 1.4;
+  transition: stroke-dasharray 0.3s ease-out;
+}
+
+/* Once bytes are counted the ring stops turning and fills, from the top. */
+.island-loader[data-measured] .island-loader-ring {
+  animation: none;
+  transform: rotate(-90deg);
+}
+
+.island-loader[data-unreachable] .island-loader-arc {
+  opacity: 0;
+}
+
+.island-loader-words {
+  position: absolute;
+  top: calc(100% + 1rem);
+  left: 50%;
+  width: min(20rem, 84vw);
+  translate: -50%;
+  text-align: center;
+  text-wrap: balance;
+  color: #fff;
+}
+
+/* A short screen has no room for the large ring and the words above the strip of places. */
+@media (max-height: 700px) {
+  .island-loader {
+    width: 9rem;
+    height: 9rem;
+    margin: -6.5rem 0 0 -4.5rem;
+  }
+}
+
+.island-loader-figure {
+  font-variant-numeric: tabular-nums;
+}
+
+.island .island-loader-words .btn {
+  margin-top: 1rem;
+  background: #fff;
+  /* The colours of the page turn to sand in the evening: this one must not follow them. */
+  color: #0b3a3d;
+  pointer-events: auto;
 }
 
 .island-loader-logo {

@@ -1,10 +1,24 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { Dictionary } from "@/content/dictionaries";
+import { typographic } from "@/lib/typography";
 
 // Shown until the 3D map draws: the logo in relief, as in the footer, with the wave that runs up its sand and back,
-// inside a turning ring. Nothing flat shows first: the ring alone waits for the logo.
-export function MapLoader({ label, isActive }: { label: string; isActive: boolean }) {
+// inside a ring that fills with what has been received. Nothing flat shows first: the ring alone waits for the logo.
+// Under it, in words: that the map is loading and how far, then that the connection is slow, then, if the network gives
+// up, that it failed, with a way to start again.
+interface MapLoaderProps {
+  text: Dictionary["map"];
+  // In hundredths; null before the first byte.
+  progress: number | null;
+  isSlow: boolean;
+  isUnreachable: boolean;
+  isActive: boolean;
+  onRetry(): void;
+}
+
+export function MapLoader({ text, progress, isSlow, isUnreachable, isActive, onRetry }: MapLoaderProps) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -43,14 +57,29 @@ export function MapLoader({ label, isActive }: { label: string; isActive: boolea
     };
   }, [isActive]);
 
+  const message = isUnreachable ? text.unreachable : progress === 100 ? text.drawing : isSlow ? text.slow : text.loading;
+
   return (
-    <div ref={root} className="island-loader" role="status">
+    <div ref={root} className="island-loader" data-measured={progress !== null || undefined} data-unreachable={isUnreachable || undefined}>
       <svg className="island-loader-ring" viewBox="0 0 100 100" aria-hidden="true">
         <circle cx="50" cy="50" r="49" opacity="0.25" />
-        <circle cx="50" cy="50" r="49" pathLength="100" strokeDasharray="22 78" strokeLinecap="round" className="island-loader-arc" />
+        <circle cx="50" cy="50" r="49" pathLength="100" strokeDasharray={progress === null ? "22 78" : `${progress} 100`} strokeLinecap="round" className="island-loader-arc" />
       </svg>
       <canvas ref={canvas} className="island-loader-logo" aria-hidden="true" />
-      <span className="sr-only">{label}</span>
+      <div className="island-loader-words">
+        {/* The figure changes too often to be read aloud: only the sentence is announced. */}
+        {progress !== null && !isUnreachable && (
+          <p className="island-loader-figure" role="progressbar" aria-label={typographic(text.loading)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+            {progress} %
+          </p>
+        )}
+        <p role="status">{typographic(message)}</p>
+        {isUnreachable && (
+          <button type="button" className="btn" onClick={onRetry}>
+            {text.retry}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

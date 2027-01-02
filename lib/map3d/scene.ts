@@ -1,3 +1,4 @@
+import { download, DownloadError, progressOf } from "./download";
 import * as THREE from "three";
 import { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
@@ -90,6 +91,10 @@ interface Options {
   canvas: HTMLCanvasElement;
   onFrame(positions: Record<string, MarkerPosition>): void;
   onReady(): void;
+  // Share of the files received, from 0 to 1.
+  onProgress?(share: number): void;
+  // The visitor has left: the downloads stop.
+  signal?: AbortSignal;
   // The camera has reached the place.
   onArrive(id: string): void;
 }
@@ -310,7 +315,7 @@ const EDGES_FRAGMENT = /* glsl */ `
   }
 `;
 
-export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Options): Promise<MapScene> {
+export async function createMapScene({ canvas, onFrame, onReady, onArrive, onProgress, signal }: Options): Promise<MapScene> {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, stencil: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const isSmall = window.innerWidth < 768;
@@ -351,14 +356,23 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
       loaded.anisotropy = renderer.capabilities.getMaxAnisotropy();
       return loaded;
     });
+  // The files of the first picture, in kB: what each counts for in the progress told to the visitor.
+  const reliefFile = isSmall ? "relief.bin.gz" : "relief-1024.bin.gz";
+  const progress = progressOf({ [reliefFile]: isSmall ? 69 : 242, "satellite-2048": 186, terrain: 317, coast: 281, "shade-dusk": 93 }, (share) => onProgress?.(share));
+  const picture = async (name: string, type: string, load: (url: string) => Promise<THREE.Texture>) => {
+    const address = URL.createObjectURL(await download(`/map/${name}.${type}`, { onShare: progress(name), signal }));
+    return load(address).finally(() => URL.revokeObjectURL(address));
+  };
   // AVIF weighs about half of the JPEG it was made from. Browsers that cannot read it take the JPEG.
-  const light = (name: string, load: (url: string) => Promise<THREE.Texture>): Promise<THREE.Texture> => load(`/map/${name}.avif`).catch(() => load(`/map/${name}.jpg`));
+  const light = (name: string, load: (url: string) => Promise<THREE.Texture>) =>
+    picture(name, "avif", load).catch((reason) => {
+      if (reason instanceof DownloadError || signal?.aborted) throw reason;
+      return picture(name, "jpg", load);
+    });
   const coarseRelief = () => fetch("/map/relief.bin").then((response) => response.arrayBuffer());
   // The relief is stored compressed. Browsers that cannot unpack it keep the coarse one, unpacked.
-  const packedRelief = async (url: string) => {
-    const response = await fetch(url);
-    if (!response.ok) throw new Error("relief");
-    const packed = await response.arrayBuffer();
+  const packedRelief = async (url: string) => unpacked(await fetch(url).then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error("relief")))));
+  const unpacked = async (packed: ArrayBuffer) => {
     const head = new Uint8Array(packed, 0, 2);
     // Some servers unpack it on the way.
     if (head[0] !== 0x1f || head[1] !== 0x8b) return packed;
@@ -366,12 +380,16 @@ export async function createMapScene({ canvas, onFrame, onReady, onArrive }: Opt
   };
   // Light pictures of the whole archipelago: 45 m per pixel is as sharp as the screen shows the whole island.
   const [reliefBuffer, texture, firstTerrain, coast, shade] = await Promise.all([
-    packedRelief(isSmall ? "/map/relief.bin.gz" : "/map/relief-1024.bin.gz").catch(coarseRelief),
+    download(`/map/${reliefFile}`, { onShare: progress(reliefFile), signal }).then(async (file) => unpacked(await file.arrayBuffer()).catch(coarseRelief)),
     light("satellite-2048", (url) => loader.loadAsync(url)).then(prepare),
     light("terrain", data),
-    data("/map/coast.webp"),
+    picture("coast", "webp", data),
     light("shade-dusk", data),
-  ]);
+  ]).catch((reason) => {
+    // The canvas is left free for another try.
+    renderer.dispose();
+    throw reason;
+  });
   let terrain = firstTerrain;
   const relief = new Uint16Array(reliefBuffer);
   const grid = relief.length === FINE_GRID * FINE_GRID ? FINE_GRID : MAP_GRID;

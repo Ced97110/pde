@@ -135,15 +135,20 @@ test("waits for the 3D map with the logo in relief and no picture, and keeps the
   const gate = new Promise<void>((resolve) => (release = resolve));
   const stills: string[] = [];
   page.on("request", (request) => request.url().includes("/map/overview") && stills.push(request.url()));
-  await page.route("**/map/satellite-2048.jpg", async (route) => {
+  await page.route("**/map/satellite-2048.avif", async (route) => {
     await gate;
     await route.continue();
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/fr");
   await scrollToView(page);
-  const loader = page.getByRole("status").filter({ hasText: "La carte se charge" });
-  await expect(loader).toBeVisible();
+  const loader = page.locator(".island-loader");
+  // Seen, not only read aloud; then the truth about a slow line.
+  await expect(loader.getByRole("status")).toHaveText(/La carte se charge|Connexion lente/);
+  // One file out of five is held back: the figure stops short of the end, and says so.
+  await expect.poll(async () => Number(await loader.getByRole("progressbar").getAttribute("aria-valuenow"))).toBeGreaterThan(50);
+  expect(Number(await loader.getByRole("progressbar").getAttribute("aria-valuenow"))).toBeLessThan(100);
+  await expect(loader.getByRole("status")).toContainText("Connexion lente", { timeout: 10_000 });
   await expect(loader).toHaveAttribute("data-drawn", "true", { timeout: 20_000 });
   await expect(page.locator(".island-loader img")).toHaveCount(0);
   await expect(page.locator(".island-still")).toHaveCount(0);
@@ -155,6 +160,33 @@ test("waits for the 3D map with the logo in relief and no picture, and keeps the
   expect(tag.x).toBeGreaterThanOrEqual(0);
   expect(tag.x + tag.width).toBeLessThanOrEqual(390);
 });
+
+for (const [what, pattern] of [["pictures", "**/map/terrain.avif"], ["script", "script"]]) {
+  test(`says when the ${what} of the map cannot come, keeps the places open, and starts again on a click`, async ({ page }) => {
+    test.slow();
+    let isCut = false;
+    const matches = (url: URL) => (pattern === "script" ? url.pathname.endsWith(".js") : url.pathname === "/map/terrain.avif");
+    await page.route(matches, (route) => (isCut ? route.abort() : route.continue()));
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/fr", { waitUntil: "networkidle" });
+    isCut = true;
+    await scrollToView(page);
+    const loader = page.locator(".island-loader");
+    await expect(loader.getByRole("status")).toContainText("n\u2019a pas pu se charger", { timeout: 20_000 });
+    await expect(page.locator(".island-still")).toHaveCount(0);
+    const again = loader.getByRole("button", { name: "Réessayer" });
+    await expect(again).toHaveCSS("background-color", "rgb(255, 255, 255)");
+    await expect(again).toHaveCSS("color", "rgb(11, 58, 61)");
+    await page.locator("[data-place=gosier]").click();
+    await expect(page.locator(".island-card")).toBeVisible();
+    await page.keyboard.press("Escape");
+    isCut = false;
+    await again.click();
+    await expect(page.locator(".island")).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
+    await expect(loader).toBeHidden();
+  });
+}
 
 test("puts a still in the place of the map where WebGL is missing", async ({ page }) => {
   await page.addInitScript(() => {

@@ -68,6 +68,10 @@ export const en: Dictionary = {
     photoCount: "Photo {index} of {total}",
     stillAlt: "Guadeloupe seen from above, in relief, with the roads leaving Sainte-Anne",
     loading: "The map is loading",
+    drawing: "The map is being drawn",
+    slow: "Slow connection: the map is on its way. You can already choose a place.",
+    unreachable: "The map could not be loaded. The photos of the places still open.",
+    retry: "Try again",
     credit: "Aerial photographs, relief and sea floor: IGN. Roads: © OpenStreetMap contributors. Relief on phones: Terrain Tiles.",
     places: {
       malendure: { name: "Malendure", text: "The turtles of Malendure." },

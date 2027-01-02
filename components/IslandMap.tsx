@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Dictionary, Locale } from "@/content/dictionaries";
 import { distances } from "@/content/distances";
 import { HOME, mapPlaces } from "@/content/map";
 import { MapLoader } from "@/components/MapLoader";
 import { PlacePhotos } from "@/components/PlacePhotos";
 import { placeCards } from "@/content/placeCards";
+import { DownloadError } from "@/lib/map3d/download";
 import type { MapScene } from "@/lib/map3d/scene";
 import { typographic } from "@/lib/typography";
 
@@ -17,6 +18,9 @@ interface IslandMapProps {
 }
 
 const HOME_ID = "home";
+// After this long the visitor is told that the connection is slow, not the site stuck.
+const SLOW_AFTER = 5000;
+const SCRIPT_LIMIT = 30_000;
 
 // The 3D map is the menu of the places the owner names: choosing one dives on it from the sky.
 export function IslandMap({ locale, text, labels }: IslandMapProps) {
@@ -24,6 +28,12 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
   const [pointed, setPointed] = useState<string | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [isFailed, setIsFailed] = useState(false);
+  // How far the loading has come, in hundredths; null until the first byte.
+  const [progress, setProgress] = useState<number | null>(null);
+  const [isSlow, setIsSlow] = useState(false);
+  // The network gave up, several tries included: the visitor may start again.
+  const [isUnreachable, setIsUnreachable] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   // The place the camera has reached. Its pictures and words are in the page from the click, but show when the dive ends.
   const [reached, setReached] = useState<string | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -38,11 +48,21 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
     const element = canvas.current;
     if (!element) return;
     // The scene loads two screens before the map comes into view, not with the page: the map is there on arrival.
-    const start = () =>
-      import("@/lib/map3d/scene")
+    const leaving = new AbortController();
+    let slowness: ReturnType<typeof setTimeout>;
+    const start = () => {
+      slowness = setTimeout(() => setIsSlow(true), SLOW_AFTER);
+      // A script that never comes would say nothing: it is given a limit.
+      let limit: ReturnType<typeof setTimeout>;
+      const late = new Promise<never>((_, reject) => (limit = setTimeout(() => reject(new DownloadError("scene")), SCRIPT_LIMIT)));
+      const script = import("@/lib/map3d/scene").catch(() => Promise.reject(new DownloadError("scene")));
+      Promise.race([script, late])
+        .finally(() => clearTimeout(limit))
         .then(({ createMapScene }) =>
           createMapScene({
             canvas: element,
+            signal: leaving.signal,
+            onProgress: (share) => !isCancelled && setProgress(Math.round(share * 100)),
             onReady: () => !isCancelled && setIsReady(true),
             onArrive: (id) => !isCancelled && setReached(id),
             onFrame(positions) {
@@ -68,7 +88,14 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
           created.cover(true);
         })
         // Without WebGL a still picture takes the place of the map, and every place remains readable in the list.
-        .catch(() => !isCancelled && setIsFailed(true));
+        .catch((reason) => {
+          if (isCancelled) return;
+          leaving.abort();
+          if (reason instanceof DownloadError) setIsUnreachable(true);
+          else setIsFailed(true);
+        })
+        .finally(() => clearTimeout(slowness));
+    };
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
@@ -80,11 +107,26 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
     observer.observe(element);
     return () => {
       isCancelled = true;
+      leaving.abort();
+      clearTimeout(slowness);
       observer.disconnect();
       scene.current?.dispose();
       scene.current = null;
     };
+  }, [attempt]);
+
+  const retry = useCallback(() => {
+    setIsUnreachable(false);
+    setIsSlow(false);
+    setProgress(null);
+    setAttempt((count) => count + 1);
   }, []);
+  // The network is back: no need to wait for a click.
+  useEffect(() => {
+    if (!isUnreachable) return;
+    window.addEventListener("online", retry, { once: true });
+    return () => window.removeEventListener("online", retry);
+  }, [isUnreachable, retry]);
 
   // The pictures hide the map once the camera has arrived.
   useEffect(() => scene.current?.cover(Boolean(selected) && reached === selected), [selected, reached]);
@@ -176,7 +218,7 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
           </div>
         )}
       <div ref={view} className="island-view">
-        <MapLoader label={typographic(text.loading)} isActive={!isReady && !isFailed} />
+        <MapLoader text={text} progress={progress} isSlow={isSlow} isUnreachable={isUnreachable} isActive={!isReady && !isFailed} onRetry={retry} />
         {/* The stills never show before the 3D map: they only stand in for it where it cannot be drawn. */}
         {isFailed && <MapStill alt={typographic(text.stillAlt)} />}
         <noscript>
@@ -201,7 +243,8 @@ export function IslandMap({ locale, text, labels }: IslandMapProps) {
 
         {/* The map fills the section: the place chosen is told over it, and the places run in one strip along its foot. */}
         <div className="island-panel">
-          {!current && <p className="island-hint">{typographic(text.hint)}</p>}
+          {/* Without the map, nothing dives. */}
+          {!current && !isUnreachable && <p className="island-hint">{typographic(text.hint)}</p>}
           <ul ref={list} className="island-list">
             {places.map(({ id, name, time, group }) => (
               <li key={id}>

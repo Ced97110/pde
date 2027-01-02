@@ -596,3 +596,14 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 ## The two speed works put together (2027-01-02)
 - main had gained three commits of another session (lossless pictures, 27 unused files removed) while this branch was being corrected; merged here, both kept.
 - The two notes disagree on one point: "never compress terrain and shade with loss", yet terrain.avif and shade-dusk.avif are made with loss from those JPEG files. Kept because the whole island was rendered with both and compared (see above); a dive stopped half-way was not compared. To go back: in lib/map3d/scene.ts, load the .jpg directly instead of through `light`.
+
+## The wait for the map, told to the visitor (2027-01-02)
+- Owner: "we need a robust loading mechanism that tells the user that the map is loading". The logo in its ring stays; what it says is new.
+- Problems found in the former one: its sentence was only for screen readers; the ring turned the same whether the files came or not; on a silent network it turned for ever; on a cut network the map was given up, with the still picture meant for browsers without WebGL and no way to start again.
+- Now (components/MapLoader.tsx, components/IslandMap.tsx, lib/map3d/download.ts): the ring turns until the first byte, then fills with the bytes really received, each file counted for its weight, never going back; the figure and a sentence under it. After 5 s, "Connexion lente…, vous pouvez déjà choisir un lieu" (true: the photographs open without the map). At 100 %, "La carte se dessine".
+- A file that fails, or sends nothing for 12 s, is asked for again, three tries in all; the script of the map has 30 s. Then the message, a "Réessayer" button, and a new start by itself when the browser says the network is back. The still picture is kept for browsers without WebGL only.
+- The weights of the files are written in lib/map3d/scene.ts (`progressOf`): change them if a file changes a lot, or the figure will move unevenly.
+- Trap: in the sections of the evening `--persienne` turns to sand; "Réessayer" was pale on white. Its colour is written in full, and tested.
+- Trap: the test that holds back a file of the map must name the .avif, no longer the .jpg.
+- Tests: lib/__tests__/download.test.ts; e2e/map.spec.ts "waits for the 3D map…", "says when the pictures / the script of the map cannot come…". Pass: map, design-system, page-layout, speed suites, 113 unit tests. Seen at 1440x900, 390x844, 360x640, slow and failed.
+- Not checked: a real phone, Safari, Firefox; the automatic new start when the network comes back; a silent server in the browser (unit test only). The loading itself is no faster: a map in two steps (light, then sharp) was offered, not decided.
