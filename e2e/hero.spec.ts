@@ -185,7 +185,7 @@ for (const [width, height] of [[1920, 1080], [1440, 900], [1024, 768], [768, 102
     await page.goto("/fr");
     await page.locator(".hero img").evaluate((image: HTMLImageElement) => image.decode());
     // The label is small text, the title is large text.
-    for (const [selector, minimum] of [[".hero-copy .label", 4.5], [".hero-title", 3], [".hero-skip", 4.5]] as const) {
+    for (const [selector, minimum] of [[".hero-copy .label", 4.5], [".hero-title", 3], [".hero-choice-name >> nth=1", 4.5], [".hero-choice-note >> nth=1", 4.5]] as const) {
       const text = page.locator(selector);
       await expect(text).toHaveCSS("color", "rgb(255, 255, 255)");
       const box = await text.evaluate((element) => {
@@ -337,18 +337,48 @@ for (const [width, height] of [[2560, 1440], [1920, 1080], [1536, 864], [1440, 9
 }
 
 for (const [width, height] of [[1440, 900], [390, 844]]) {
-  test(`goes from the hero straight to the apartments, past the story, at ${width}px`, async ({ page }) => {
+  test(`offers two equal ways on the first screen, the story or the apartments, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/fr");
     await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
-    const skip = page.locator(".hero").getByRole("link", { name: "Voir les appartements" });
-    await expect(skip).toHaveAttribute("href", "#gites");
-    await skip.click();
+    const ways = page.getByRole("navigation", { name: "Deux façons de visiter" }).getByRole("link");
+    await expect(ways).toHaveText([/Suivre le récit.*Du portail à la mer, en images/, /Voir les appartements.*Sans passer par le récit/]);
+    const [story, units] = [(await ways.nth(0).boundingBox())!, (await ways.nth(1).boundingBox())!];
+    // Two cells of the same size, inside the screen, clear of the booking button under them.
+    expect(Math.round(story.width)).toBe(Math.round(units.width));
+    expect(Math.abs(story.height - units.height)).toBeLessThanOrEqual(1);
+    expect(units.x + units.width).toBeLessThanOrEqual(width);
+    const book = (await page.locator(".hero-book").boundingBox())!;
+    expect(units.y + units.height).toBeLessThan(book.y);
+    // No way out of a story that has not begun.
+    await expect(page.locator(".story-skip")).toBeHidden();
+
+    await ways.nth(1).click();
     // The title of the apartments comes to the top of the screen, and stays there.
     const top = () => page.locator("#gites").evaluate((el) => Math.round(el.getBoundingClientRect().top));
     await expect.poll(top, { timeout: 8_000 }).toBeLessThanOrEqual(height / 4);
     await page.waitForTimeout(800);
     expect(await top()).toBeLessThanOrEqual(height / 4);
     expect(await top()).toBeGreaterThan(-height);
+    await expect(page.locator(".story-skip")).toBeHidden();
+  });
+
+  test(`starts the story from the first screen, and lets the visitor leave it at any picture, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/fr");
+    await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
+    await page.getByRole("link", { name: /Suivre le récit/ }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-story-step", "1", { timeout: 8_000 });
+    const skip = page.getByRole("link", { name: "Passer le récit" });
+    await expect(skip).toBeVisible();
+    // On the line of the booking button, and clear of it.
+    const [out, book] = [(await skip.boundingBox())!, (await page.locator(".hero-book").boundingBox())!];
+    expect(out.x).toBeGreaterThan(book.x + book.width);
+    expect(out.x + out.width).toBeLessThanOrEqual(width);
+    expect(Math.abs(out.y + out.height / 2 - (book.y + book.height / 2))).toBeLessThanOrEqual(2);
+    await skip.click();
+    const top = () => page.locator("#gites").evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    await expect.poll(top, { timeout: 8_000 }).toBeLessThanOrEqual(height / 4);
+    await expect(skip).toBeHidden();
   });
 }

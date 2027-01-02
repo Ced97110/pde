@@ -59,12 +59,27 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <div className="hero-words">
             <p className="label leading-normal!">{dict.hero.name}</p>
             <h1 className="hero-title mt-3">{typographic(dict.hero.title)}</h1>
-            {/* Seven screens of story stand before the apartments: this line goes straight to them. */}
-            <a href="#gites" className="hero-skip mt-4 inline-block py-1 underline underline-offset-4">
-              {dict.hero.seeUnits}
-            </a>
+            {/* Seven screens of story stand before the apartments: the visitor is told so, and chooses. */}
+            <nav className="hero-choice" aria-label={dict.hero.choice}>
+              <a href="#plage">
+                <span className="hero-choice-name">
+                  {dict.hero.story} <span aria-hidden="true">↓</span>
+                </span>
+                <span className="hero-choice-note">{dict.hero.storyNote}</span>
+              </a>
+              <a href="#gites">
+                <span className="hero-choice-name">
+                  {dict.hero.seeUnits} <span aria-hidden="true">→</span>
+                </span>
+                <span className="hero-choice-note">{dict.hero.seeUnitsNote}</span>
+              </a>
+            </nav>
           </div>
           <HeroBooking locale={locale} label={dict.nav.book} text={dict.booking} />
+          {/* Shown all along the story, never before nor after: the way out is always one click away. */}
+          <a href="#gites" className="story-skip">
+            {dict.hero.skipStory} <span aria-hidden="true">→</span>
+          </a>
         </div>
       </section>
 

@@ -16,8 +16,13 @@ export const en: Dictionary = {
     close: "Close",
   },
   hero: {
-    // The way past the story, straight to the three cards.
+    // The visitor chooses on the first screen: the story, or the site without it.
+    choice: "Two ways to visit",
+    story: "Follow the story",
+    storyNote: "From the gate to the sea, in pictures",
     seeUnits: "See the apartments",
+    seeUnitsNote: "Without the story",
+    skipStory: "Skip the story",
     title: "Swim at any hour on the most beautiful beach in Guadeloupe",
     // Unbreakable spaces: on a phone the line breaks after the name, never inside it.
     name: "Résidence\u00a0Les\u00a0Eaux\u00a0Bleues, Sainte-Anne",

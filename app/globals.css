@@ -362,10 +362,94 @@ h3,
   transform: translate(-50%, -50%);
 }
 
-/* A phone held sideways has no room for one more line: the words would rise over the top of the palm, under the header. */
+/* The choice of the first screen: two equal cells in one white frame, each saying what it does. */
+.hero-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 1.5rem;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  background: rgb(4 28 51 / 0.35);
+  text-shadow: none;
+  text-wrap: wrap;
+}
+
+.hero-choice a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  transition: background-color 200ms ease-out;
+}
+
+.hero-choice a + a {
+  border-left: 1px solid rgb(255 255 255 / 0.7);
+}
+
+.hero-choice-name {
+  font-weight: 500;
+}
+
+.hero-choice-note {
+  font-size: 0.75rem;
+}
+
+@media (hover: hover) {
+  .hero-choice a:hover {
+    background: rgb(4 28 51 / 0.7);
+  }
+}
+
+/* On a phone the two cells stand one under the other, each on its full width. */
+@media (max-width: 639px) {
+  .hero-choice {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-choice a + a {
+    border-top: 1px solid rgb(255 255 255 / 0.7);
+    border-left: 0;
+  }
+}
+
+/* A phone held sideways has no room for the frame: the words would rise over the top of the palm, under the header.
+   The way out of the story below remains. */
 @media (max-height: 500px) {
-  .hero-skip {
+  .hero-choice {
     display: none;
+  }
+}
+
+/* Once the story has started the words of the hero fade: their links must not be clicked unseen. */
+html[data-story-step]:not([data-story-step="0"]) .hero-choice {
+  visibility: hidden;
+}
+
+/* The way out of the story: in the lower corner, on the line of the booking button, from its first picture to its last. */
+.story-skip {
+  position: fixed;
+  z-index: 40;
+  right: var(--page-margin);
+  bottom: calc(var(--cta-foot) + env(safe-area-inset-bottom));
+  /* As high as the booking button beside it. */
+  padding: 0.8rem 0;
+  line-height: 1;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-shadow: 0 0 0.125rem rgb(4 28 51 / 0.9), 0 0 0.5rem rgb(4 28 51 / 0.9), 0 0 0.75rem rgb(4 28 51 / 0.9);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 300ms ease-out, visibility 300ms;
+}
+
+html[data-story-step]:not([data-story-step="0"]):not([data-story-step="end"]) .story-skip {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-skip {
+    transition: none;
   }
 }
 
