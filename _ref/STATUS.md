@@ -631,5 +631,6 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Structured data: address on the web, four pictures, price range computed from content/pricing.ts. No rating (owner's decision on the three reviews). **No coordinates on purpose**: the position of the house is marked "ESTIMATION à confirmer par le propriétaire" in _ref/carte/lieux.json.
 - Gallery: each of the 41 photographs has its own description in both languages, content/photoAlts.ts, written after looking at each one. A photograph without a line there stops the build and the unit tests.
 - Tests: lib/__tests__/seo.test.ts, e2e/seo.spec.ts. Pass: 117 unit tests, and the seo, gallery, navigation, units and speed suites.
-- Not checked: the site on line, Google's own test of structured data, a link really shared in WhatsApp or Facebook. Nothing here makes Google visit the site: that takes Search Console, with the owner's account, once the address is chosen.
+- On line since the owner's word (2027-01-02), main = 02ca34f: the 22 addresses, their canonical links, the four pictures, robots.txt and the 308 checked there.
+- Not checked: Google's own test of structured data, a link really shared in WhatsApp or Facebook. Nothing here makes Google visit the site: that takes Search Console, with the owner's account, once the address is chosen.
 - Found on the way, not changed: the legal notice shows visitors "aucun numéro SIRET n'a été trouvé sur le site actuel. À compléter avant publication", and names OVH as the host while the site is served by Vercel.
