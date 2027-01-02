@@ -579,3 +579,20 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Problem: e2e/units.spec.ts "keeps the white text readable on each photo at 1440px" failed one time in four (4.42 for 4.5). Cause: the shot was taken when the photo was downloaded, not always drawn. Fix: the test waits for it to be drawn; 12 out of 12 since. Threshold untouched.
 - Tests: e2e/speed.spec.ts (order of the photographs, menu, weight of the scripts, cache). Suites of everything touched pass: walk, hero, header, footer, gallery, design-system, units, host, beach, navigation, map, reservation, page-layout.
 - Not done: three.js (about 180 kB) still loads at once on Situation, as the map is near the top; 70 kB of React and 46 kB of Next on every page are the price of the framework. Not checked: the site on line, Lighthouse, a real phone, Safari, Firefox.
+
+## The pictures lighter, without loss (2027-01-02)
+- Owner's request: reduce the size of every photograph without losing quality. Done on the 117 pictures of public/: 110 are lighter, 52.6 MB to 50.8 MB (-3.5 %), same names, same dimensions, every pixel the same.
+- Method: JPEG rewritten with `mozjpeg_lossless_optimization.optimize(raw, copy=COPY_MARKERS.ALL)`, PNG with oxipng, lossless WebP encoded again with `exact=True`. The 7 others could not be made lighter without loss.
+- Why not more: the photographs were already compressed once. At an equal look (SSIMULACRA2 90 or more) a new JPEG is heavier than the file (gallery/2026-10-31-2: 921 to 1098 KB); a lighter one is visibly worse by that measure (hero/allee -20 %, score 87). AVIF at quality 75 on map/detail-plage: -8 %, score 83. Do not compress these files again with loss; start from the originals.
+- Trap: without `copy=ALL`, that tool drops the colour profile, and the tints may change.
+- Trap: map/terrain*, coast*, shore*, shade* are data (altitude, coast line) read by lib/map3d: never compress them with loss.
+- What visitors load is mostly set elsewhere: next/image makes AVIF/WebP at the size of the screen. Only the textures of the map are sent as they are.
+- Checked: pixels and colour profile of the 117 files (Pillow), the 110 changed ones again in Chromium, 108 unit tests. Not run: the e2e suite, since no pixel, name or line of code changed.
+- Then, on the owner's word ("Supprimer les 27 images"): the 27 pictures of public/ that the site never loads are removed (14.3 MB): map/satellite-8192-*, map/terrain-4096.jpg, map/coast.png, map/shade.jpg, hero/allee, hero/cocotier, hero/cocotier-seul (the source of cocotier-seul-ciel), six of sainte-anne, mosaique/, three of aube/, decor/. To take one back: `git checkout 238e1e7 -- public/<path>`.
+- Trap: _ref/carte/scripts/relief_lieux.py read public/map/coast.png. It now reads coast.webp, the same pixels. terrain.py and ign_site.py still write coast.png, terrain-4096.jpg, shade.jpg and satellite-8192-*: after running them, do not commit those files.
+- Checked: none of the 27 names in the built site; the 22 pages and the 93 pictures and relief files they name all answer; 108 unit tests.
+- Also checked: the map, beach and hero suites, 130 pass on a production build, two workers. Trap: in a cloud session run `playwright test -c pw.local.config.ts`; the default file looks for a browser that is not installed, and every test fails with "Executable doesn't exist".
+
+## The two speed works put together (2027-01-02)
+- main had gained three commits of another session (lossless pictures, 27 unused files removed) while this branch was being corrected; merged here, both kept.
+- The two notes disagree on one point: "never compress terrain and shade with loss", yet terrain.avif and shade-dusk.avif are made with loss from those JPEG files. Kept because the whole island was rendered with both and compared (see above); a dive stopped half-way was not compared. To go back: in lib/map3d/scene.ts, load the .jpg directly instead of through `light`.
