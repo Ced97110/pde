@@ -119,13 +119,13 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      <section className="reviews evening flex min-h-[70svh] flex-col px-[var(--page-margin)] py-20 sm:py-28">
+      <section className="reviews evening flex flex-col px-[var(--page-margin)] py-16 sm:py-20">
         <h2 data-reveal className="section-title text-right text-persienne">
           {typographic(dict.home.reviewsTitle)}
         </h2>
         <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-x-3">
           {reviews.slice(0, 2).map((review, index) => (
-            <div data-reveal key={review.author} className={index === 1 ? "lg:mt-24" : undefined}>
+            <div data-reveal key={review.author} className={index === 1 ? "lg:mt-12" : undefined}>
               <ReviewCard review={review} locale={locale} dict={dict} />
             </div>
           ))}
