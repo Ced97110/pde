@@ -1,7 +1,10 @@
 import { test, expect, type Page } from "@playwright/test";
+import { worstWhiteContrast } from "./contrast";
 
 const section = (page: Page) => page.locator(".beach");
-const units = (page: Page) => page.locator("#gites");
+// The section that rises over the photo.
+const cover = (page: Page) => page.locator(".host");
+const words = (page: Page) => page.locator(".beach-words");
 
 const translateY = (page: Page) =>
   page.locator(".beach-media").evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m42);
@@ -41,12 +44,13 @@ test.describe("layout at 1440px", () => {
     await page.goto("/fr");
   });
 
-  test("sits between the beach text and the gîtes", async ({ page }) => {
+  test("sits between the story and the host, without the cards of the apartments", async ({ page }) => {
     const order = await page.evaluate(() => {
       const stage = document.querySelector(".beach")?.parentElement;
-      return [stage?.previousElementSibling?.id === "plage", stage?.nextElementSibling?.id];
+      return [stage?.previousElementSibling?.id === "plage", stage?.nextElementSibling?.classList.contains("host")];
     });
-    expect(order).toEqual([true, "gites"]);
+    expect(order).toEqual([true, true]);
+    await expect(page.locator(".unit-card")).toHaveCount(0);
   });
 
   test("fills the screen with the single beach photo", async ({ page }) => {
@@ -57,11 +61,16 @@ test.describe("layout at 1440px", () => {
     await expect(images).toHaveAttribute("alt", "Chambre ouverte sur le balcon, les palmiers et la mer");
   });
 
-  test("shows the photo without any caption", async ({ page }) => {
-    await expect(section(page).locator("p")).toHaveCount(0);
-    await expect(page.getByText("La plage du bourg de Sainte-Anne.")).toHaveCount(0);
+  test("presents the apartments and leads to their page", async ({ page }) => {
+    // The booking button of the story stands at the same place: it must be gone by then, under reduced motion too.
+    await liftCurtain(page, 0);
+    await expect(page.locator(".hero-booking")).toBeHidden();
+    await expect(words(page).getByRole("heading", { level: 2 })).toHaveText("Trois appartements, une plage");
+    await words(page).getByRole("link", { name: "Voir les appartements" }).click();
+    await expect(page).toHaveURL(/\/fr\/gites$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nos appartements");
+    await expect(page.locator(".unit-card")).toHaveCount(3);
   });
-
 });
 
 for (const [width, height] of [[1440, 900], [390, 844]]) {
@@ -82,15 +91,42 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
       expect(await photoAt(page, width / 2, height * 0.5)).toBe(true);
     });
 
-    test("shows the whole photo for a moment, then lets the gîtes cover it", async ({ page }) => {
+    test("shows the whole photo for a moment, then lets the next section cover it", async ({ page }) => {
       await liftCurtain(page, -0.25);
       expect(Math.round((await section(page).boundingBox())!.y)).toBe(0);
-      expect(Math.round((await units(page).boundingBox())!.y)).toBeGreaterThanOrEqual(height);
-      await liftCurtain(page, -1);
-      expect(Math.round((await section(page).boundingBox())!.y)).toBe(0);
-      expect(Math.round((await units(page).boundingBox())!.y)).toBe(height / 2);
+      expect(Math.round((await cover(page).boundingBox())!.y)).toBeGreaterThanOrEqual(height);
       await liftCurtain(page, -1.5);
-      expect(Math.round((await units(page).boundingBox())!.y)).toBeLessThanOrEqual(0);
+      expect(Math.round((await section(page).boundingBox())!.y)).toBe(0);
+      expect(Math.round((await cover(page).boundingBox())!.y)).toBe(height / 2);
+      await liftCurtain(page, -2);
+      expect(Math.round((await cover(page).boundingBox())!.y)).toBeLessThanOrEqual(0);
+    });
+
+    test("shows the photo in full light first, then its words, and hides them on the way back", async ({ page }) => {
+      await liftCurtain(page, 0);
+      await expect(words(page)).toHaveCSS("opacity", "0");
+      await liftCurtain(page, -0.45);
+      await expect(words(page)).toHaveCSS("opacity", "1");
+      await liftCurtain(page, 0);
+      await expect(words(page)).toHaveCSS("opacity", "0");
+    });
+
+    test("shows the words to a visitor on the keyboard", async ({ page }) => {
+      await liftCurtain(page, 0);
+      await words(page).getByRole("link").focus();
+      await expect(words(page)).toHaveCSS("opacity", "1");
+    });
+
+    test("keeps the white words readable on the photo", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.reload();
+      await liftCurtain(page, -0.45);
+      const image = section(page).locator("img");
+      await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalHeight > 0), { timeout: 20_000 }).toBe(true);
+      await image.evaluate((el: HTMLImageElement) => el.decode().then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))));
+      const boxes = [(await words(page).locator("h2").boundingBox())!, (await words(page).locator("p").boundingBox())!];
+      await words(page).evaluate((el) => (el.style.visibility = "hidden"));
+      for (const clip of boxes) expect(await worstWhiteContrast(page, await page.screenshot({ clip }))).toBeGreaterThanOrEqual(4.5);
     });
 
     test("keeps the photo itself still throughout", async ({ page }) => {
@@ -106,8 +142,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
       expect(photo.y + photo.height).toBeGreaterThanOrEqual(height);
     });
 
-    test("stays behind the gîtes only, and never shows under the next sections", async ({ page }) => {
-      await page.locator(".host").evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: "instant" }));
+    test("stays behind that section only, and never shows under the next sections", async ({ page }) => {
+      await page.locator(".reviews").evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: "instant" }));
       await page.waitForTimeout(300);
       const beach = (await section(page).boundingBox())!;
       expect(beach.y + beach.height).toBeLessThanOrEqual(0);
@@ -141,7 +177,7 @@ for (const [width, height] of [[1440, 900], [1920, 1200], [1024, 1366], [390, 84
 test("gives both curtains an opaque background", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/fr");
-  await expect(units(page)).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(cover(page)).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await expect(page.locator("#plage")).toHaveCSS("background-color", "rgb(255, 255, 255)");
 });
 
@@ -151,8 +187,8 @@ test("keeps the reveal and the cover under reduced motion, which only follow the
   await page.goto("/fr");
   await liftCurtain(page, 0.5);
   expect(await photoAt(page, 720, 675)).toBe(true);
-  await liftCurtain(page, -1);
-  expect(Math.round((await units(page).boundingBox())!.y)).toBe(450);
+  await liftCurtain(page, -1.5);
+  expect(Math.round((await cover(page).boundingBox())!.y)).toBe(450);
 });
 
 test("no longer ships the old beach photo", async ({ request }) => {
@@ -164,6 +200,7 @@ test("is translated", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en");
   await expect(section(page).locator("img")).toHaveAttribute("alt", "Bedroom opening onto the balcony, the palm trees and the sea");
+  await expect(words(page).getByRole("link", { name: "See the apartments" })).toHaveAttribute("href", "/en/gites");
 });
 
 test("stays complete without JavaScript", async ({ browser }) => {
@@ -171,6 +208,7 @@ test("stays complete without JavaScript", async ({ browser }) => {
   const page = await context.newPage();
   await page.goto("http://localhost:3000/fr");
   await expect(section(page).locator("img")).toHaveCount(1);
+  await expect(words(page)).toHaveCSS("opacity", "1");
   await context.close();
 });
 

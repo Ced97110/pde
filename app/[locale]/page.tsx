@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary, isLocale } from "@/content/dictionaries";
-import { units, type UnitSlug } from "@/content/units";
 import { reviews } from "@/content/reviews";
 import { policies } from "@/content/pricing";
 import { HeroBooking } from "@/components/HeroBooking";
@@ -14,19 +13,10 @@ import { ReviewCard } from "@/components/ReviewCard";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { ScrollWords } from "@/components/ScrollWords";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { UnitCard } from "@/components/UnitCard";
 import { Walk } from "@/components/Walk";
 import { HERO_INTRO_BOOTSTRAP, HERO_PHOTO_FADE } from "@/lib/hero-intro";
 import { typographic } from "@/lib/typography";
 
-// Focus keeps the subject inside the crops, down to a phone screen. hoverIndex points into unit.photos,
-// so the second photo always belongs to the same gîte.
-// `photo` replaces the first photo of the gîte on its card: Carambole's is the same picture cut below the air conditioner.
-const UNIT_CARD_PHOTOS: Record<UnitSlug, { focus: string; hoverIndex: number; hoverFocus: string; photo?: string }> = {
-  sapotille: { focus: "42% 50%", hoverIndex: 4, hoverFocus: "32% 50%" },
-  maracudja: { focus: "62% 50%", hoverIndex: 2, hoverFocus: "45% 50%" },
-  carambole: { focus: "44% 50%", hoverIndex: 1, hoverFocus: "60% 50%", photo: "/images/cards/carambole.jpg" },
-};
 const BALCONY_PHOTO = "/images/chambre-balcon.webp";
 const HOST_PHOTO = "/images/gallery/2026-10-31-24.jpg";
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
@@ -68,12 +58,12 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
                 </span>
                 <span className="hero-choice-note">{dict.hero.storyNote}</span>
               </a>
-              <a href="#gites">
+              <Link href={`/${locale}/gites`}>
                 <span className="hero-choice-name">
                   {dict.hero.seeUnits} <span aria-hidden="true">→</span>
                 </span>
                 <span className="hero-choice-note">{dict.hero.seeUnitsNote}</span>
-              </a>
+              </Link>
             </nav>
           </div>
           <HeroBooking locale={locale} label={dict.nav.book} text={dict.booking} />
@@ -93,28 +83,15 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </Walk>
       </section>
 
-      <BeachParallax src={BALCONY_PHOTO} alt={dict.home.beachPhotoAlt} />
+      <BeachParallax src={BALCONY_PHOTO} alt={dict.home.beachPhotoAlt}>
+        <h2 className="section-title">{dict.home.unitsTitle}</h2>
+        <p className="max-w-md">{dict.home.introText}</p>
+        <Link href={`/${locale}/gites`} className="btn beach-cta mt-3">
+          {dict.hero.seeUnits}
+        </Link>
+      </BeachParallax>
 
-      <section id="gites" className="beach-cover relative bg-background pt-20 sm:pt-28">
-        <ScrollWords text={dict.home.unitsTitle} className="section-title px-[var(--page-margin)] text-center text-persienne" />
-        <div className="units-grid mt-12 grid md:grid-cols-2">
-          {units.map((unit, index) => (
-            <UnitCard
-              key={unit.slug}
-              unit={unit}
-              locale={locale}
-              dict={dict}
-              layout={index < 2 ? "portrait" : "landscape"}
-              photo={UNIT_CARD_PHOTOS[unit.slug].photo}
-              photoFocus={UNIT_CARD_PHOTOS[unit.slug].focus}
-              hoverPhoto={unit.photos[UNIT_CARD_PHOTOS[unit.slug].hoverIndex]}
-              hoverPhotoFocus={UNIT_CARD_PHOTOS[unit.slug].hoverFocus}
-            />
-          ))}
-        </div>
-      </section>
-
-      <section className="host evening grid min-h-svh gap-10 px-[var(--page-margin)] py-20 sm:py-28 lg:grid-cols-2 lg:gap-x-3">
+      <section className="host evening beach-cover relative grid min-h-svh gap-10 px-[var(--page-margin)] py-20 sm:py-28 lg:grid-cols-2 lg:gap-x-3">
         <div data-reveal className="host-text flex flex-col justify-between gap-10 lg:pr-12">
           <div className="max-w-xl">
             <h2 className="section-title text-persienne">{dict.home.hostTitle}</h2>

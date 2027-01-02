@@ -4,6 +4,7 @@ export const en: Dictionary = {
   nav: {
     home: "Home",
     units: "Our apartments",
+    unitsShort: "Apartments",
     gallery: "Photos",
     pricing: "Pricing",
     location: "Location",

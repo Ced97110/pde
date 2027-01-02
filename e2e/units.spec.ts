@@ -1,7 +1,7 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { worstWhiteContrast } from "./contrast";
 
-const cards = (page: Page) => page.locator("#gites .unit-card");
+const cards = (page: Page) => page.locator(".units-grid .unit-card");
 const frame = (card: Locator) => card.locator(".unit-card-frame");
 const media = (card: Locator) => card.locator(".unit-card-media");
 
@@ -19,17 +19,13 @@ test.describe("layout at 1440px", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/fr");
+    await page.goto("/fr/gites");
   });
 
-  test("centres the title, without the intro paragraph", async ({ page }) => {
-    const title = page.locator("#gites h2");
-    await expect(title).toHaveText("Trois appartements, une plage");
-    await expect(title).toHaveCSS("text-align", "center");
-    const words = await title.locator(".reveal-word").evaluateAll((spans) => spans.map((span) => span.getBoundingClientRect()));
-    const middle = (words[0].left + words.at(-1)!.right) / 2;
-    expect(Math.abs(middle - 720)).toBeLessThan(2);
-    await expect(page.locator("#gites > p, #gites > div > p")).toHaveCount(0);
+  test("opens on the name of the page, and ends on the booking", async ({ page }) => {
+    await expect(page).toHaveTitle(/^Nos appartements — /);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nos appartements");
+    await expect(page.locator("main .book-cta").getByRole("link", { name: "Réserver" })).toHaveAttribute("href", "/fr/reservation");
   });
 
   test("covers the viewport: two half-screen photos, then one full-screen photo", async ({ page }) => {
@@ -66,7 +62,7 @@ test.describe("layout at 1440px", () => {
 
 test("scrolls the images with the page, without parallax", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/fr");
+  await page.goto("/fr/gites");
   const card = cards(page).first();
   for (const offset of [-500, 0, 500]) {
     await card.evaluate((el, by) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + by, behavior: "instant" }), offset);
@@ -80,7 +76,7 @@ test("scrolls the images with the page, without parallax", async ({ page }) => {
 test("keeps the images still under reduced motion", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/fr");
+  await page.goto("/fr/gites");
   const card = cards(page).nth(1);
   await scrollToCard(page, card, 0.5);
   expect(await translateY(media(card))).toBe(0);
@@ -89,7 +85,7 @@ test("keeps the images still under reduced motion", async ({ page }) => {
 test("gives each photo the whole screen on phones", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/fr");
+  await page.goto("/fr/gites");
   const boxes = await Promise.all([0, 1, 2].map((index) => frame(cards(page).nth(index)).boundingBox()));
   boxes.forEach((box) => expect(box).toMatchObject({ x: 0, width: 390, height: 844 }));
   expect(boxes[1]!.y).toBe(boxes[0]!.y + 844);
@@ -100,7 +96,7 @@ for (const [width, height] of [[1440, 900], [768, 1024]]) {
   test(`keeps the white text readable on each second photo at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/fr");
+    await page.goto("/fr/gites");
     for (const index of [0, 1, 2]) {
       const card = cards(page).nth(index);
       const caption = card.locator(".unit-card-caption");
@@ -122,7 +118,7 @@ for (const [width, height] of [[1440, 900], [768, 1024], [390, 844]]) {
   test(`keeps the white text readable on each photo at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/fr");
+    await page.goto("/fr/gites");
     for (const index of [0, 1, 2]) {
       const card = cards(page).nth(index);
       const caption = card.locator(".unit-card-caption");
@@ -145,8 +141,7 @@ for (const [width, height] of [[1440, 900], [768, 1024], [390, 844]]) {
 
 test("keeps the images still on phones", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto("/fr");
-  await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
+  await page.goto("/fr/gites");
   const card = cards(page).nth(1);
   await scrollToCard(page, card, 0.5);
   expect(await translateY(media(card))).toBe(0);
@@ -159,8 +154,7 @@ test.describe("second photo", () => {
 
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/fr");
-    await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
+    await page.goto("/fr/gites");
   });
 
   for (const [index, photo] of HOVER_PHOTOS.entries()) {
@@ -191,7 +185,7 @@ test.describe("second photo", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     const requested: string[] = [];
     page.on("request", (request) => requested.push(request.url()));
-    await page.goto("http://localhost:3000/fr");
+    await page.goto("http://localhost:3000/fr/gites");
     await cards(page).nth(2).scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
     await expect(cards(page).first().locator(".unit-card-alt")).toBeHidden();
@@ -205,9 +199,9 @@ test.describe("second photo", () => {
   });
 });
 
-test("shows the gîte name, then an arrow towards its page, on the home photos", async ({ page }) => {
+test("shows the gîte name, then an arrow towards its page, on the full-screen photos", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/fr");
+  await page.goto("/fr/gites");
   const names = ["Sapotille", "Maracudja", "Carambole"];
   for (const [index, name] of names.entries()) {
     const card = cards(page).nth(index);
@@ -252,7 +246,7 @@ test("keeps the price and details on the gîte pages", async ({ page }) => {
 });
 
 test("opens the gîte from its card", async ({ page }) => {
-  await page.goto("/fr#gites");
+  await page.goto("/fr/gites");
   await cards(page).nth(2).click();
   await expect(page).toHaveURL(/\/fr\/gites\/carambole$/);
 });
@@ -260,15 +254,15 @@ test("opens the gîte from its card", async ({ page }) => {
 test("stays complete without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto("http://localhost:3000/fr");
+  await page.goto("http://localhost:3000/fr/gites");
   await expect(cards(page)).toHaveCount(3);
   await expect(cards(page).nth(0).locator("h3")).toHaveText("Sapotille");
   await context.close();
 });
 
 for (const [route, selector] of [
-  ["/fr", "#gites .unit-card"],
-  ["/en", "#gites .unit-card"],
+  ["/fr/gites", ".units-grid .unit-card"],
+  ["/en/gites", ".units-grid .unit-card"],
   ["/fr/gites/sapotille", ".unit-card"],
 ] as const) {
   for (const width of [320, 390, 768, 1024, 1440]) {
@@ -289,47 +283,3 @@ for (const [route, selector] of [
     });
   }
 }
-
-test.describe("section title", () => {
-  const words = (page: Page) => page.locator("#gites h2 .reveal-word");
-  const opacities = (page: Page) =>
-    words(page).evaluateAll((list) => list.map((word) => Number(getComputedStyle(word).opacity)));
-  const scrollTitle = async (page: Page, viewportRatio: number) => {
-    const top = await page.locator("#gites h2").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top - 900 * viewportRatio);
-    await page.waitForTimeout(500);
-  };
-
-  test("reveals word by word with the scroll", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/fr");
-    await expect(page.locator("html")).not.toHaveAttribute("data-hero-intro", /.+/, { timeout: 3_000 });
-    await expect(words(page)).toHaveCount(4);
-    await expect(page.locator("#gites h2")).toHaveText("Trois appartements, une plage");
-
-    await scrollTitle(page, 0.98);
-    (await opacities(page)).forEach((opacity) => expect(opacity).toBeLessThan(0.2));
-
-    await scrollTitle(page, 0.7);
-    const midway = await opacities(page);
-    expect(midway[0]).toBe(1);
-    expect(midway[3]).toBeLessThan(0.2);
-
-    await scrollTitle(page, 0.4);
-    expect(new Set(await opacities(page))).toEqual(new Set([1]));
-  });
-
-  test("stays fully visible under reduced motion", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/fr");
-    expect(new Set(await opacities(page))).toEqual(new Set([1]));
-  });
-
-  test("stays fully visible without JavaScript", async ({ browser }) => {
-    const context = await browser.newContext({ javaScriptEnabled: false });
-    const page = await context.newPage();
-    await page.goto("http://localhost:3000/fr");
-    await expect(words(page).first()).toHaveCSS("opacity", "1");
-    await context.close();
-  });
-});

@@ -2,6 +2,8 @@ export const fr = {
   nav: {
     home: "Accueil",
     units: "Nos appartements",
+    // In the menu and the footer, where seven words share one line.
+    unitsShort: "Appartements",
     gallery: "Photos",
     pricing: "Tarifs",
     location: "Situation",

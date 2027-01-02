@@ -116,8 +116,8 @@ test.describe("desktop", () => {
   test("offers booking, the phone, the address and the other pages in the foot", async ({ page }) => {
     await page.goto("/fr/tarifs");
     await openMenu(page);
-    await expect(footLinks(page)).toHaveText(["La plage", "Photos", "Tarifs", "Situation", "Avis", "Contact"]);
-    for (const [index, href] of ["/fr#plage", "/fr/galerie", "/fr/tarifs", "/fr/situation", "/fr/avis", "/fr/contact"].entries()) {
+    await expect(footLinks(page)).toHaveText(["La plage", "Appartements", "Photos", "Tarifs", "Situation", "Avis", "Contact"]);
+    for (const [index, href] of ["/fr#plage", "/fr/gites", "/fr/galerie", "/fr/tarifs", "/fr/situation", "/fr/avis", "/fr/contact"].entries()) {
       await expect(footLinks(page).nth(index)).toHaveAttribute("href", href);
     }
     await expect(menu(page).getByRole("link", { name: "Réserver" })).toHaveAttribute("href", "/fr/reservation");
@@ -329,7 +329,7 @@ test.describe("phone", () => {
     await expect(menuButton(page)).toHaveAccessibleName("Menu");
     await openMenu(page);
     await expect(closeButton(page)).toHaveAccessibleName("Close");
-    await expect(footLinks(page)).toHaveText(["The beach", "Photos", "Pricing", "Location", "Reviews", "Contact"]);
+    await expect(footLinks(page)).toHaveText(["The beach", "Apartments", "Photos", "Pricing", "Location", "Reviews", "Contact"]);
     await expect(columns(page).first().locator(".site-menu-subtitle")).toHaveText("70 m² · 4 guests · Sea view");
   });
 });

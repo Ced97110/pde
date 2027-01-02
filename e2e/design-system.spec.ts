@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 
-const ROUTES = ["/fr", "/fr/tarifs", "/fr/gites/sapotille", "/fr/contact", "/fr/avis", "/fr/situation", "/fr/reservation"];
+const ROUTES = ["/fr", "/fr/gites", "/fr/tarifs", "/fr/gites/sapotille", "/fr/contact", "/fr/avis", "/fr/situation", "/fr/reservation"];
 const SITE_BACKGROUND = "rgb(255, 255, 255)";
 // Measured on kubehotel-saint-tropez.com at 1440px.
 const TYPE_SCALE = [43, 36.67, 30.33, 23.17, 14, 12];

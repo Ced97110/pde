@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
 const IMAGE_LED = ["/fr/gites/sapotille", "/fr/gites/maracudja", "/fr/gites/carambole"];
-const PLAIN = ["/fr/tarifs", "/fr/situation", "/fr/avis", "/fr/galerie", "/fr/contact", "/fr/reservation", "/fr/mentions-legales"];
+const PLAIN = ["/fr/gites", "/fr/tarifs", "/fr/situation", "/fr/avis", "/fr/galerie", "/fr/contact", "/fr/reservation", "/fr/mentions-legales"];
 const ROUTES = [...PLAIN, ...IMAGE_LED];
 const MARGINS: Array<[number, number, number]> = [[1440, 900, 48], [768, 1024, 26], [390, 844, 16]];
 const INK = "rgb(6, 42, 44)";

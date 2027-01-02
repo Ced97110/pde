@@ -5,6 +5,7 @@ export function siteLinks(locale: Locale, dict: Dictionary) {
   const base = `/${locale}`;
   return [
     { label: dict.nav.beach, href: `${base}#plage` },
+    { label: dict.nav.unitsShort, href: `${base}/gites` },
     { label: dict.nav.gallery, href: `${base}/galerie` },
     { label: dict.nav.pricing, href: `${base}/tarifs` },
     { label: dict.nav.location, href: `${base}/situation` },

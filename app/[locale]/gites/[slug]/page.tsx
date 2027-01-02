@@ -72,7 +72,7 @@ export default async function UnitPage({ params }: PageProps<"/[locale]/gites/[s
       <div className="page flex flex-col gap-16">
       <div className="grid gap-x-3 gap-y-16 lg:grid-cols-[1fr_20rem]">
         <article>
-          <Link href={`/${locale}#gites`} className="inline-block py-1 underline underline-offset-4">
+          <Link href={`/${locale}/gites`} className="inline-block py-1 underline underline-offset-4">
             ← {dict.units.backToUnits}
           </Link>
           <h1 className="mt-2 text-persienne">{unit.name}</h1>

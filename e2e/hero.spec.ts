@@ -354,13 +354,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     await expect(page.locator(".story-skip")).toBeHidden();
 
     await ways.nth(1).click();
-    // The title of the apartments comes to the top of the screen, and stays there.
-    const top = () => page.locator("#gites").evaluate((el) => Math.round(el.getBoundingClientRect().top));
-    await expect.poll(top, { timeout: 8_000 }).toBeLessThanOrEqual(height / 4);
-    await page.waitForTimeout(800);
-    expect(await top()).toBeLessThanOrEqual(height / 4);
-    expect(await top()).toBeGreaterThan(-height);
-    await expect(page.locator(".story-skip")).toBeHidden();
+    await expect(page).toHaveURL(/\/fr\/gites$/);
+    await expect(page.locator(".units-grid .unit-card")).toHaveCount(3);
   });
 
   test(`starts the story from the first screen, and lets the visitor leave it at any picture, at ${width}px`, async ({ page }) => {
@@ -380,5 +375,8 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     const top = () => page.locator("#gites").evaluate((el) => Math.round(el.getBoundingClientRect().top));
     await expect.poll(top, { timeout: 8_000 }).toBeLessThanOrEqual(height / 4);
     await expect(skip).toBeHidden();
+    // It lands on the photo of the balcony, whole, with the words that lead to the apartments.
+    await expect(page.locator(".beach-words")).toHaveCSS("opacity", "1");
+    expect(Math.round((await page.locator(".beach").boundingBox())!.y)).toBe(0);
   });
 }

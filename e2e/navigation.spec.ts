@@ -7,9 +7,13 @@ test("redirects the bare domain to the default French locale", async ({ page }) 
 
 test("navigates from the home page to a unit detail page", async ({ page }) => {
   await page.goto("/fr");
-  await page.locator('#gites a[href="/fr/gites/maracudja"]').click();
+  await page.getByRole("link", { name: /Voir les appartements.*Sans passer par le récit/ }).click();
+  await expect(page).toHaveURL(/\/fr\/gites$/);
+  await page.locator('.units-grid a[href="/fr/gites/maracudja"]').click();
   await expect(page).toHaveURL(/\/fr\/gites\/maracudja$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Maracudja");
+  await page.getByRole("link", { name: "Retour aux appartements" }).click();
+  await expect(page).toHaveURL(/\/fr\/gites$/);
 });
 
 test("booking from a gîte opens the reservation with that gîte chosen", async ({ page }) => {

@@ -33,6 +33,8 @@ interface UnitCardProps {
   locale: Locale;
   dict: Dictionary;
   layout?: UnitCardLayout;
+  // On the first screen of its page: its photo does not wait for the scroll.
+  isFirstSeen?: boolean;
   // Another cut of the first photo, when the card needs one.
   photo?: string;
   photoFocus?: string;
@@ -40,7 +42,7 @@ interface UnitCardProps {
   hoverPhotoFocus?: string;
 }
 
-export function UnitCard({ unit, locale, dict, layout = "default", photo, photoFocus, hoverPhoto, hoverPhotoFocus }: UnitCardProps) {
+export function UnitCard({ unit, locale, dict, layout = "default", isFirstSeen = false, photo, photoFocus, hoverPhoto, hoverPhotoFocus }: UnitCardProps) {
   const isOverlay = layout !== "default";
   const cue = <CueArrow className="unit-card-cue mt-3" />;
 
@@ -53,6 +55,8 @@ export function UnitCard({ unit, locale, dict, layout = "default", photo, photoF
             alt={`${unit.name} — ${unit.floor[locale]}`}
             fill
             sizes={IMAGE_SIZES[layout]}
+            loading={isFirstSeen ? "eager" : "lazy"}
+            fetchPriority={isFirstSeen ? "high" : undefined}
             style={photoFocus ? { objectPosition: photoFocus } : undefined}
             className="object-cover transition duration-300 group-hover:scale-[1.03]"
           />

@@ -1232,12 +1232,11 @@ html:has(.site-menu[open]) {
     height: 48px;
   }
 
-  /* Six words: two even rows of three. */
+  /* Seven words, on two centred rows. */
   .site-menu-links {
-    display: grid;
-    grid-template-columns: repeat(3, auto);
+    flex-wrap: wrap;
     justify-content: center;
-    gap: 0 24px;
+    gap: 0 8px;
     min-height: 44px;
     margin: 0;
   }
@@ -1299,21 +1298,89 @@ html:has(.site-menu[open]) {
    Without this limit it would stay behind every later section. */
 /* The photo's stage starts inside the beach section, never higher, so it cannot show over the hero.
    That section is at least as tall as that overlap, and may grow taller: the photo then simply starts lower.
-   Height: the reveal, half a screen in full view, one screen covered by the gîtes,
-   plus the screen the sticky photo itself occupies. */
+   Height: the reveal, one screen in full view (the photo alone, then its words), one screen covered by the next
+   section, plus the screen the sticky photo itself occupies. */
 .beach-stage {
-  height: calc(var(--curtain-height) + 250svh);
+  position: relative;
+  height: calc(var(--curtain-height) + 300svh);
   margin-top: calc(-1 * var(--curtain-height));
 }
 
 .beach-cover {
   z-index: 1;
+  /* Opaque: the photo passes behind. Same ground as the page, which the evening changes further down. */
+  background: var(--page-ground, var(--ground));
   margin-top: -100svh;
 }
 
-.beach-media {
+.beach-media,
+.beach-veil {
   position: absolute;
   inset: 0;
+}
+
+/* Dark until the photograph is there: the words are white. */
+.beach {
+  background: var(--persienne);
+}
+
+/* From here down, the photo carries its shade and its words (components/BeachParallax.tsx). */
+.beach-cue {
+  position: absolute;
+  inset: calc(var(--curtain-height) + 20svh) 0 0;
+  pointer-events: none;
+}
+
+.beach-anchor {
+  position: absolute;
+  top: calc(var(--curtain-height) + 45svh);
+}
+
+/* Plain veil, as on the pictures of the story. Value set by e2e/beach.spec.ts, which measures 4.5:1 on the real photo. */
+.beach-veil {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.beach-words {
+  position: absolute;
+  inset: auto 0 var(--cta-foot);
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 0 var(--page-margin);
+  color: #ffffff;
+  text-align: center;
+}
+
+.beach-cta {
+  background: #ffffff;
+  color: #062a2c;
+}
+
+.beach-cta:hover {
+  background: var(--highlight);
+}
+
+.beach-words :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* A link reached with the keyboard is never left unseen. */
+.beach[data-live]:not([data-shown], :focus-within) :is(.beach-veil, .beach-words) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.beach[data-live] :is(.beach-veil, .beach-words) {
+  transition: opacity 0.6s;
+}
+
+.beach[data-live] .beach-words > * {
+  transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.beach[data-live]:not([data-shown], :focus-within) .beach-words > * {
+  translate: 0 1rem;
 }
 
 /* Plain veil: gradients are banned. Value set by e2e/units.spec.ts, which measures 4.5:1 on the real photos. */

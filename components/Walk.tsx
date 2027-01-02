@@ -46,7 +46,9 @@ export function Walk({ locale, children }: WalkProps) {
 
     const draw = (now: number) => {
       frame = 0;
-      const screen = root.querySelector<HTMLElement>(".walk-pin")?.offsetHeight || window.innerHeight;
+      // Without motion nothing is pinned: .walk-pin is then as tall as all the pictures together, not one screen.
+      const pinned = isLive ? root.querySelector<HTMLElement>(".walk-pin")?.offsetHeight : 0;
+      const screen = pinned || window.innerHeight;
       // The screens gone by, then the one number everything follows.
       const place = window.scrollY / screen;
       aim = within(isLive ? pictureAt(aim, place, HOLD) : place, 1, count - 1);
