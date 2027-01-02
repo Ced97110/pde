@@ -69,7 +69,6 @@ export default async function PricingPage({ params }: PageProps<"/[locale]/tarif
             ))}
           </ul>
           <ul className="mt-5 space-y-1">
-            <li>{dict.pricing.minStay}</li>
             <li>{dict.pricing.deposit}</li>
             <li>
               {dict.pricing.cleaningFee} : {policies.cleaningFeeEur} €

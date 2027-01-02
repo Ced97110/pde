@@ -49,8 +49,6 @@ export const policies = {
     { weeks: 3, discountPercent: 10 },
     { weeks: 4, discountPercent: 15 },
   ],
-  minimumStayNights: 3,
-  shortStaySurchargeEur: 15,
   depositPercent: 50,
   cleaningFeeEur: 50,
   touristTaxPerAdultPerNightEur: 2.3,

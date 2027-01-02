@@ -1950,6 +1950,11 @@ body:has(.mobile-booking-bar) footer {
   cursor: pointer;
 }
 
+/* While the departure is chosen, the days that do not close a whole week step back. */
+.stay-day[data-off]:enabled {
+  opacity: 0.35;
+}
+
 .stay-day[data-between] {
   background: color-mix(in srgb, var(--on) 14%, transparent);
 }

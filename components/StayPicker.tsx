@@ -2,7 +2,7 @@
 
 import { useRef, useState, type KeyboardEvent } from "react";
 import type { Dictionary, Locale } from "@/content/dictionaries";
-import { addDays, addMonths, countNights, lastBookableDay, MAX_GUESTS, MAX_NIGHTS, toTime, type IsoDay, type Stay } from "@/lib/stay";
+import { addDays, addMonths, countNights, isWholeWeeks, lastBookableDay, MAX_GUESTS, toTime, WEEK, type IsoDay, type Stay } from "@/lib/stay";
 import { formatDay, LONG_DAY, plural } from "@/lib/stay-format";
 
 export type BookingText = Dictionary["booking"];
@@ -39,18 +39,21 @@ export function StayPicker({ locale, text, today, stay, onSubmit }: StayPickerPr
 
   const lastDay = lastBookableDay(today);
   const isChoosingDeparture = Boolean(arrival && !departure);
-  const rangeEnd = departure ?? (arrival && hovered && hovered > arrival ? hovered : null);
+  // The days a stay can end on: whole weeks after the arrival.
+  const canLeaveOn = (day: IsoDay) => Boolean(arrival) && day <= lastDay && isWholeWeeks(countNights(arrival!, day));
+  const rangeEnd = departure ?? (arrival && hovered && canLeaveOn(hovered) ? hovered : null);
   const months = [month, addMonths(month, 1)];
   const reachable = cursor.slice(0, 7) === months[0] || cursor.slice(0, 7) === months[1]
     ? cursor
     : `${month}-01` < today ? today : `${month}-01`;
 
-  const isDisabled = (day: IsoDay) =>
-    day < today || day > lastDay || (isChoosingDeparture && countNights(arrival!, day) > MAX_NIGHTS);
+  // An arrival needs a whole week after it.
+  const isDisabled = (day: IsoDay) => day < today || day > lastDay || (!isChoosingDeparture && addDays(day, WEEK) > lastDay);
 
   const choose = (day: IsoDay) => {
     setCursor(day);
-    if (isChoosingDeparture && day > arrival!) {
+    // Any other day starts the choice again from there.
+    if (isChoosingDeparture && canLeaveOn(day)) {
       setDeparture(day);
       return;
     }
@@ -114,6 +117,7 @@ export function StayPicker({ locale, text, today, stay, onSubmit }: StayPickerPr
                   tabIndex={day === reachable ? 0 : -1}
                   aria-label={formatDay(day, locale, LONG_DAY)}
                   aria-pressed={day === arrival || day === departure}
+                  data-off={(isChoosingDeparture && !canLeaveOn(day) && day !== arrival) || undefined}
                   data-between={(arrival && rangeEnd && day > arrival && day < rangeEnd) || undefined}
                   onClick={() => choose(day)}
                   onMouseEnter={() => setHovered(day)}

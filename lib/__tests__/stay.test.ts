@@ -46,9 +46,12 @@ describe("prices", () => {
     expect(quoteUnit("sapotille", "2027-01-10", "2027-01-24").price).toBe(1330 - 67);
   });
 
-  it("adds 15 € under three nights only", () => {
-    expect(quoteUnit("sapotille", "2027-01-10", "2027-01-12").price).toBe(190 + 15);
-    expect(quoteUnit("sapotille", "2027-01-10", "2027-01-13").price).toBe(285);
+  it("lets by whole weeks only", () => {
+    for (const departure of ["2027-01-12", "2027-01-13", "2027-01-16", "2027-01-18", "2027-04-11"]) {
+      expect(parseStay({ ...good, departure }, TODAY)).toBeNull();
+    }
+    expect(parseStay({ ...good, departure: "2027-01-24" }, TODAY)).not.toBeNull();
+    expect(parseStay({ ...good, departure: "2027-04-04" }, TODAY)).not.toBeNull();
   });
 
   it("adds the cleaning of each apartment and the tax of each adult", () => {

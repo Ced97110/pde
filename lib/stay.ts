@@ -2,9 +2,14 @@ import { policies, weeklyRates, type Season } from "@/content/pricing";
 import { units, type UnitSlug } from "@/content/units";
 
 const DAY_MS = 86_400_000;
-const WEEK = 7;
 export const MAX_GUESTS = units.reduce((sum, unit) => sum + unit.capacity, 0);
-export const MAX_NIGHTS = 90;
+// The apartments are let by the week only: a stay is a whole number of weeks.
+export const WEEK = 7;
+export const MAX_NIGHTS = 12 * WEEK;
+
+export function isWholeWeeks(nights: number): boolean {
+  return nights >= WEEK && nights <= MAX_NIGHTS && nights % WEEK === 0;
+}
 // How far ahead the calendar opens.
 export const MAX_MONTHS_AHEAD = 18;
 
@@ -67,7 +72,7 @@ export function parseStay(source: Record<string, unknown>, today: IsoDay): Stay 
   const children = readCount(source.children ?? "0");
   if (!isRealDay(arrival) || !isRealDay(departure) || adults === null || children === null) return null;
   const nights = countNights(arrival, departure);
-  if (arrival < today || departure > lastBookableDay(today) || nights < 1 || nights > MAX_NIGHTS) return null;
+  if (arrival < today || departure > lastBookableDay(today) || !isWholeWeeks(nights)) return null;
   if (adults < 1 || adults + children > MAX_GUESTS) return null;
   return { arrival, departure, adults, children };
 }
@@ -85,11 +90,10 @@ export function seasonOf(day: IsoDay): Season["key"] {
 
 export interface UnitQuote {
   slug: UnitSlug;
-  // The stay before the discount and the surcharge, in whole euros.
+  // The stay before the discount, in whole euros.
   base: number;
   discountPercent: number;
   discount: number;
-  surcharge: number;
   price: number;
 }
 
@@ -107,8 +111,7 @@ export function quoteUnit(slug: UnitSlug, arrival: IsoDay, departure: IsoDay): U
     0,
   );
   const discount = Math.round((base * discountPercent) / 100);
-  const surcharge = nights < policies.minimumStayNights ? policies.shortStaySurchargeEur : 0;
-  return { slug, base, discountPercent, discount, surcharge, price: base - discount + surcharge };
+  return { slug, base, discountPercent, discount, price: base - discount };
 }
 
 export interface StayQuote {

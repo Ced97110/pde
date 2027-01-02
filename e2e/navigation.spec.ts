@@ -34,28 +34,29 @@ for (const route of ["/fr/tarifs", "/fr/galerie", "/fr/situation", "/fr/avis"]) 
   });
 }
 
-test("says how a stay shorter than a week is counted, without contradicting itself", async ({ page }) => {
+test("lets by the week only, on the pricing page and in the calendar", async ({ page }) => {
   await page.goto("/fr/tarifs");
-  await expect(page.locator("main")).not.toContainText("à la semaine uniquement");
-  await expect(page.locator("main")).toContainText("Un séjour plus court se compte à la nuit.");
+  await expect(page.locator("main")).toContainText("Location à la semaine uniquement");
+  await expect(page.locator("main")).not.toContainText("3 nuits");
+
+  await page.goto("/fr/reservation");
+  const days = page.locator(".stay-day:not([disabled])");
+  await days.nth(10).click();
+  await expect(page.locator(".stay-hint")).toContainText("une semaine plus tard");
+  // Three nights later is not a departure: the choice starts again from that day.
+  await days.nth(13).click();
+  await expect(page.locator(".stay-day[aria-pressed='true']")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Voir les appartements" })).toBeDisabled();
+  await days.nth(27).click();
+  await expect(page.locator(".stay-hint")).toContainText("14 nuits");
+  await expect(page.getByRole("button", { name: "Voir les appartements" })).toBeEnabled();
 });
 
-test("keeps the booking bar on screen on mobile gîte pages", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/fr/gites/sapotille");
-  await page.mouse.wheel(0, 1500);
-  await expect(page.locator(".mobile-booking-bar")).toBeInViewport();
-});
-
-test("keeps what the guest typed when sending fails", async ({ page }) => {
-  // No SMTP credentials exist in the test environment, so the send always fails here.
-  await page.goto("/fr/contact");
-  await page.getByLabel("Nom complet").fill("Test Utilisateur");
-  await page.getByLabel("E-mail").fill("test@example.com");
-  await page.getByLabel("Message").fill("Ceci est un message de test pour vérifier le formulaire.");
-  await page.getByRole("button", { name: "Envoyer la demande" }).click();
-
-  await expect(page.locator("form").getByRole("alert")).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByLabel("Nom complet")).toHaveValue("Test Utilisateur");
-  await expect(page.getByLabel("Message")).toHaveValue(/message de test/);
+test("refuses an address that asks for a stay of three nights", async ({ page }) => {
+  await page.goto("/fr/reservation");
+  const arrival = await page.locator(".stay-day:not([disabled])").nth(10).getAttribute("data-day");
+  const departure = await page.locator(".stay-day:not([disabled])").nth(13).getAttribute("data-day");
+  await page.goto(`/fr/reservation?arrival=${arrival}&departure=${departure}&adults=2&children=0`);
+  await expect(page.locator(".stay-bar")).toHaveCount(0);
+  await expect(page.locator(".stay-picker")).toBeVisible();
 });

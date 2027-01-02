@@ -174,7 +174,7 @@ interface OfferProps {
 
 function Offer({ unit, stay, locale, text, unitText, isChosen, onToggle }: OfferProps) {
   const quote = quoteStay(stay, [unit.slug]);
-  const [{ price, discountPercent, surcharge }] = quote.units;
+  const [{ price, discountPercent }] = quote.units;
   // What sets this apartment apart from the two others.
   const features = [
     unit.floor[locale],
@@ -205,7 +205,6 @@ function Offer({ unit, stay, locale, text, unitText, isChosen, onToggle }: Offer
             <li key={service}>{service}</li>
           ))}
           {discountPercent > 0 && <li>{fill(text.discountLine, { percent: discountPercent })}</li>}
-          {surcharge > 0 && <li>{fill(text.surchargeLine, { price: euros(surcharge, locale) })}</li>}
         </ul>
         <p className="tabular-nums">
           <span className="title-type text-persienne">{euros(price, locale)}</span> {fill(text.priceFor, { nights: plural(text.nightCount, quote.nights) })}
