@@ -548,3 +548,9 @@ Date: 2026-11-06. awwwards-mcp 1.18.0, launched through npx.
 - Not checked before the merge: Safari, Firefox, a real phone, the site in production.
 - Merged: on the owner's word ("Pousser sur main", 2027-01-02) main was fast-forwarded from 9126bea to 238e1e7, one push. The site in production has not been looked at since. This note and the line of the handoff were written after that push: they are on the branch, one commit ahead of main.
 - After the merge the owner looked at the site on line on his phone: "Tout s'affiche bien" (2027-01-02). Which phone and which browser was not said; Safari and Firefox on a desktop remain unchecked.
+
+## Loading speed: first measure, nothing changed yet (2027-01-02)
+- Owner: "we must make sure the site loads ultra fast", and asked for a handoff. Nothing of the site was changed. _ref/perf/measure.mjs reads what each main page downloads on its first load (production build, Chromium, phone and desktop); figures, what they show and the proposed method are at the head of _ref/HANDOFF.md.
+- Heaviest facts: Situation downloads 1.5 to 1.7 MB of map at once (the map stands near the top there since today); the home page 1.1 MB of pictures, those of the story at 1920 px even on a phone; every inner page 191 kB of two apartment photographs nobody sees (cause not found, the closed menu is a guess); 220 kB of JavaScript on every page.
+- Not measured: times on a real network, the site on line, Lighthouse. Times read on localhost mean nothing.
+

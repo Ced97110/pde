@@ -1,4 +1,63 @@
-# Passation — site Les Eaux Bleues : évaluation du design, style unifié, parcours de réservation (02/01/2027)
+# Passation — site Les Eaux Bleues : rendre le chargement très rapide (rédigée le 02/01/2027)
+
+**Mission de la prochaine session**, mot du propriétaire : « nous devons nous assurer que le site se charge ultra rapidement ». Rien n'a encore été fait pour cela : cette passation donne l'état mesuré, les causes visibles et la méthode.
+
+Lire d'abord `AGENTS.md` (ce Next.js n'est pas celui que vous connaissez : lire `node_modules/next/dist/docs/` avant de toucher aux images, aux polices ou au chargement), puis la dernière section de `_ref/STATUS.md`.
+
+## État du dépôt
+- `main` = `238e1e7` : tout le site, en ligne ; le propriétaire l'a vu sur son téléphone le 02/01/2027, « tout s'affiche bien ».
+- `claude/admiring-dirac-mtvrow` : `main` plus des commits de notes seulement (dont cette passation). **Si votre session part de `main`, récupérez cette branche pour lire les notes à jour.**
+- Ne pousser sur `main` que sur le mot du propriétaire, à chaque fois, en un seul envoi (chaque envoi lance trois constructions Vercel). Pas de PR sans demande.
+
+## Mesure de départ (02/01/2027, build de production, Chromium, premier chargement sans défiler)
+Outil : `_ref/perf/measure.mjs` (mode d'emploi en tête du fichier). Poids transférés, en ko.
+
+| Page | Téléphone (Pixel 7) | Ordinateur (1440) | Dont |
+|---|---|---|---|
+| `/fr` accueil | 1 437 | 1 406 | images 1 117 ; JS 220 |
+| `/fr/situation` | 2 294 | 2 482 | carte 3D 1 548 à 1 724 ; JS 399 |
+| `/fr/galerie` | 1 363 | 832 | images 1 039 sur téléphone, 506 sur ordinateur |
+| `/fr/gites/sapotille` | 603 | 679 | images 279 à 351 |
+| `/fr/reservation` | 523 | 490 | JS 228 ; images 191 |
+| `/fr/tarifs` | 509 | 478 | JS 220 ; images 191 |
+
+Partout : JS 220 ko, polices 69 ko, CSS 14 ko.
+**Les temps ne sont pas mesurés** : sur localhost, sans réseau bridé, ils ne valent rien (LCP lu entre 44 et 300 ms). Aucune mesure sur le site en ligne, aucun Lighthouse, aucune donnée de vrais visiteurs.
+
+## Ce que la mesure montre (faits), du plus lourd au plus léger
+1. **Situation : la carte charge 1,5 à 1,7 Mo dès l'arrivée**, sans défiler : `/map/terrain.jpg` 652 ko, `coast.webp` 323, `satellite-2048.jpg` 264, `shade-dusk.jpg` 234, `relief-1024.bin.gz` 242, plus three.js (JS 399 ko au lieu de 220). Cause : la carte se charge « deux écrans avant d'entrer dans l'écran » (`components/IslandMap.tsx`), et sur cette page elle est à moins d'un écran du haut depuis le 02/01. Sur l'accueil elle est au pied de la page, donc ce poids n'y est pas au premier chargement.
+2. **Accueil : 1,1 Mo d'images au premier écran.** Les photos du récit partent toutes tout de suite et en 1920 px de large même sur téléphone : `allee-plage.jpg` 278 ko, `restaurants.jpg` 203, `vue-balcon.jpg` 196, `nautique.jpg` 92. Le test « has the first photograph ready before the first notch » (`e2e/walk.spec.ts`) veut la première prête ; rien ne dit que les quatre doivent l'être.
+3. **Toutes les pages intérieures chargent 191 ko de photos qu'on ne voit pas** : `2026-10-14-52.jpg` (89 ko) et `2026-10-14-43.jpg` (58 ko) reviennent sur Tarifs, Réservation et les fiches. Ce sont des photos d'appartement ; hypothèse non vérifiée : celles du menu plein écran, chargées alors qu'il est fermé.
+4. **Galerie sur téléphone : 1 039 ko et 65 requêtes** au premier chargement, le double de l'ordinateur. Non expliqué : vérifier si les vignettes hors écran ou les grandes images de la visionneuse (`components/Gallery.tsx`, `loading="lazy"` dans un bloc `display: none`) partent quand même.
+5. **220 ko de JS sur chaque page**, même Tarifs qui n'a rien d'interactif. Non décomposé : gsap, lenis, le logo 3D du pied de page (three.js, chargé près du pied), le sélecteur de dates. Lire la sortie de `next build` et un analyseur de paquets avant de conclure.
+6. Polices : 69 ko, deux familles (Inter, Neo Saphion). Non examiné.
+
+## Méthode proposée (de moi, pas décidée par le propriétaire)
+- **D'abord mesurer en conditions réelles**, avant de changer quoi que ce soit : téléphone moyen, 4G bridée. Deux voies : Lighthouse avec le Chromium installé (`/opt/pw-browsers/chromium`, `--headless --no-sandbox`) sur le build local ; ou l'API PageSpeed (`www.googleapis.com/pagespeedonline/v5/runPagespeed?url=…&strategy=mobile`, hôte autorisé par le réseau de la session) sur l'adresse en ligne. **Ni l'une ni l'autre n'a été essayée.** L'adresse du site en ligne n'est pas dans le dépôt : la demander au propriétaire.
+- **Fixer des seuils avec le propriétaire**, puis les écrire dans un test pour qu'ils ne reculent pas. Proposition de départ : plus grand élément affiché (LCP) sous 2,5 s sur téléphone en 4G ; premier chargement sous 600 ko hors carte ; rien de la carte avant qu'on s'en approche. « Ultra rapidement » est son seul mot : lui demander ce qu'il ressent comme lent, et sur quel appareil.
+- **Ordre conseillé**, par gain pour le visiteur : (3) les photos invisibles de toutes les pages, correction petite ; (2) les photos du récit, tailles et moment du chargement ; (1) la carte de Situation ; (4) la galerie ; (5) le JS commun.
+- Une correction à la fois, mesurée avant et après avec le même outil, notée dans `_ref/STATUS.md` (problème, cause, solution, test qui le refuse).
+
+## Ce qu'il ne faut pas casser
+- Les choix du propriétaire, chacun tenu par un test : le récit à la molette et ses images nettes (`e2e/walk.spec.ts`), le héros et son palmier (`e2e/hero.spec.ts`), les cartes plein écran nettes (`e2e/units.spec.ts` « serves images sharp enough »), la carte 3D et ses photos (`e2e/map.spec.ts`), le style (`e2e/design-system.spec.ts`). Alléger une image ne doit pas la rendre floue : ces tests mesurent la netteté.
+- Ne lancer que les tests de ce qui a changé ; un seul contrôle par travail, après relecture.
+- Sous-agents : Sonnet par règle ; environ quatre à la fois sur cette machine.
+
+## Pièges utiles pour ce chantier
+- `pkill -f next-server` avant chaque `next start`, sinon on mesure l'ancien build.
+- Sans carte graphique, Chromium dessine lentement : un temps d'animation ou un LCP lu ici n'est pas celui d'un vrai appareil (voir le test `host` dans `_ref/STATUS.md`, « Ready to merge into main »).
+- Une capture pleine page montre des trous là où les images sont chargées à la demande : ce n'est pas une image manquante.
+- La mémoire de Claude attachée à ces sessions contient les notes générales du propriétaire, pas celles de ce dépôt : tout s'écrit ici.
+
+## Reste de l'évaluation du design, non traité
+- Réservation : chaque appartement répète « Wifi gratuit / Premier petit-déjeuner offert ».
+- Formulaire de contact : « Nombre de personnes » en champ simple ; le lien `/contact?gite=` fonctionne mais plus rien n'y mène.
+- Texte courant à 14 px, graisse 300 : calé sur le site de référence et fixé par un test, ne pas changer sans le demander.
+- Jamais vérifié : Safari et Firefox sur ordinateur.
+
+---
+
+# Passation précédente — évaluation du design, style unifié, parcours de réservation (02/01/2027)
 
 Branche : `claude/admiring-dirac-mtvrow`, dernier état poussé : commit `789c3ac` plus celui de cette passation. Cinq commits au-dessus de `9126bea`. **Fusionné dans `main` le 02/01/2027 sur le mot du propriétaire (avance rapide jusqu'à `238e1e7`) ; le propriétaire a regardé le site en ligne sur son téléphone le jour même : tout s'affiche bien. Les notes écrites après la fusion sont sur la branche, pas encore sur `main` : elles partiront avec le prochain envoi. Ne pas pousser sur `main` sans l'accord explicite du propriétaire. Pas de PR sans demande.**
 Lire d'abord `AGENTS.md`, puis la dernière section de `_ref/STATUS.md` (« Design review, one style, booking path », problèmes, causes et solutions de cette session).
