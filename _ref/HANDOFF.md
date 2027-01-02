@@ -35,7 +35,7 @@ Chacun était protégé par un test, réécrit dans le même commit. Ne pas les 
 
 ## État des vérifications
 - `pnpm exec tsc --noEmit` : propre. `pnpm test` : 106 tests passent.
-- e2e sur build de production, Chromium : toutes les suites touchées passent à leur dernier lancement (navigation, reservation, hero, header, design-system, page-layout, footer, reviews, units, map). **Jamais lancées depuis les changements : `beach`, `host`, `walk`** (rien n'y a été touché en principe). La suite entière n'a pas été lancée d'un seul coup.
+- e2e sur build de production, Chromium : toutes les suites touchées passent à leur dernier lancement (navigation, reservation, hero, header, design-system, page-layout, footer, reviews, units, map). `beach`, `host`, `walk` lancées ensuite le 02/01 : 55 sur 56 passent. `host` « uncovers the photo once it is scrolled to » échoue à côté de `walk` et passe seul : machine chargée, pas le site (cause dans `_ref/STATUS.md`) ; lancer `host.spec.ts` seul ou avec `--workers=1`. La suite entière n'a pas été lancée d'un seul coup.
 - `pnpm lint` : 3 erreurs dans `_ref/logo/tour-2/planche.js` (`require`), antérieures à la session, non corrigées.
 - Non vérifié : Safari, Firefox, un vrai téléphone, la version anglaise à l'œil (ses textes sont écrits et testés en partie), le site en production.
 
