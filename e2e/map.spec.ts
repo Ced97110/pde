@@ -194,8 +194,14 @@ for (const [width, height] of [[1920, 1080], [1440, 900], [844, 390], [390, 844]
     // the words clear of the strip.
     expect(photos).toEqual({ x: 0, y: 0, width, height });
     expect(await page.evaluate(() => [[2, 2], [window.innerWidth / 2, 30], [window.innerWidth - 3, window.innerHeight / 2]].every(([x, y]) => document.elementFromPoint(x, y)?.closest(".island-card")))).toBe(true);
-    expect(list.y + list.height).toBe(height);
-    expect(words.y + words.height).toBeLessThanOrEqual(list.y + 0.5);
+    if (width >= 1280 && height >= 700) {
+      // On a wide screen the places stand in a column on the left; the words stand beside it.
+      expect(list.y + list.height).toBeLessThanOrEqual(height);
+      expect(words.x).toBeGreaterThanOrEqual(list.x + list.width);
+    } else {
+      expect(list.y + list.height).toBe(height);
+      expect(words.y + words.height).toBeLessThanOrEqual(list.y + 0.5);
+    }
     // The page behind neither scrolls nor takes the keyboard.
     const before = await page.evaluate(() => window.scrollY);
     await page.mouse.wheel(0, 600);
@@ -400,16 +406,30 @@ test("shows the same map on the Situation page, before the text", async ({ page 
   await expect(island.locator(".island-card h3")).toHaveText("Le bourg");
 });
 
-for (const [width, height, rows] of [[1440, 900, 2], [1280, 720, 2], [1024, 768, 1], [844, 390, 1]]) {
-  test(`sets the ten places in ${rows} row${rows > 1 ? "s" : ""} at ${width}x${height}, none touching its neighbour`, async ({ page }) => {
+for (const [width, height] of [[1920, 1080], [1440, 900], [1280, 720]]) {
+  test(`sets the ten places one under the other on the left of the island at ${width}x${height}`, async ({ page }) => {
     await open(page, width, height);
+    await page.evaluate(() => document.querySelector(".island-view")!.scrollIntoView({ behavior: "instant", block: "end" }));
+    const view = (await page.locator(".island-view").boundingBox())!;
+    const list = (await page.locator(".island-list").boundingBox())!;
+    const hint = (await page.locator(".island-hint").boundingBox())!;
     const boxes = await page.locator(".island-list li").evaluateAll((items) => items.map((item) => item.getBoundingClientRect()).map(({ x, y, width }) => ({ x, y, width })));
-    expect(new Set(boxes.map((box) => Math.round(box.y))).size).toBe(rows);
-    if (rows === 2) {
-      // Five equal columns, 12px apart, and no name wider than its column.
-      expect(new Set(boxes.map((box) => Math.round(box.width))).size).toBe(1);
-      expect(Math.round(boxes[1].x - boxes[0].x - boxes[0].width)).toBe(12);
-      expect(await page.locator(".island-list button").evaluateAll((buttons) => buttons.every((button) => button.scrollWidth <= button.clientWidth))).toBe(true);
-    }
+    // One column on the page margin, every name starting on the same line.
+    expect(new Set(boxes.map((box) => Math.round(box.x))).size).toBe(1);
+    expect(new Set(boxes.map((box) => Math.round(box.y))).size).toBe(10);
+    expect(Math.round(list.x)).toBe(Math.round(hint.x));
+    // The column stays inside the map, in its left third, and no name is cut.
+    expect(hint.y).toBeGreaterThanOrEqual(view.y);
+    expect(list.y + list.height).toBeLessThanOrEqual(view.y + view.height);
+    expect(list.x + list.width).toBeLessThanOrEqual(width / 3);
+    expect(await page.locator(".island-list button").evaluateAll((buttons) => buttons.every((button) => button.scrollWidth <= button.clientWidth))).toBe(true);
+  });
+}
+
+for (const [width, height] of [[1024, 768], [844, 390]]) {
+  test(`keeps the places in one strip that slides at ${width}x${height}`, async ({ page }) => {
+    await open(page, width, height);
+    const tops = await page.locator(".island-list li").evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().y)));
+    expect(new Set(tops).size).toBe(1);
   });
 }

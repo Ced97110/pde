@@ -47,7 +47,7 @@ Dans l'ordre d'effet sur le visiteur, selon moi ; rien n'est décidé par le pro
 4. Galerie : **fait le 02/01/2027** (groupes plage, résidence, puis chaque appartement ; précédent, suivant, flèches du clavier). Ordre dans `content/gallery.ts`. Les deux photos de salle d'eau rangées sous Carambole : confirmé par le propriétaire. Détail dans `_ref/STATUS.md`, dernière section. Reste : glisser du doigt sur téléphone.
 5. Texte courant à 14 px, graisse 300 : petit et maigre pour un public qui compte des personnes âgées. **Calé sur le site de référence et fixé par `e2e/design-system.spec.ts` : ne pas changer sans le demander.**
 6. Vides : pied de page de 800 px à moitié vide (`min-h-[60svh]`), page Avis avec trois avis sans date ni source.
-7. Liste des lieux sous la carte : **fait le 02/01/2027** (deux rangées de cinq colonnes égales à partir de 1280 × 700 px ; la bande qui glisse reste en dessous). Détail dans `_ref/STATUS.md`, dernière section.
+7. Liste des lieux sous la carte : **fait le 02/01/2027** (sur demande du propriétaire : à partir de 1280 × 700 px, les dix lieux en colonne à gauche de l'île, alignés ; la bande qui glisse reste en dessous. Ne pas revenir aux rangées du bas). Détail dans `_ref/STATUS.md`, dernière section.
 8. Les avis de l'accueil, désormais en 14 px, restent discrets ; le propriétaire a accepté le resserrement, pas demandé plus.
 9. Dans la réservation, chaque appartement répète « Wifi gratuit / Premier petit-déjeuner offert » (voulu par le code, bruit selon moi).
 10. Formulaire de contact : « Nombre de personnes » reste un champ numérique simple ; le lien `/contact?gite=` fonctionne encore mais plus rien n'y mène.

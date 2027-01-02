@@ -1841,18 +1841,68 @@ body:has(.mobile-booking-bar) footer {
   flex: 1 0 auto;
 }
 
-/* On a wide screen in landscape the ten places stand in two rows of five equal columns, on the 12px grid of the site:
-   in one row they touched each other. Lower or narrower screens keep the one strip that slides. */
+/* On a wide screen in landscape the ten places stand one under the other in the empty sea on the left of the island
+   (the owner's word, 2027-01-02): names start on one line and the eye goes down them; the foot of the map is free.
+   Lower or narrower screens keep the one strip that slides. */
 @media (min-width: 1280px) and (min-height: 700px) {
   .island-stage {
-    --strip: 8.5rem;
+    --strip: 0rem;
+    --column: 16rem;
+  }
+
+  .island-panel {
+    right: auto;
+    bottom: 1.5rem;
+    left: var(--page-margin);
+    width: var(--column);
+  }
+
+  .island-hint {
+    max-width: 100%;
+    margin: 0 0 1rem;
   }
 
   .island-list {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    column-gap: 0.75rem;
+    display: block;
+    height: auto;
+    padding: 0;
     overflow: visible;
+  }
+
+  /* `li button`: the plain rule of the buttons comes later in this file. */
+  .island-list li button {
+    padding: 0.5rem 0;
+  }
+
+  /* Over the photographs the column becomes a veiled side of the screen; the words and the photographer stand beside it. */
+  .island-stage:has(.island-card[data-shown]) .island-panel {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    width: calc(var(--column) + 2 * var(--page-margin));
+    padding: 0 var(--page-margin) 1.5rem;
+  }
+
+  .island-words,
+  .island-photo-credit {
+    left: calc(var(--column) + 3 * var(--page-margin));
+  }
+}
+
+/* A wide but low screen: ten rows of two lines would pass the top of the map, so name and time share one line in a wider column. */
+@media (min-width: 1280px) and (min-height: 700px) and (max-height: 859px) {
+  .island-stage {
+    --column: 20rem;
+  }
+
+  .island-list li button {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
   }
 }
 
