@@ -194,13 +194,13 @@ for (const [width, height] of [[1920, 1080], [1440, 900], [844, 390], [390, 844]
     // the words clear of the strip.
     expect(photos).toEqual({ x: 0, y: 0, width, height });
     expect(await page.evaluate(() => [[2, 2], [window.innerWidth / 2, 30], [window.innerWidth - 3, window.innerHeight / 2]].every(([x, y]) => document.elementFromPoint(x, y)?.closest(".island-card")))).toBe(true);
+    expect(list.y + list.height).toBe(height);
+    expect(words.y + words.height).toBeLessThanOrEqual(list.y + 0.5);
     if (width >= 1280 && height >= 700) {
-      // On a wide screen the places stand in a column on the left; the words stand beside it.
-      expect(list.y + list.height).toBeLessThanOrEqual(height);
-      expect(words.x).toBeGreaterThanOrEqual(list.x + list.width);
-    } else {
-      expect(list.y + list.height).toBe(height);
-      expect(words.y + words.height).toBeLessThanOrEqual(list.y + 0.5);
+      // On a wide screen the column of the map becomes two rows of five at the foot of the picture, margin to margin.
+      const rows = await island.locator(".island-list li").evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().y)));
+      expect(new Set(rows).size).toBe(2);
+      expect(Math.round(list.width)).toBe(width);
     }
     // The page behind neither scrolls nor takes the keyboard.
     const before = await page.evaluate(() => window.scrollY);

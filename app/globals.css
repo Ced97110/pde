@@ -1879,21 +1879,33 @@ body:has(.mobile-booking-bar) footer {
     padding: 0.5rem 0;
   }
 
-  /* Over the photographs the column becomes a veiled side of the screen; the words and the photographer stand beside it. */
-  .island-stage:has(.island-card[data-shown]) .island-panel {
-    top: 0;
-    bottom: 0;
-    left: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    width: calc(var(--column) + 2 * var(--page-margin));
-    padding: 0 var(--page-margin) 1.5rem;
+  /* Over a photograph the places go back to its foot (the owner's word, 2027-01-02): two rows of five equal
+     columns from margin to margin, so that the picture keeps its whole width. */
+  .island-stage:has(.island-card[data-shown]) {
+    --strip: 8.5rem;
   }
 
-  .island-words,
-  .island-photo-credit {
-    left: calc(var(--column) + 3 * var(--page-margin));
+  .island-stage:has(.island-card[data-shown]) .island-panel {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+  }
+
+  .island-stage:has(.island-card[data-shown]) .island-list {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 0.75rem;
+    height: var(--strip);
+    padding-inline: var(--page-margin);
+  }
+
+  .island-stage:has(.island-card[data-shown]) .island-list li button {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0.125rem;
+    padding: 0.75rem 0.5rem 0.75rem 0;
   }
 }
 

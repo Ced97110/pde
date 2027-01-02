@@ -9,11 +9,15 @@ test.describe("layout at 1440px", () => {
     await page.goto("/fr");
   });
 
-  test("runs edge to edge on the night sea, taller than half the screen", async ({ page }) => {
+  test("runs edge to edge on the night sea, no taller than what it holds", async ({ page }) => {
     await expect(footer(page)).toHaveCSS("background-color", "rgb(4, 28, 51)");
     const box = await footer(page).boundingBox();
     expect(box).toMatchObject({ x: 0, width: 1440 });
-    expect(box!.height).toBeGreaterThanOrEqual(540);
+    // Logo and links, 48px, then the legal line: no empty half of a screen between them.
+    const logo = (await footer(page).locator("img").boundingBox())!;
+    const legal = (await footer(page).getByRole("link", { name: "Mentions légales" }).boundingBox())!;
+    expect(legal.y - (logo.y + logo.height)).toBeLessThanOrEqual(80);
+    expect(box!.height).toBeLessThan(450);
   });
 
   test("aligns on the page margins of the sections above", async ({ page }) => {

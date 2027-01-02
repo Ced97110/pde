@@ -81,3 +81,13 @@ for (const width of [320, 390, 768, 1024]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }
+
+test("sets the three reviews of the reviews page in one row on a desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/fr/avis");
+  const boxes = await page.locator("main figure").evaluateAll((list) => list.map((el) => el.getBoundingClientRect()).map(({ x, y, width }) => ({ x, y, width })));
+  expect(boxes).toHaveLength(3);
+  expect(new Set(boxes.map((box) => Math.round(box.y))).size).toBe(1);
+  expect(Math.round(boxes[0].x)).toBe(48);
+  expect(Math.round(boxes[2].x + boxes[2].width)).toBe(1392);
+});
