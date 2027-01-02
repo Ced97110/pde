@@ -2,7 +2,7 @@
 
 **Mission de la prochaine session**, mot du propriétaire : « nous devons nous assurer que le site se charge ultra rapidement ». Rien n'a encore été fait pour cela : cette passation donne l'état mesuré, les causes visibles et la méthode.
 
-**Mise à jour du 02/01/2027 : points 1 à 5 ci-dessous traités sur la branche, pas encore sur `main`. Résultats, causes et ce qui reste : dernière section de `_ref/STATUS.md`. Le tableau et la liste ci-dessous décrivent l'état d'AVANT. Règle du propriétaire : gagner en rapidité sans perdre en qualité. Reste à faire : mesurer le site en ligne (adresse à demander). Pour changer une image, lui donner un nouveau nom : elles sont gardées un mois chez le visiteur.**
+**Mise à jour du 02/01/2027 : points 1 à 5 ci-dessous traités sur la branche, et en ligne sur `main` (https://pde-rho.vercel.app). Résultats, causes et ce qui reste : dernière section de `_ref/STATUS.md`. Le tableau et la liste ci-dessous décrivent l'état d'AVANT. Règle du propriétaire : gagner en rapidité sans perdre en qualité. Carte en deux temps : « pas maintenant » (propriétaire). Pour changer une image, lui donner un nouveau nom : elles sont gardées un mois chez le visiteur.**
 
 Lire d'abord `AGENTS.md` (ce Next.js n'est pas celui que vous connaissez : lire `node_modules/next/dist/docs/` avant de toucher aux images, aux polices ou au chargement), puis la dernière section de `_ref/STATUS.md`.
 
